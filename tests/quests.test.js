@@ -77,7 +77,8 @@ describe('the second day goals, story first', () => {
     expect(objectiveFor(home, 'wilds', neutral)).toMatch(/Zack e Emy/);
     expect(objectiveFor({ ...home, reunited: true }, 'street', neutral)).toMatch(/casa do Zack/);
     expect(objectiveFor({ ...home, reunited: true, zackVisited: true }, 'street', neutral)).toMatch(/casa da Emy/);
-    expect(objectiveFor({ ...home, reunited: true, plazaOpen: true }, 'street', neutral)).toMatch(/torre/);
+    expect(objectiveFor({ ...home, reunited: true, plazaOpen: true }, 'street', neutral)).toMatch(/Tomás/);
+    expect(objectiveFor({ ...home, reunited: true, plazaOpen: true, seen: ['square-arrive'] }, 'street', neutral)).toMatch(/torre/);
     expect(objectiveFor({ ...home, reunited: true, plazaOpen: true, towerDone: true }, 'square', neutral)).toMatch(/Tomás/);
   });
 });

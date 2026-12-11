@@ -113,7 +113,6 @@ export const AFTERMATH = {
     ...base,
     npcs: story.towerDone ? SQUARE_NPCS.awake : SQUARE_NPCS.asleep,
     events: [
-      { id: 'square-arrive', type: 'chat', lines: 'SQUARE_ARRIVE' },
       { id: 'square-awake', type: 'chat', lines: 'SQUARE_AWAKE', then: 'squarePlan', when: (s) => s.towerDone },
       { id: 'school-call', type: 'chat', lines: 'SCHOOL_CALL', set: { schoolOpen: true }, when: (s) => s.farmOpen && !s.schoolOpen },
       { id: 'square-defend', type: 'chat', lines: 'DEFEND_START', then: 'defendSquare', when: (s) => s.roofDone && !s.plazaDefended },

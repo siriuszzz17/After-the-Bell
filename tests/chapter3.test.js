@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHAPTER_TALKS } from '../src/data/chapter.js';
 import { INTERACTIONS, TALKS } from '../src/data/dialogues.js';
 import { MAPS } from '../src/data/maps.js';
+import { targetOf } from '../src/logic/interaction.js';
 import { arcOf, shouldAutosave } from '../src/logic/arcs.js';
 import { objectiveFor, createStoryState } from '../src/logic/StoryState.js';
 import { mapFor, pendingEvent } from '../src/logic/world.js';
@@ -67,5 +68,13 @@ describe('chapter 3: the roof', () => {
     const old = snapshot({ story: farm, core: neutral, where: { mapId: 'square', x: 14, y: 7, facing: 'down' } });
     delete old.story.schoolOpen;
     expect(restore(old).story.schoolOpen).toBe(false);
+  });
+});
+
+describe('o cristal do telhado', () => {
+  it('pode ser examinado de frente, mesmo sobre a marca queimada do sino', () => {
+    const roof = MAPS.schoolroof;
+    const target = targetOf(roof, { x: 6, y: 6, facing: 'up' });
+    expect(target?.interact).toBe('roofCrystal');
   });
 });

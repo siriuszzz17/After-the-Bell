@@ -46,7 +46,7 @@ Todo o texto do jogo é em português do Brasil.
 16. **A escola e o telhado (capítulo 3):** com a farm aberta, a praça chama o herói: o sino da escola bateu sozinho (`schoolOpen`). A porta da escola na rua
     leva ao **telhado** (`schoolroof`, `chapterMaps.js`): Zack e Emy esperam, o sino rachado tem um fio vermelho, e um **Cristal Ciano** repousa sobre uma marca
     de sino queimada. Pegar o cristal (`roofDone`) faz o sino bater sozinho e a horda seguir para a praça: **defesa da praça** (duas lutas, `defendSquare`),
-    fim do capítulo 3 (`plazaDefended`). O velho reage ao cristal (`elder-crystal`). O homem sem rosto continua só gancho (a silhueta, o dedo nos lábios).
+    fim do capítulo 3 (`plazaDefended`). O velho reage ao cristal (`elder-crystal`). O cristal fica sobre a marca do sino (sem colisão): `targetOf` dá prioridade ao que tem colisão, senão a marca roubaria o `E`. O homem sem rosto continua só gancho (a silhueta, o dedo nos lábios).
     Ninguém sabe quem deixou o cristal: o autor decide.
 
 ## Etapas
@@ -64,6 +64,7 @@ Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
 | 7 | Revisão visual: UI unificada, luz e detalhes nas cenas 2D | implementada, aguarda teste |
 | 8 | Refino grátis, afinidades e poderes, lições do velho, capítulo 2 (volta, praça, torre), detalhe e vida nos personagens | implementada, aguarda teste |
 | 9 | Polimento de ritmo e história do poder, controles de toque, capítulo 3 (escola, telhado, Cristal Ciano, defesa da praça) | implementada, aguarda teste |
+| extra | Som procedural, fiapos de Ícor em quem está desmaiado, publicação no GitHub Pages | feito, aguarda teste |
 
 Atalhos de teste (só com `npm run dev`): `?cena=rua`, `escola`, `sala`, `janela`, `fenda`, `fuga`, `despertar`,
 `volta`, `guardiao`, `casa`, `noite`, `campos`, `velho` (já com os 3 Ecos), `espelho`; etapa 8: `treino`, `afinidade`, `ritual2`, `retorno`,
@@ -73,9 +74,23 @@ Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para tro
 
 ## Stack
 
-- Vite + Phaser 3 + JavaScript puro (ES Modules). Sem TypeScript por enquanto.
-- Testes com Vitest (`npm test`). Rodar o jogo: `npm run dev`. Build: `npm run build`.
-- Teste no localhost por enquanto.
+- Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
+- Testes com Vitest 5 (`npm test`: 24 arquivos, 269 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
+  em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
+- `window.game` e `window.audio` só existem com `npm run dev`.
+
+## Controles
+
+- Teclado: setas ou WASD andam; `E` ou Espaço interagem e avançam texto; `Esc` abre o menu de pausa; `I` abre o inventário; `M` liga e desliga o som.
+- Toque (`src/touch.js`): botões na tela (direcional, ação, menu, bolsa) que **mandam as mesmas teclas** do teclado, então nenhuma cena sabe se é toque ou teclado.
+  Só aparecem em tela de toque (`pointer: coarse`). Em retrato mostra um aviso para girar o aparelho; no primeiro toque pede tela cheia e trava na horizontal onde o navegador deixar.
+  Com "reduzir movimento" o aviso fica parado.
+
+## Publicação (GitHub Pages)
+
+`.github/workflows/pages.yml`: a cada push em `main` roda `npm ci`, `npm test`, `npm run build` e publica `dist/`. Teste vermelho barra a publicação.
+`vite.config.js` usa `base: './'`, então o jogo roda em subpasta do Pages e dentro de um `.exe`.
 
 ## Distribuição (.exe, no futuro)
 
@@ -132,7 +147,15 @@ Para um som novo: acrescente a receita em `SOUNDS`, chame `audio.play`. Sons cur
 `src/graphics/symbolArt.js`, 16x16: `sym-sino` (o sinal da escola rachado pela fenda; marca do jogo e do salvamento), `sym-fenda`, `sym-icor` (gota de Ícor,
 no inventário), `sym-eco` e `sym-selo`. Aparecem na tela de título, na canalização (três símbolos, Ícor → fenda → selo, que se acendem a cada acerto) e servem de marca para novas telas. Novo símbolo: use `shape()` do mesmo arquivo.
 
+## Fiapos de Ícor
+
+`aftermathFx.sleepWisps` (chamado pelo `MapScene` quando `story.riftOpened`): fiapos roxos escuros saem da cabeça de quem está desmaiado
+(colegas caídos, mãe no sofá, cama da Nina). `headOf(objeto, tile)` acha a cabeça e devolve `null` para o que não é alguém deitado (`tests/wisps.test.js`).
+Vale a regra visual: poucas partículas, nada que ofusque.
+
 ## Mapas e portas
+
+- **Escadas** (`logic/stairs.js`): portas que entram na torre do relógio ou no telhado sobem, as que saem descem. `MapScene.climb` toca 7 passos, avisa na tela e escurece em 1,5 s.
 
 - Mapas são dados (`src/data/maps.js`, `wilds.js`); `MapScene` serve para todos. Não crie uma cena por ambiente.
 - Colisão em grade. Movimento em 4 direções (WASD ou setas). Interação com `E` ou Espaço.
@@ -146,7 +169,9 @@ no inventário), `sym-eco` e `sym-selo`. Aparecem na tela de título, na canaliz
 
 `src/logic/StoryState.js` guarda `isDressed`, `talkedToMom`, `hasAteBreakfast`, `isSeated`, `riftOpened`, `coreAwakened`,
 `escapedSchool`, `foundMom`, `carriedMom`, `night`, `talkedZack`, `talkedEmy`, `meditated`, `dayTwo`, `metElder`,
+`homeward` (o velho mandou voltar), `reunited`, `zackVisited`, `emyVisited`, `plazaOpen`, `towerDone`, `farmOpen`, `schoolOpen`, `roofDone`, `plazaDefended`,
 `defeated` (sombras derrubadas na visita atual aos Campos) e `seen` (acontecimentos já disparados, inclusive `eco-1..3`).
+`passThrough` muda a história ao cruzar uma porta (sair da escola marca `escapedSchool`; ir da rua aos Campos zera `defeated`).
 O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 
 ## Sistema de Núcleo e Ícor
@@ -169,13 +194,15 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
   `logic/elderFlow.js` (`elderStep`) decide o que o velho faz; `wildsScript.elder` executa.
 - Ritual (`wildsScript.js`): canalização e depois luta contra a **Sombra Interior**, que cresce com a classe.
 - Visual de cada classe em `src/data/coreLook.js`; aparência do herói em `src/logic/appearance.js`.
-- Afinidades futuras: `sombras`, `chamas`, `relampago`, `gelo`. Ainda não há escolha de afinidade.
+- Poderes (`data/powers.js`): `sombras` Dreno Sombrio (drena), `luz` Lâmina de Luz (cura), `chamas` Brasa Viva (queima), `gelo` Geada (trava),
+  `relampago` Faísca Seca (paralisa), `vento` Corte de Vento (esquiva). `AFFINITY_INFO` traz o texto da escolha.
+- Menu de pausa (`PauseScene`) e inventário (`InventoryScene`) abrem por cima do mapa, que fica parado e volta de onde parou.
 
 ## Batalha e inimigos
 
 `src/logic/battle.js` (turnos, sem Phaser) e `BattleScene`. Ataque com cursor de timing, Defender (reduz o golpe e cura um pouco),
 Fugir (não vale contra a Sombra Ancestral nem a Sombra Interior). Perder custa 20% do Ícor e volta à entrada dos Campos.
-Inimigos em `src/data/enemies.js`: Sombra Amarrada (lição 3, quase inofensiva), Sombra Errante, Sombra Densa, Sombra Ancestral (guarda o Selo Cinza, nunca volta) e Sombra Interior.
+Inimigos em `src/data/enemies.js` (chaves `sombra-fraca`, `sombra-densa`, `sombra-treino`, `sombra-ancestral`; `innerShadow(stage)`): Sombra Amarrada (lição 3, quase inofensiva), Sombra Errante, Sombra Densa, Sombra Ancestral (guarda o Selo Cinza, nunca volta) e Sombra Interior.
 Arte da batalha em `src/graphics/battleArt.js`.
 
 ## Campos da Fenda
@@ -195,9 +222,18 @@ As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite nã
 
 ## Estrutura
 
-- `src/data/`: mapas, textos, inimigos, vilões, aparência dos núcleos.
-- `src/logic/` e `src/systems/`: regras do jogo, sem importar Phaser.
-- `src/graphics/`: geração de texturas.
-- `src/scenes/`: renderização e entrada com Phaser (`MapScene` + scripts `escapeScript`, `homeScript`, `wildsScript`).
-- `tests/`: testes da lógica.
+- `src/main.js`: cria o jogo, texto nítido, desbloqueio do som, tecla `M`. `src/touch.js`: controles de toque.
+- `src/data/`: `maps.js`, `wilds.js`, `chapterMaps.js` (mapas); `dialogues.js`, `chapter.js` (textos e interações); `aftermath.js` (variações pós-fenda);
+  `enemies.js`, `powers.js`, `coreLook.js`, `villains.js` (gancho vazio).
+- `src/logic/` e `src/systems/` (sem Phaser): `StoryState`, `map`, `player`, `interaction`, `dialogue`, `battle`, `channeling`, `crack` (geometria da rachadura),
+  `encounter` (raio de percepção das sombras), `followers` (Zack e Emy seguindo), `world` (`mapFor`, `wildsFor`, vilões), `quests`, `elderFlow`, `inventory`,
+  `appearance`, `arcs`, `saveGame`; `systems/CoreSystem.js`.
+- `src/audio/`: `recipes.js`, `AudioEngine.js`, `index.js` (sem Phaser).
+- `src/graphics/`: `TextureGenerator` (personagens e base), `homeTextures`, `schoolTextures`, `outdoorTextures`, `wildsTextures`, `chapterTextures`, `aftermathTextures`,
+  `ambientTextures`, `battleArt`, `bustArt`, `portraitArt`, `cutsceneArt`, `symbolArt`, `pixels` (helpers).
+- `src/scenes/`: `Boot`, `Title`, `Map`, `Cutscene`, `Channeling`, `Battle`, `Affinity`, `Portrait`, `UI`, `Pause`, `Inventory`; scripts do mapa
+  (`escapeScript`, `homeScript`, `wildsScript`, `chapterScript`, `lifeScript`), `aftermathFx` (véu, tremor, fiapos), `uiKit` (painéis, barras, paleta `PAL`),
+  `grid` (`TILE`=32, `STEP_MS`, `feet`), `saveStore` (armazenamento), `devStart` (atalhos `?cena=`).
+- `tests/`: um arquivo por assunto (audio, battle, save, arcs, chapter, chapter3, wilds, elder, quests, followers, maps, wisps etc.).
 - `docs/superpowers/plans/`: planos das etapas.
+- `.github/workflows/pages.yml`: publicação.

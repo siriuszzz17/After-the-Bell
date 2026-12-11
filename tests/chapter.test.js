@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTER_TALKS, PENDULUM_AFFINITY } from '../src/data/chapter.js';
+import { CHAPTER_INTERACTIONS, CHAPTER_TALKS, PENDULUM_AFFINITY, SQUARE_ARRIVE } from '../src/data/chapter.js';
 import { INTERACTIONS, TALKS } from '../src/data/dialogues.js';
 import { BUST_OF, BUSTS } from '../src/graphics/bustArt.js';
 import { CHARACTERS } from '../src/graphics/TextureGenerator.js';
 import { VOICES } from '../src/audio/recipes.js';
 import { MAPS } from '../src/data/maps.js';
 import { tryStep } from '../src/logic/interaction.js';
-import { createStoryState } from '../src/logic/StoryState.js';
+import { createStoryState, objectiveFor } from '../src/logic/StoryState.js';
+import { awakenCore } from '../src/systems/CoreSystem.js';
 import { mapFor, pendingEvent } from '../src/logic/world.js';
 import { AFFINITIES } from '../src/systems/CoreSystem.js';
 import { readFileSync } from 'node:fs';
@@ -77,8 +78,11 @@ describe('the houses and the square', () => {
   });
 
   it('arrives in the square, then wakes it once the tower is freed', () => {
-    const arriving = pendingEvent(mapFor('square', base), at(3, 1), base);
-    expect(arriving?.id).toBe('square-arrive');
+    // Nada dispara sozinho na chegada: a conversa com o Seu Tomás só começa quando o jogador fala com ele.
+    expect(pendingEvent(mapFor('square', base), at(3, 1), base)).toBeNull();
+    const talk = CHAPTER_INTERACTIONS.tomasTalk(base);
+    expect(talk.lines).toBe(SQUARE_ARRIVE);
+    expect(talk.set.seen).toContain('square-arrive');
     const done = { ...base, towerDone: true, seen: ['square-arrive'] };
     expect(pendingEvent(mapFor('square', done), at(13, 6), done)?.id).toBe('square-awake');
   });
@@ -128,5 +132,15 @@ describe('the writing of the chapter', () => {
     for (const name of ['cat', 'zackMom', 'ninaBed', 'pendulum', 'towerBell', 'tomasTalk', 'biaTalk', 'fountain']) {
       expect(INTERACTIONS[name](base).lines.length, name).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('objetivo da visita à Emy', () => {
+  const core = awakenCore(55);
+  const base = { ...createStoryState(), riftOpened: true, dayTwo: true, metElder: true, homeward: true, reunited: true, zackVisited: true };
+  it('guia até o caderno e depois à conversa dentro da casa', () => {
+    expect(objectiveFor(base, 'street', core)).toBe('Visite a casa da Emy');
+    expect(objectiveFor(base, 'emyhouse', core)).toBe('Procure o caderno da Vó Nina');
+    expect(objectiveFor({ ...base, seen: ['nina-notebook'] }, 'emyhouse', core)).toBe('Converse com a Emy');
   });
 });

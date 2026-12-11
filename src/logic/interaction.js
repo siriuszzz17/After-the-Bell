@@ -5,7 +5,9 @@ import { DIRECTIONS, movePlayer } from './player.js';
 export function targetOf(map, player) {
   const { dx, dy } = DIRECTIONS[player.facing];
   const [x, y] = [player.x + dx, player.y + dy];
-  return [...map.npcs, ...map.objects].find((t) => t.interact && covers(t, x, y)) ?? null;
+  const here = [...map.npcs, ...map.objects].filter((t) => t.interact && covers(t, x, y));
+  // Marcas no chão (sem colisão) ficam por baixo: o que está em cima delas, como o cristal sobre a marca do sino, vem primeiro.
+  return here.find((t) => t.solid !== false) ?? here[0] ?? null;
 }
 
 export function interact(map, player, story) {

@@ -55,13 +55,22 @@ const LESSON_GOALS = {
   'licao-controle': 'Treine o controle com o velho',
 };
 
+// A visita à Emy só termina depois do caderno da Vó Nina e da conversa que vem em seguida.
+function emyHouseGoal(story, mapId) {
+  if (mapId !== 'emyhouse') return 'Visite a casa da Emy';
+  return story.seen.includes('nina-notebook') ? 'Converse com a Emy' : 'Procure o caderno da Vó Nina';
+}
+
 // O capítulo da volta: casa, amigos, praça e a torre do relógio.
 function chapterObjective(story, mapId) {
   if (!story.reunited) return ['wilds', 'elderhouse'].includes(mapId) ? 'Volte para a cidade: Zack e Emy esperam' : 'Vá para casa: Zack e Emy esperam';
   if (!story.plazaOpen) {
     if (!story.zackVisited && !story.emyVisited) return 'Visite a casa do Zack e a da Emy';
-    return story.zackVisited ? 'Visite a casa da Emy' : 'Visite a casa do Zack';
+    if (story.emyVisited) return 'Visite a casa do Zack';
+    if (story.zackVisited || mapId === 'emyhouse') return emyHouseGoal(story, mapId);
+    return 'Visite a casa da Emy';
   }
+  if (!story.seen.includes('square-arrive')) return 'Fale com o Seu Tomás, na praça';
   if (!story.towerDone) return 'Suba a torre do relógio, na praça';
   return 'Fale com Seu Tomás, na praça';
 }

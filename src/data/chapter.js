@@ -357,7 +357,10 @@ export const CHAPTER_INTERACTIONS = {
   bakery: () => say(narra('Um cheiro de pão quente atravessa a praça. A padaria está de portas abertas, e ninguém para atender.')),
   squareFallen: () => say(eu('Respirando. A fenda ainda não os soltou.')),
   daviTalk: () => ({ lines: DAVI_AFTER }),
-  tomasTalk: (story) => ({ lines: AWAKE_TALK.tomas(story) }),
+  // A primeira conversa com o Seu Tomás só acontece quando o jogador fala com ele.
+  tomasTalk: (story) => (story.seen.includes('square-arrive')
+    ? { lines: AWAKE_TALK.tomas(story) }
+    : { lines: SQUARE_ARRIVE, set: { seen: [...story.seen, 'square-arrive'] } }),
   helenaTalk: (story) => ({ lines: AWAKE_TALK.helena(story) }),
   orlandoTalk: (story) => ({ lines: AWAKE_TALK.orlando(story) }),
   biaTalk: (story) => ({ lines: AWAKE_TALK.bia(story) }),

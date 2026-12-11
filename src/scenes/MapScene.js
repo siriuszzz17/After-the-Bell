@@ -7,7 +7,8 @@ import { WALL } from '../logic/map.js';
 import { createPlayer, DIRECTIONS } from '../logic/player.js';
 import { passThrough } from '../logic/StoryState.js';
 import { mapFor } from '../logic/world.js';
-import { atmosphere, sleepWisps } from './aftermathFx.js';
+import { stairsOf } from '../logic/stairs.js';
+import { atmosphere, calm, sleepWisps } from './aftermathFx.js';
 import { COMPANIONS, escapeScript } from './escapeScript.js';
 import { feet, STEP_MS, TILE } from './grid.js';
 import { chapterScript } from './chapterScript.js';
@@ -25,6 +26,8 @@ import { audio } from '../audio/index.js';
 import { ambienceFor, interactSound, stepFor } from '../audio/recipes.js';
 
 const FADE_MS = 180;
+const CLIMB_MS = 1500; // a subida da escada
+const CLIMB_STEPS = 7;
 // Enfeites pendurados na parede do fundo.
 const ON_WALL = new Set(['window', 'poster', 'notice-board', 'blackboard', 'clock', 'family-photo']);
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -476,10 +479,12 @@ export class MapScene extends Phaser.Scene {
   }
 
   enter(door) {
+    const stairs = stairsOf(this.mapId, door);
     audio.play('door');
     this.leaving = true;
     this.registry.set('story', passThrough(this.story, this.mapId, door));
-    this.cameras.main.fadeOut(FADE_MS);
+    if (stairs) this.climb(stairs);
+    this.cameras.main.fadeOut(stairs ? CLIMB_MS : FADE_MS);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.scene.restart({
         mapId: door.targetMap,
@@ -488,6 +493,19 @@ export class MapScene extends Phaser.Scene {
         facing: door.facingDirection,
       });
     });
+  }
+
+  // Escada: a porta leva por degraus, não por um corte seco. O herói sobe (ou desce) com passos
+  // que ficam mais agudos (ou graves), a câmera acompanha devagar e a tela escurece no fim.
+  climb(dir) {
+    const up = dir === 'up';
+    this.ui?.toast(up ? 'Subindo a escada...' : 'Descendo a escada...');
+    for (let i = 0; i < CLIMB_STEPS; i += 1) {
+      this.time.delayedCall(i * (CLIMB_MS / CLIMB_STEPS), () => audio.play('stepTile', { pitch: 0.85 + (up ? i : CLIMB_STEPS - i) * 0.05 }));
+    }
+    if (!calm()) {
+      this.tweens.add({ targets: this.sprite, y: this.sprite.y + (up ? -TILE : TILE) * 0.6, duration: CLIMB_MS, ease: 'Sine.easeIn' });
+    }
   }
 
   updatePrompt() {
