@@ -6,7 +6,9 @@ const prof = (text) => ({ speaker: 'Professora', text });
 const colega = (speaker, text) => ({ speaker, text });
 
 export const INTRO = [
-  narra('O despertador toca. A luz da manhã atravessa a cortina.'),
+  narra('Você acorda com um barulho surdo na cabeça, como algo enorme se partindo ao longe. O despertador toca e o som some.'),
+  narra('A luz da manhã atravessa a cortina.'),
+  eu('Que sonho estranho... Já esqueci.'),
   eu('Mais cinco minutos... Não. Hoje tem aula cedo.'),
 ];
 
@@ -247,7 +249,8 @@ export const AT_THE_WINDOW = [
 
 export const AFTER_THE_CRACK = [
   eu('...O que é aquilo?'),
-  eu('É o mesmo barulho do sonho.'),
+  eu('É o mesmo barulho do sonho. O sonho que eu esqueci quando o despertador tocou.'),
+  narra('Um calor estranho pulsa no meio do peito. Some. Volta.'),
 ];
 
 // ---------- Depois da fenda ----------
@@ -267,24 +270,36 @@ export const REGROUP = [
 export const FIRST_AMBUSH = [
   emy('Para! Tem alguma coisa saindo da sombra!'),
   zack('Não encosta. Passa por fora e continua andando!'),
+  narra('O calor no peito sobe de novo, mais forte. Parece reagir àquilo.'),
+  eu('Por que eu sinto isso aqui dentro? Ele está olhando para mim.'),
 ];
 
 export const CORNERED = [
   zack('Não... não, não. Ele está bem na frente da porta.'),
   emy('Atrás da gente está cheio deles. Não tem por onde voltar!'),
   eu('Meu peito está queimando. É o mesmo roxo do céu... aqui dentro.'),
-  eu('Se eu conseguir segurar isso por um instante...'),
+  zack('Você está tremendo. Está passando mal?'),
+  eu('Não sei o que isso é. Não sei nem se consigo controlar.'),
+  emy('Respira. Devagar. Não tenta empurrar, só deixa subir.'),
+  eu('Se eu errar, nós três...'),
+  eu('Então não posso errar. Vou segurar isso por um instante.'),
 ];
 
 export const AWAKENED = [
-  emy('O que... foi isso que saiu de você?'),
-  eu('Não sei. Mas alguma coisa ficou aqui dentro. Pequena, escura e quieta.'),
-  zack('Depois a gente entende. A porta está livre. Vamos!'),
+  narra('A onda sai de você num só fôlego. O monstro desmancha como fumaça.'),
+  narra('Os joelhos cedem. O peito arde, e depois fica estranhamente frio.'),
+  emy('O que... foi isso que saiu de você? Você está pálido!'),
+  eu('Não sei. Eu mal consegui respirar. Foi como abrir uma porta que nunca soube que existia.'),
+  eu('Alguma coisa ficou aqui dentro. Pequena, escura e quieta. E rachada.'),
+  eu('Uma palavra me veio à cabeça sem eu pedir: núcleo.'),
+  zack('Depois a gente entende. A porta está livre. Anda, eu seguro você!'),
 ];
 
 export const FINALE = [
   emy('A rua inteira... ninguém. Nem um carro andando.'),
   zack('E a fenda continua aberta. Em cima da cidade toda.'),
+  eu('Minhas mãos ainda estão tremendo. Isso não foi normal.'),
+  emy('Nada disso é. Mas você fez aquilo e continua em pé. Isso conta.'),
   eu('Minha mãe está em casa. É para lá que a gente vai.'),
 ];
 
@@ -312,13 +327,17 @@ export const GUARDIAN_CORNERED = [
   zack('Aquele ali está parado na porta da sua casa.'),
   eu('A minha mãe está lá dentro. Sozinha.'),
   emy('Consegue de novo? Como na escola?'),
-  eu('Tenho que conseguir. Dessa vez eu sei como é.'),
+  eu('Na escola eu quase desmaiei. Não sei se tenho o bastante.'),
+  zack('Então a gente distrai ele. Você só precisa de um segundo.'),
+  eu('Tá. Vou tentar. E dessa vez vou escutar o que o peito está dizendo.'),
 ];
 
 export const AFTER_GUARDIAN = [
   zack('Ele nem fez barulho ao sumir.'),
-  emy('A sua energia parece maior do que antes.'),
-  eu('Eu sinto isso. Mas agora, a minha mãe.'),
+  narra('Dessa vez o calor não machuca tanto. Mas as mãos pesam, como se tivessem carregado algo por horas.'),
+  emy('Você respira como quem correu um quilômetro. Descansa um pouco.'),
+  eu('Não dá. Mas entendi uma coisa: isso cobra de mim. Não é de graça.'),
+  eu('Agora, a minha mãe.'),
 ];
 
 export const HOME_ARRIVE = [
@@ -351,7 +370,9 @@ export const VIGIL = [
   emy('Como é aí dentro? Essa coisa que saiu de você.'),
   eu('Quente. E calada. Como um carvão que não apagou.'),
   zack('Núcleo... foi assim que você chamou na escola?'),
-  eu('Eu não sei como sei o nome. Mas é esse.'),
+  eu('Eu não sei como sei o nome. Ele simplesmente apareceu na minha cabeça, como se alguém tivesse sussurrado.'),
+  emy('Isso me assusta mais do que os monstros.'),
+  eu('A mim também.'),
   zack('Amanhã cedo: meu irmão, depois a avó da Emy.'),
   emy('E descobrir o que é aquela fenda.'),
   eu('E o que ela quer de mim.'),
@@ -369,6 +390,7 @@ export const DAWN = [
   narra('A luz cinzenta da manhã entra pela janela. Ninguém acordou além de vocês três.'),
   emy('Sua mãe...'),
   eu('Ainda dorme. Mas está viva. Por enquanto, isso basta.'),
+  narra('Você segura a mão dela por mais um instante. Está morna.'),
   zack('Então vamos. Meu irmão não vai esperar.'),
 ];
 
@@ -387,7 +409,8 @@ const velho = (text) => ({ speaker: '???', text });
 
 export const ELDER_FIRST = [
   velho('Eu senti você chegar antes de ouvir seus passos. Algo em você acordou há pouco.'),
-  eu('Na escola eu soltei uma onda roxa. Eu nem sei o que foi aquilo.'),
+  eu('Na escola eu soltei uma onda roxa. Eu nem sei o que foi aquilo. Quase caí duro depois.'),
+  velho('Caiu porque o núcleo vazava. Poder sem forma cobra de quem o usa. Lembre disso toda vez que ele subir.'),
   velho('Ícor. É assim que a fenda chama a energia que vem das sombras. Ela mora num órgão no peito de quem acorda: o núcleo.'),
   velho('O seu é novo, e está quebrado. Por isso a onda saiu bruta, sem forma. Ele vaza.'),
   eu('O senhor sabe o que ele é?'),
@@ -429,6 +452,14 @@ export const ELDER_READY = [
   velho('Toda pessoa carrega uma sombra dentro de si. Ela cresce junto com o núcleo. Para refiná-lo, você vai ter que vencê-la.'),
   eu('Vencer... uma parte de mim?'),
   velho('Não. Atravessar. Feche os olhos e canalize.'),
+];
+
+// Depois da canalização do ritual: a sombra de dentro toma forma antes da luta.
+export const RITUAL_SHADOW = [
+  narra('O escuro por trás das pálpebras se abre. Alguém está de pé ali, com o seu rosto e os seus olhos cansados.'),
+  eu('É... eu?'),
+  narra('A Sombra Interior inclina a cabeça. Ela conhece cada medo que você escondeu.'),
+  narra('Não é um monstro da fenda. É a parte sua que ainda não aceitou o que você virou.'),
 ];
 
 export const ELDER_LOST = [
@@ -478,6 +509,9 @@ export const elderGoHome = [
 export const LESSON_BREATH = [
   velho('Primeira lição: respirar. O núcleo bate no ritmo de quem o carrega. Quando você se acalma, ele obedece.'),
   velho('Não é uma onda para jogar fora. É uma maré que você deixa subir e descer. Feche os olhos.'),
+  eu('Estou tentando. Toda vez que penso no céu rachado, o peito dispara.'),
+  velho('Então não pense no céu. Pense em algo pequeno que você quer proteger.'),
+  eu('...A cozinha de casa. O café esfriando na mesa.'),
   eu('Estou ouvindo meu peito. Está... mais devagar.'),
   velho('Bom. Agora segure. Sem forçar.'),
 ];
@@ -490,6 +524,8 @@ export const LESSON_CHOICE = [
   velho('Segunda lição. A metade do Corrompido é onde o núcleo pergunta o que você é.'),
   velho('Ele pode ser muitas coisas. Sombras, luz, chamas, gelo, relâmpago, vento. Cada uma responde melhor a um tipo de gente.'),
   velho('Eu não vou escolher por você. A fenda também não. Se alguém escolher por você, o núcleo sente e se fecha.'),
+  eu('Eu só queria ter força para proteger quem eu amo. Isso conta como escolha?'),
+  velho('É a única que conta. O resto é nome.'),
   eu('E se eu errar?'),
   velho('Não existe errar. Existe levar o que escolheu até o fim.'),
 ];
@@ -502,7 +538,8 @@ export const lessonChosen = (name) => [
 export const LESSON_CONTROL = [
   velho('Terceira lição: controlar. Chamei do vazio uma sombra amarrada. Ela não vai te matar, mas também não vai ser gentil.'),
   velho('Use o poder da afinidade duas vezes. Uma para sentir. A outra para aprender. Quando o foco acabar, respire.'),
-  eu('Entendi.'),
+  eu('Entendi. Mas minhas mãos ainda tremem.'),
+  velho('Vão tremer por um tempo. Tremer é só o corpo lembrando que aquilo é de verdade.'),
 ];
 export const LESSON_CONTROL_DONE = [
   velho('Isso. Você já não luta contra o núcleo. Luta com ele.'),
@@ -532,6 +569,7 @@ export function victoryLines(enemy, reward) {
 export const LOST_BATTLE = [
   narra('Tudo escurece. Você acorda deitado na grama, na entrada dos Campos, com o peito em brasa.'),
   eu('Perdi um pouco do que tinha... Preciso ser mais esperto.'),
+  eu('Toda sombra que eu derrubo me deixa mais forte, mas só se eu voltar inteiro.'),
 ];
 
 export const DROP_LINES = (name) => [narra(`Algo cai das cinzas: ${name}.`)];

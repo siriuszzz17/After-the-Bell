@@ -1,7 +1,7 @@
 import {
   CORE_UP, DROP_LINES, ELDER_FIRST, ELDER_LESSONS, ELDER_LOST, ELDER_READY, ELDER_SEND_HOME, elderGoHome, elderIdle,
   elderWaitEcho, elderWaitEnergy, elderWaitItem, ITEM_HINTS, LESSON_BREATH, LESSON_BREATH_DONE, LESSON_CHOICE,
-  LESSON_CONTROL, LESSON_CONTROL_DONE, LESSON_CONTROL_LOST, lessonChosen, LOST_BATTLE, PURE_CHANGE, victoryLines,
+  LESSON_CONTROL, LESSON_CONTROL_DONE, LESSON_CONTROL_LOST, lessonChosen, LOST_BATTLE, PURE_CHANGE, RITUAL_SHADOW, victoryLines,
 } from '../data/dialogues.js';
 import { enemyById, innerShadow } from '../data/enemies.js';
 import { isPure, heroLook } from '../logic/appearance.js';
@@ -199,7 +199,7 @@ export const wildsScript = {
     this.scene.launch('channeling', {
       level: stageIndexOf(core.stage),
       chest: { x: this.sprite.x - view.scrollX, y: this.sprite.y - 20 - view.scrollY },
-      onDone: () => this.fight(innerShadow(core.stage), (over) => this.afterRitual(over)),
+      onDone: () => this.say(RITUAL_SHADOW, () => this.fight(innerShadow(core.stage), (over) => this.afterRitual(over))),
     });
   },
 

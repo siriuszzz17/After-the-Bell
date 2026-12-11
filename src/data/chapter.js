@@ -26,6 +26,8 @@ export const REUNION = [
   emy('Zack, fala baixo. A mãe dele está dormindo.'),
   zack('Três dias! Três dias sem notícia, seu... seu...'),
   emy('Ele só estava longe, Zack. Olha para ele. Está inteiro.'),
+  eu('Desculpem. Eu não senti o tempo passar. Alguém olhou a minha mãe?'),
+  emy('Todo dia. Ela respira igual. Eu troquei a manta de manhã.'),
   emy('Mas está diferente. O ar em volta de você pesa. Pesa e é calmo, como antes de uma tempestade.'),
   eu('Eu achei o velho. O núcleo subiu duas classes. Não é mais quebrado: é neutro, cinza. E eu sei segurá-lo.'),
   zack('Então eu não sou o único esquisito. Olha só.'),
@@ -56,7 +58,7 @@ export const DAVI_MEET = [
   davi('Eu desenhei o homem do telhado. Ninguém quer ver.'),
   eu('Eu quero.'),
   davi('Ele fica em cima da escola, de noite. Não tem rosto. Tem um sino na mão, mas não bate nele.'),
-  davi('Ele olhou para a minha janela e fez "shhh", assim. Depois sumiu.'),
+  davi('Ele olhou para a minha janela e fez "shhh", assim. Depois some.'),
   zack('Você nunca tinha me contado isso.'),
   davi('Você ia ficar bravo.'),
   zack('...Eu ia ficar com medo. É diferente.'),
@@ -123,11 +125,15 @@ export const TOWER_ENTER = [
   narra('A tranca estala sozinha quando você encosta a mão. Dentro, o ar é frio e tem gosto de ferro.'),
   zack('Eu fico aqui embaixo, com a Emy. Se algo descer, a gente grita.'),
   emy('Cuidado com as engrenagens. Elas parecem paradas, mas se mexem quando ninguém olha.'),
+  eu('Se eu errar aqui, não tem velho para me segurar.'),
+  zack('Então não erra. Ou erra devagar.'),
 ];
 
 export const PENDULUM_FROZEN = [
   narra('Um pêndulo enorme, preso no meio do movimento por uma crosta roxa e fina, como gelo de outra cor.'),
   narra('O Ícor da fenda endureceu em volta dele. Para soltar, é preciso empurrar com um núcleo que saiba o que é.'),
+  eu('Respira. Uma coisa pequena para proteger. Casa, mãe, os dois lá embaixo.'),
+  narra('O peito responde devagar, no ritmo que o velho ensinou. Dessa vez ninguém precisa arrancá-lo à força.'),
 ];
 
 // Cada afinidade solta o pêndulo do seu jeito.
@@ -171,7 +177,7 @@ export const SQUARE_AWAKE = [
   tomas('Eu não acredito. O relógio andou e o povo acordou. Pelo menos esses.'),
   helena('Eu sou a doutora Helena, do posto de saúde. Quantos de vocês têm algo estranho no peito?'),
   narra('Ela olha para você e para Zack e Emy, e entende sem ouvir resposta.'),
-  helena('Três. Eu vou precisar anotar isso. Na praça, quando bateu o sino, só acordaram os que têm núcleo. Todo mundo que tinha algo no peito acordou.'),
+  helena('Três. Eu vou precisar anotar isso. Quando o sino bateu, só acordaram na praça os que têm algo no peito.'),
   eu('E os outros?'),
   helena('Continuam dormindo, mas vivos. Eu vi minha mãe respirar enquanto o sino batia. Ela respirou melhor, como se escutasse.'),
   orlando('Da padaria sobrou pão. Muito pão. Eu não consegui parar de assar enquanto todo mundo dormia. Quem tem fome, venha.'),

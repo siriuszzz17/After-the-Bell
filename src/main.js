@@ -12,6 +12,7 @@ import { PauseScene } from './scenes/PauseScene.js';
 import { PortraitScene } from './scenes/PortraitScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { UIScene } from './scenes/UIScene.js';
+import { mountTouchControls } from './touch.js';
 
 // Texto nítido: o canvas é 640x480 e o FIT amplia para a janela. Texto desenhado em 1x vira borrão
 // (ou serrilhado irregular) nessa ampliação. Aqui todo texto nasce em resolução 2x, com filtro suave
@@ -41,6 +42,8 @@ const game = new Phaser.Game({
   // A ordem importa: o minigame cobre o mapa e a UI desenha por cima de tudo.
   scene: [BootScene, TitleScene, MapScene, CutsceneScene, ChannelingScene, BattleScene, AffinityScene, PortraitScene, UIScene, PauseScene, InventoryScene],
 });
+
+mountTouchControls();
 
 // Só no desenvolvimento, para inspecionar o jogo pelo console.
 if (import.meta.env.DEV) Object.assign(window, { game, audio });
