@@ -22,10 +22,11 @@ export class BootScene extends Phaser.Scene {
       if (jump) {
         this.registry.set('story', jump.story);
         if (jump.core) this.registry.set('core', jump.core);
+        this.registry.set('nosave', true); // atalhos de teste não mexem no save de verdade
       }
       this.scene.launch('ui');
       if (jump) this.scene.start(jump.scene, jump.data);
-      else this.scene.start('map', { ...START, waking: true });
+      else this.scene.start('title');
     };
     document.fonts.load(`16px ${FONT}`).then(start, start);
   }

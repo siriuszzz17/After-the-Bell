@@ -14,6 +14,8 @@ import { homeScript } from './homeScript.js';
 import { wildsScript } from './wildsScript.js';
 import { scatterGround } from '../graphics/ambientTextures.js';
 import { covers } from '../logic/map.js';
+import { snapshot } from '../logic/saveGame.js';
+import { saves } from './saveStore.js';
 import { PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
 
@@ -79,7 +81,18 @@ export class MapScene extends Phaser.Scene {
 
     this.cameras.main.fadeIn(waking ? 900 : FADE_MS);
     if (waking) this.wakeUp();
+    else this.autosave();
     this.checkEvents();
+  }
+
+  // Salva o jogo no aparelho. Só em momentos calmos: sem cena, conversa ou passo em andamento.
+  autosave() {
+    if (this.registry.get('nosave') || this.scripted || this.seated || this.leaving || this.moving || this.ui.isOpen) return;
+    const { x, y, facing } = this.player;
+    const saved = saves.write(
+      snapshot({ story: this.story, core: this.registry.get('core'), where: { mapId: this.mapId, x, y, facing } }),
+    );
+    if (saved) this.ui.saved();
   }
 
   get story() {
@@ -325,7 +338,8 @@ export class MapScene extends Phaser.Scene {
     this.say(result.lines, () => {
       this.setStory(result.story);
       this.sprite.setTexture(this.heroTexture());
-      if (result.effect) this[result.effect]();
+      if (!result.effect) this.autosave();
+      else this[result.effect]();
     });
   }
 

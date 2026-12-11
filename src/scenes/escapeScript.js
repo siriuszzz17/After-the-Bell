@@ -78,6 +78,7 @@ export const escapeScript = {
 
   resume() {
     this.scripted = false;
+    this.autosave();
   },
 
   regroup({ id }) {

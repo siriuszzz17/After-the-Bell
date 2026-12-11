@@ -6,6 +6,7 @@ import { BattleScene } from './scenes/BattleScene.js';
 import { CutsceneScene } from './scenes/CutsceneScene.js';
 import { MapScene } from './scenes/MapScene.js';
 import { PortraitScene } from './scenes/PortraitScene.js';
+import { TitleScene } from './scenes/TitleScene.js';
 import { UIScene } from './scenes/UIScene.js';
 
 const game = new Phaser.Game({
@@ -17,7 +18,7 @@ const game = new Phaser.Game({
   pixelArt: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   // A ordem importa: o minigame cobre o mapa e a UI desenha por cima de tudo.
-  scene: [BootScene, MapScene, CutsceneScene, ChannelingScene, BattleScene, PortraitScene, UIScene],
+  scene: [BootScene, TitleScene, MapScene, CutsceneScene, ChannelingScene, BattleScene, PortraitScene, UIScene],
 });
 
 // Só no desenvolvimento, para inspecionar o jogo pelo console.

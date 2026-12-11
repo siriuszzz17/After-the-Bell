@@ -68,8 +68,18 @@ Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para tro
 
 Plano: **Electron** + `electron-builder`, gerando instalador e versão portátil para Windows. O jogo roda como está dentro do Chromium
 do Electron. Antes de empacotar: `base: './'` no `vite.config`, um `main` do Electron que abre `dist/index.html`, ícone e nome
-"After the Bell". Faça o sistema de salvamento (hoje não existe) com arquivos em `app.getPath('userData')`, não com `localStorage`.
+"After the Bell". O salvamento já existe e usa `localStorage`, que no Electron persiste em `userData`; para usar arquivos, troque o `storage` em `src/scenes/saveStore.js`.
 Exe sem assinatura dispara o aviso do SmartScreen; assinar custa um certificado. Tauri é uma alternativa menor, mas pede Rust.
+
+## Salvamento
+
+`src/logic/saveGame.js` (sem Phaser): `snapshot`, `restore` (valida e preenche campos novos, então saves antigos valem), `describeSave`, `createSaveStore`
+(nunca lança; sem armazenamento devolve `false`). Um slot só, chave `after-the-bell:save` no `localStorage`, em `src/scenes/saveStore.js`.
+Salva sozinho (`MapScene.autosave`) ao entrar num mapa e ao fim de cada cena, nunca durante conversa, cena ou passo. O aviso é o **sino rachado**
+(`UIScene.saved`): sino dourado com a fenda no meio, anel violeta e a palavra "Salvo" no canto; com "reduzir movimento" fica parado.
+`TitleScene` (Continuar, Novo jogo, Apagar save; os dois últimos pedem confirmação se há save). Se o save ficar ilegível, o jogo abre sem ele.
+Atalhos `?cena=` não gravam save. Mudou o formato do save? Suba `SAVE_VERSION`.
+Não guarda: progresso no meio de batalha, canalização ou cutscene (volta ao último ponto salvo).
 
 ## Regras
 
@@ -91,6 +101,11 @@ Exe sem assinatura dispara o aviso do SmartScreen; assinar custa um certificado.
 - **Efeitos de Ícor nunca cegam nem lavam a imagem:** sem clarão de tela cheia, sem modos de mistura (`ADD`, `MULTIPLY`; já deixaram
   a tela opaca em alguns navegadores), só véu translúcido, vinheta e poucas partículas escuras (`src/scenes/aftermathFx.js`).
   Quem pede "reduzir movimento" no sistema vê menos partículas e nenhum tremor.
+
+## Símbolos da história
+
+`src/graphics/symbolArt.js`, 16x16: `sym-sino` (o sinal da escola rachado pela fenda; marca do jogo e do salvamento), `sym-fenda`, `sym-icor` (gota de Ícor,
+no HUD do núcleo), `sym-eco` e `sym-selo`. Aparecem na tela de título e servem de marca para novas telas. Novo símbolo: use `shape()` do mesmo arquivo.
 
 ## Mapas e portas
 

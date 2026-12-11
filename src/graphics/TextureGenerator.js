@@ -1,4 +1,5 @@
 import { ambientTextures } from './ambientTextures.js';
+import { symbolTextures } from './symbolArt.js';
 import { aftermathTextures } from './aftermathTextures.js';
 import { homeTextures } from './homeTextures.js';
 import { outdoorTextures } from './outdoorTextures.js';
@@ -373,6 +374,7 @@ export function generateTextures(scene) {
   bustTextures(scene);
   battleTextures(scene);
   ambientTextures(scene);
+  symbolTextures(scene);
   for (const [name, look] of Object.entries(CHARACTERS)) {
     for (const facing of FACINGS) {
       for (const step of [0, 1, 2]) character(scene, name, look, facing, step);

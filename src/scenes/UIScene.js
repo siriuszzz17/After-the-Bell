@@ -4,6 +4,7 @@ import { CORE_LOOK } from '../data/coreLook.js';
 import { BUST_OF } from '../graphics/bustArt.js';
 import { isPure } from '../logic/appearance.js';
 import { objectiveFor } from '../logic/StoryState.js';
+import { calm } from './aftermathFx.js';
 import { meter, PAL, panel, tag, TEXT } from './uiKit.js';
 import { missingForRefinement, REFINEMENTS, STAGE_NAMES } from '../systems/CoreSystem.js';
 
@@ -61,10 +62,11 @@ export class UIScene extends Phaser.Scene {
     const label = (x, y, size, color) => this.add.text(x, y, '', { fontFamily: FONT, fontSize: size, color });
     this.coreName = label(476, 12, '23px', TEXT.cream);
     this.coreBar = this.add.graphics();
-    this.energy = label(476, 50, '18px', TEXT.violet);
+    this.energyIcon = this.add.image(473, 59, 'sym-icor').setScale(0.5);
+    this.energy = label(484, 50, '18px', TEXT.violet);
     this.extra = label(618, 50, '18px', TEXT.gold).setOrigin(1, 0);
     this.coreHud = this.add
-      .container(0, 0, [this.coreFrame, this.coreRing, this.coreIcon, this.coreName, this.coreBar, this.energy, this.extra])
+      .container(0, 0, [this.coreFrame, this.coreRing, this.coreIcon, this.coreName, this.coreBar, this.energyIcon, this.energy, this.extra])
       .setVisible(false);
   }
 
@@ -104,6 +106,52 @@ export class UIScene extends Phaser.Scene {
     // losango dourado
     this.objectiveIcon.fillStyle(PAL.void).fillTriangle(24, 20, 17, 29, 24, 38).fillTriangle(24, 20, 31, 29, 24, 38);
     this.objectiveIcon.fillStyle(PAL.gold).fillTriangle(24, 23, 20, 29, 24, 35).fillTriangle(24, 23, 28, 29, 24, 35);
+  }
+
+  // Autosave: o sino rachado (símbolo do jogo) aparece no canto, brilha e some.
+  saved() {
+    this.saveBox?.destroy();
+    const word = this.add.text(22, 0, 'Salvo', { fontFamily: FONT, fontSize: '22px', color: TEXT.gold }).setOrigin(0, 0.5);
+    const w = word.width + 62;
+    const frame = this.add.graphics();
+    panel(frame, 0, -22, w, 44, { studs: false });
+    const pulse = this.add.graphics();
+    const bell = this.add.image(24, 0, 'sym-sino');
+    word.setX(46);
+    this.saveBox = this.add.container(630 - w, 96, [frame, pulse, bell, word]).setDepth(50).setAlpha(0);
+    const box = this.saveBox;
+    const still = calm();
+    if (!still) {
+      // anel violeta que se abre ao redor do sino, como a fenda respirando
+      const ring = { r: 8, a: 0.7 };
+      this.tweens.add({
+        targets: ring, r: 26, a: 0, duration: 900, repeat: 1,
+        onUpdate: () => pulse.clear().lineStyle(2, PAL.violet, ring.a).strokeCircle(24, 0, ring.r),
+      });
+      this.tweens.add({ targets: bell, angle: { from: -12, to: 12 }, duration: 160, yoyo: true, repeat: 3, ease: 'Sine.easeInOut', onComplete: () => bell.setAngle(0) });
+    }
+    this.tweens.add({
+      targets: box, alpha: 1, y: 100, duration: 220, hold: 1500, yoyo: true,
+      onComplete: () => box.destroy(),
+    });
+  }
+
+  // Aviso curto no alto da tela.
+  toast(message) {
+    this.toastBox?.destroy();
+    const label = this.add.text(0, 0, message, { fontFamily: FONT, fontSize: '20px', color: TEXT.cream }).setOrigin(0.5);
+    const w = label.width + 40;
+    const frame = this.add.graphics();
+    panel(frame, -w / 2, -17, w, 34, { studs: false });
+    this.toastBox = this.add.container(320, 326, [frame, label]).setDepth(50).setAlpha(0);
+    this.tweens.add({
+      targets: this.toastBox,
+      alpha: 1,
+      duration: 200,
+      hold: 1100,
+      yoyo: true,
+      onComplete: () => this.toastBox?.destroy(),
+    });
   }
 
   get isOpen() {
