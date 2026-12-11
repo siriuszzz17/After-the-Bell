@@ -1,5 +1,5 @@
 import { createMap } from '../logic/map.js';
-import { clocktower, emyhouse, schoolroof, square, zackhouse } from './chapterMaps.js';
+import { clocktower, emyhouse, GATE, schoolroof, square, zackhouse } from './chapterMaps.js';
 import { wilds } from './wilds.js';
 
 // Onde o protagonista fica ao levantar da cama.
@@ -99,11 +99,14 @@ export const MAPS = {
 
   street: createMap({
     outdoor: true,
-    // g grama, s calçada, a asfalto (bloqueia), z faixa de pedestres
+    // g grama, s calçada, a asfalto (bloqueia), z faixa de pedestres, r estrada que se anda, p pedra, d trilha de terra
     rows: [
       ...Array(7).fill('g'.repeat(17) + 'a'.repeat(4) + 'g'.repeat(19)),
-      ...Array(3).fill('s'.repeat(17) + 'z'.repeat(4) + 's'.repeat(19)),
-      ...Array(5).fill('g'.repeat(17) + 'a'.repeat(4) + 'g'.repeat(19)),
+      // d: a trilha de terra que sai da calçada, a oeste, e segue pelos Campos da Fenda
+      ...Array(3).fill('d'.repeat(3) + 's'.repeat(14) + 'z'.repeat(4) + 's'.repeat(19)),
+      // r: a estrada que desce até a Praça do Relógio. Dá para andar nela, e as sebes dos dois lados
+      // não deixam ninguém contornar a rua por ali: a única passagem para o outro lado segue a faixa.
+      ...Array(5).fill('g'.repeat(16) + 's' + 'r'.repeat(4) + 's' + 'g'.repeat(18)),
     ],
     objects: [
       // caminhos de pedra até as portas
@@ -133,10 +136,13 @@ export const MAPS = {
       ...Array.from({ length: 9 }, (_, i) => ({ type: 'fence', x: 22 + i * 2, y: 14, w: 2 })),
 
       { type: 'car-red', x: 17, y: 1, w: 2, h: 3 },
-      { type: 'car-white', x: 19, y: 11, w: 2, h: 3 },
+      { type: 'car-white', x: 19, y: 4, w: 2, h: 3 },
+      ...[10, 11, 12, 13, 14].flatMap((y) => [16, 21].map((x) => ({ type: 'bush', x, y }))),
+      ...[15, 22].map((x) => ({ type: 'lamppost', x, y: 12 })),
       { type: 'mailbox', x: 6, y: 6, interact: 'mailbox' },
       { type: 'bench', x: 25, y: 10, w: 2, interact: 'bench' },
       { type: 'school-sign', x: 37, y: 6, w: 2, interact: 'schoolSign' },
+      { type: 'school-sign', x: 3, y: 10, w: 2, interact: 'wildSign' },
     ],
     doors: [
       { x: 4, y: 5, targetMap: 'kitchen', targetX: 7, targetY: 9, facingDirection: 'up' },
@@ -145,7 +151,9 @@ export const MAPS = {
       // Capítulo 2: as casas dos amigos e a praça. Só abrem depois do reencontro.
       { x: 12, y: 5, targetMap: 'zackhouse', targetX: 6, targetY: 8, facingDirection: 'up', requires: ['reunited'] },
       { x: 25, y: 5, targetMap: 'emyhouse', targetX: 5, targetY: 7, facingDirection: 'up', requires: ['reunited'] },
-      { x: 16, y: 14, targetMap: 'square', targetX: 3, targetY: 1, facingDirection: 'down', requires: ['plazaOpen'] },
+      ...Array.from({ length: GATE.w }, (_, i) => ({
+        x: GATE.streetX + i, y: 14, targetMap: 'square', targetX: GATE.x + i, targetY: 1, facingDirection: 'down', requires: ['plazaOpen'],
+      })),
       // A saída oeste leva aos Campos da Fenda, aberta só a partir do segundo dia.
       ...[0, 1, 2].map((i) => ({
         x: 0, y: 7 + i, targetMap: 'wilds', targetX: 62, targetY: 30 + i, facingDirection: 'left', requires: ['dayTwo'],

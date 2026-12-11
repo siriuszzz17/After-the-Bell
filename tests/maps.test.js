@@ -90,3 +90,17 @@ describe('the way to school', () => {
     expect(reachable(closed, home.targetX, home.targetY)).not.toContain(goal);
   });
 });
+
+describe('a passagem rua <-> praça', () => {
+  it('cada porta da rua tem a sua volta na praça, lado a lado, sem cruzar o asfalto', () => {
+    const gates = MAPS.street.doors.filter((d) => d.targetMap === 'square');
+    expect(gates).toHaveLength(4);
+    for (const door of gates) {
+      const back = MAPS.square.doors.find((d) => d.x === door.targetX && d.targetMap === 'street');
+      expect(back, `volta de ${door.x}`).toBeTruthy();
+      expect(back.targetX).toBe(door.x);
+      expect(MAPS.street.rows[door.y][door.x]).toBe('r');
+      expect(MAPS.square.rows[door.targetY][door.targetX]).toBe('p');
+    }
+  });
+});

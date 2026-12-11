@@ -239,24 +239,24 @@ export class MapScene extends Phaser.Scene {
     map.rows.forEach((row, y) => {
       [...row].forEach((tile, x) => {
         this.add.image(x * TILE, y * TILE, `ground-${tile}`).setOrigin(0).setDepth(-3);
-        if (tile !== 'a' && tile !== 'z') return;
-        const road = (t) => t === 'a' || t === 'z';
+        const road = (t) => t === 'a' || t === 'z' || t === 'r';
+        if (!road(tile)) return;
         // meio-fio nas bordas e faixa amarela tracejada no centro
         lines.fillStyle(0xd8d4cc);
         if (!road(row[x - 1])) lines.fillRect(x * TILE, y * TILE, 4, TILE);
         if (!road(row[x + 1])) lines.fillRect((x + 1) * TILE - 4, y * TILE, 4, TILE);
-        if (tile === 'a' && road(row[x - 1]) && road(row[x - 2]) && road(row[x + 1])) {
+        if (tile !== 'z' && road(row[x - 1]) && road(row[x - 2]) && road(row[x + 1])) {
           lines.fillStyle(0xf2c14e).fillRect(x * TILE - 2, y * TILE + 6, 4, 18);
         }
       });
     });
     // a trilha ganha borda de terra escura, para não parecer colada na grama
-    if (this.mapId === 'wilds') {
+    if (map.rows.some((row) => row.includes('d'))) {
       const edge = this.add.graphics().setDepth(-2.6);
       map.rows.forEach((row, y) => {
         [...row].forEach((tile, x) => {
           if (tile !== 'd') return;
-          const rim = (dx, dy) => (map.rows[y + dy]?.[x + dx] ?? 'g') !== 'd';
+          const rim = (dx, dy) => (map.rows[y + dy]?.[x + dx] ?? 'd') !== 'd';
           edge.fillStyle(0x6a4f36);
           if (rim(0, -1)) edge.fillRect(x * TILE, y * TILE, TILE, 3);
           if (rim(0, 1)) edge.fillRect(x * TILE, (y + 1) * TILE - 4, TILE, 4);

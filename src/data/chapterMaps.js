@@ -65,13 +65,19 @@ export const clocktower = createMap({
   ],
 });
 
+// A passagem entre a rua e a praça: a mesma faixa de pedra nos dois mapas. Na rua ela
+// continua a estrada que desce ao sul; na praça ela chega pelo norte, entre a torre e a padaria.
+export const GATE = { x: 16, w: 4, streetX: 17 };
+
 // A Praça do Relógio. p: pedra da praça, s: calçada, g: grama.
 function squareRows() {
   const [w, h] = [30, 20];
   return Array.from({ length: h }, (_, y) =>
     Array.from({ length: w }, (_, x) => {
       const inside = x >= 3 && x <= 26 && y >= 2 && y <= 17;
-      if (!inside) return x >= 3 && x <= 4 && y <= 1 ? 's' : 'g';
+      // A Rua da Praça entra por cima, quatro tiles de largura, igual à estrada que sai da rua.
+      if (x >= GATE.x && x < GATE.x + GATE.w && y <= 2) return 'p';
+      if (!inside) return 'g';
       const edge = x === 3 || x === 26 || y === 2 || y === 17;
       return edge ? 's' : 'p';
     }).join(''));
@@ -100,8 +106,7 @@ export const square = createMap({
     { type: 'cat', x: 11, y: 8, interact: 'cat' },
   ],
   doors: [
-    { x: 3, y: 0, targetMap: 'street', targetX: 16, targetY: 13, facingDirection: 'up' },
-    { x: 4, y: 0, targetMap: 'street', targetX: 16, targetY: 13, facingDirection: 'up' },
+    ...Array.from({ length: GATE.w }, (_, i) => ({ x: GATE.x + i, y: 0, targetMap: 'street', targetX: GATE.streetX + i, targetY: 13, facingDirection: 'up' })),
     { x: 13, y: 5, targetMap: 'clocktower', targetX: 4, targetY: 8, facingDirection: 'up' },
     { x: 14, y: 5, targetMap: 'clocktower', targetX: 5, targetY: 8, facingDirection: 'up' },
   ],

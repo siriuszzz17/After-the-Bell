@@ -155,6 +155,8 @@ Vale a regra visual: poucas partículas, nada que ofusque.
 
 ## Mapas e portas
 
+- **Rua da Praça:** a estrada que desce da rua (tile `r`, asfalto que se anda, entre sebes que impedem contornar o asfalto) vira a faixa de pedra que entra na praça pelo norte. As quatro portas da rua e as quatro da praça são simétricas (`GATE` em `chapterMaps.js`; `tests/maps.test.js` confere).
+- **Saída oeste da rua:** a calçada acaba numa trilha de terra (`d`, com borda escura) e uma placa dos Campos; a mesma trilha entra no mapa dos Campos pelo leste. Ligações entre ambientes devem sempre ter caminho visível nos dois lados.
 - **Escadas** (`logic/stairs.js`): portas que entram na torre do relógio ou no telhado sobem, as que saem descem. `MapScene.climb` toca 7 passos, avisa na tela e escurece em 1,5 s.
 
 - Mapas são dados (`src/data/maps.js`, `wilds.js`); `MapScene` serve para todos. Não crie uma cena por ambiente.

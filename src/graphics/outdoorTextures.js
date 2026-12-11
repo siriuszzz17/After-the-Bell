@@ -26,6 +26,7 @@ function grounds(scene) {
     speckle(r, 16, 18, ['#494753', '#64616d'], 29);
   };
   canvas(scene, 'ground-a', 16, 16, asphalt);
+  canvas(scene, 'ground-r', 16, 16, asphalt);
   canvas(scene, 'ground-z', 16, 16, (r) => {
     asphalt(r);
     for (const x of [1, 9]) r(x, 0, 5, 16, '#e4e2dc');
