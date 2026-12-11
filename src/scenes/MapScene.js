@@ -1,0 +1,449 @@
+import Phaser from 'phaser';
+import { INTRO, LESSON } from '../data/dialogues.js';
+import { heroLook } from '../logic/appearance.js';
+import { placeBehind } from '../logic/followers.js';
+import { interact, targetOf, tryStep } from '../logic/interaction.js';
+import { WALL } from '../logic/map.js';
+import { createPlayer, DIRECTIONS } from '../logic/player.js';
+import { passThrough } from '../logic/StoryState.js';
+import { mapFor } from '../logic/world.js';
+import { atmosphere } from './aftermathFx.js';
+import { COMPANIONS, escapeScript } from './escapeScript.js';
+import { feet, STEP_MS, TILE } from './grid.js';
+import { homeScript } from './homeScript.js';
+import { wildsScript } from './wildsScript.js';
+import { scatterGround } from '../graphics/ambientTextures.js';
+import { covers } from '../logic/map.js';
+import { PAL, panel, TEXT } from './uiKit.js';
+import { FONT } from './UIScene.js';
+
+const FADE_MS = 180;
+// Enfeites pendurados na parede do fundo.
+const ON_WALL = new Set(['window', 'poster', 'notice-board', 'blackboard', 'clock', 'family-photo']);
+const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+
+export class MapScene extends Phaser.Scene {
+  constructor() {
+    super('map');
+  }
+
+  create({ mapId, x, y, facing, waking = false }) {
+    this.mapId = mapId;
+    this.map = mapFor(mapId, this.story);
+    this.player = { ...createPlayer(x, y), facing };
+    this.ui = this.scene.get('ui');
+    this.moving = false;
+    this.leaving = false;
+    this.blocked = null;
+    this.seated = false;
+    this.scripted = false;
+    this.cardVeil = null;
+    this.cardText = null;
+    this.party = [];
+    this.monsters = new Map();
+    this.spared = new Set(); // sombras de que o jogador fugiu nesta visita
+    this.stride = 1;
+    this.registry.set('mapId', mapId);
+
+    if (this.map.outdoor) this.drawStreet();
+    else this.drawRoom();
+    this.drawDoors();
+    this.drawObjects();
+    this.npcs = new Map(this.map.npcs.map((npc) => [npc.id, this.drawNpc(npc)]));
+    this.shown = null;
+    this.sprite = this.add.image(...feet(x, y), this.heroTexture()).setOrigin(0.5, 1);
+    this.placeDepth();
+    if (this.mapId === 'wilds') this.hideShadows();
+    this.drawPrompt();
+    this.frameCamera();
+    if (this.story.riftOpened) {
+      const lamps = this.map.objects.filter((o) => o.type === 'floor-lamp');
+      const lights = lamps.map((o) => ({ x: (o.x + 0.5) * TILE, y: (o.y + 0.5) * TILE }));
+      atmosphere(this, this.story.night ? 'night' : 'rift', lights);
+    }
+    // De noite e depois dela, os colegas ficam em casa.
+    if (this.story.seen.includes('regroup') && !this.story.night && !this.story.dayTwo) {
+      this.gatherParty(placeBehind(this.map, this.player, COMPANIONS.length));
+    }
+
+    this.keys = this.input.keyboard.addKeys({
+      up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT',
+      w: 'W', a: 'A', s: 'S', d: 'D',
+    });
+    const onAction = (event) => {
+      if (!event.repeat) this.action();
+    };
+    this.input.keyboard.on('keydown-E', onAction);
+    this.input.keyboard.on('keydown-SPACE', onAction);
+    this.input.keyboard.addCapture('SPACE');
+
+    this.cameras.main.fadeIn(waking ? 900 : FADE_MS);
+    if (waking) this.wakeUp();
+    this.checkEvents();
+  }
+
+  get story() {
+    return this.registry.get('story');
+  }
+
+  // Muda a história e o mapa que dela depende.
+  setStory(story) {
+    this.registry.set('story', story);
+    this.map = mapFor(this.mapId, story);
+  }
+
+  // Mapas menores que a tela ficam centralizados; os maiores seguem o jogador.
+  frameCamera() {
+    const camera = this.cameras.main;
+    const [width, height] = [this.map.width * TILE, this.map.height * TILE];
+    const x = Math.min(0, (width - this.scale.width) / 2);
+    const y = Math.min(0, (height - this.scale.height) / 2);
+    camera.setBounds(x, y, Math.max(width, this.scale.width), Math.max(height, this.scale.height));
+    camera.startFollow(this.sprite, true);
+  }
+
+  wakeUp() {
+    const bed = this.map.objects.find((o) => o.type === 'bed');
+    const sleeper = this.add
+      .image(bed.x * TILE, (bed.y + bed.h) * TILE, 'sleeper')
+      .setOrigin(0, 1)
+      .setDepth((bed.y + bed.h) * TILE + 1);
+    this.sprite.setVisible(false);
+    this.say(INTRO, () => {
+      sleeper.destroy();
+      this.sprite.setVisible(true);
+    });
+  }
+
+  say(lines, onClose) {
+    const lowOnScreen = this.sprite.y - this.cameras.main.scrollY > 320;
+    // O retrato fica do lado oposto ao do personagem, para não escondê-lo.
+    const onLeft = this.sprite.x - this.cameras.main.scrollX < 240;
+    this.ui.open(lines, onClose, lowOnScreen, onLeft);
+  }
+
+  // Pano de fundo atrás da sala e uma sombra suave em volta dela.
+  drawBackdrop() {
+    this.add.image(0, 0, 'backdrop').setOrigin(0).setScrollFactor(0).setDepth(-20);
+    const { map } = this;
+    const glow = this.add.graphics().setDepth(-6);
+    const [w, h] = [map.width * TILE, map.height * TILE];
+    for (let i = 4; i >= 1; i--) glow.fillStyle(0x000000, 0.08).fillRect(-i * 5, -i * 5, w + i * 10, h + i * 12);
+  }
+
+  // O chão fica um pouco mais escuro junto às paredes, e a luz das janelas cai em feixes.
+  drawRoomLight() {
+    const { map } = this;
+    const g = this.add.graphics().setDepth(-1.5);
+    const top = 2 * TILE;
+    for (let i = 0; i < 8; i++) g.fillStyle(0x1e1220, 0.22 - i * 0.026).fillRect(TILE, top + i * 2, (map.width - 2) * TILE, 2);
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle(0x1e1220, 0.16 - i * 0.026);
+      g.fillRect(TILE + i * 2, top, 2, (map.height - 3) * TILE);
+      g.fillRect((map.width - 1) * TILE - (i + 1) * 2, top, 2, (map.height - 3) * TILE);
+    }
+    if (this.story.riftOpened) return;
+    for (const win of map.objects.filter((o) => o.type === 'window')) {
+      const [x0, x1] = [win.x * TILE + 4, (win.x + (win.w ?? 1)) * TILE - 4];
+      for (const [shift, alpha] of [[0, 0.09], [10, 0.06]]) {
+        g.fillStyle(0xfff1c9, alpha);
+        g.fillPoints([
+          { x: x0, y: top }, { x: x1, y: top },
+          { x: x1 + TILE * 1.1 + shift, y: top + TILE * 4.5 }, { x: x0 + TILE * 1.1 + shift, y: top + TILE * 4.5 },
+        ], true);
+      }
+    }
+  }
+
+  drawRoom() {
+    const { map } = this;
+    this.drawBackdrop();
+    this.add.tileSprite(0, 0, map.width * TILE, map.height * TILE, `floor-${map.floor}`).setOrigin(0).setDepth(-3);
+
+    // Parede do fundo (2 tiles de altura) e bordas escuras nos outros lados.
+    const trim = this.add.graphics().setDepth(-1);
+    for (let x = 1; x < map.width - 1; x++) {
+      this.add.image(x * TILE, 0, map.wall).setOrigin(0).setDepth(-2);
+    }
+    map.rows.forEach((row, y) => {
+      [...row].forEach((tile, x) => {
+        const side = x === 0 || x === map.width - 1 || y === map.height - 1;
+        if (tile !== WALL || !side) return;
+        trim.fillStyle(0x3b2a35).fillRect(x * TILE, y * TILE, TILE, TILE);
+        // tábuas na vertical (paredes laterais) ou na horizontal (a de baixo)
+        trim.fillStyle(0x45313f);
+        if (y === map.height - 1) for (let i = 0; i < TILE; i += 8) trim.fillRect(x * TILE + i, y * TILE + 6, 4, TILE - 6);
+        else for (let i = 0; i < TILE; i += 8) trim.fillRect(x * TILE, y * TILE + i, TILE, 4);
+        trim.fillStyle(0x5a4250);
+        if (y === map.height - 1) trim.fillRect(x * TILE, y * TILE, TILE, 6);
+        else trim.fillRect(x * TILE + (x === 0 ? TILE - 6 : 0), y * TILE, 6, TILE);
+        trim.fillStyle(0x7a5d68).fillRect(x * TILE + (x === 0 ? TILE - 6 : 0), y * TILE, y === map.height - 1 ? TILE : 6, y === map.height - 1 ? 2 : TILE);
+      });
+    });
+    this.drawRoomLight();
+  }
+
+  drawStreet() {
+    const { map } = this;
+    const lines = this.add.graphics().setDepth(-2);
+    map.rows.forEach((row, y) => {
+      [...row].forEach((tile, x) => {
+        this.add.image(x * TILE, y * TILE, `ground-${tile}`).setOrigin(0).setDepth(-3);
+        if (tile !== 'a' && tile !== 'z') return;
+        const road = (t) => t === 'a' || t === 'z';
+        // meio-fio nas bordas e faixa amarela tracejada no centro
+        lines.fillStyle(0xd8d4cc);
+        if (!road(row[x - 1])) lines.fillRect(x * TILE, y * TILE, 4, TILE);
+        if (!road(row[x + 1])) lines.fillRect((x + 1) * TILE - 4, y * TILE, 4, TILE);
+        if (tile === 'a' && road(row[x - 1]) && road(row[x - 2]) && road(row[x + 1])) {
+          lines.fillStyle(0xf2c14e).fillRect(x * TILE - 2, y * TILE + 6, 4, 18);
+        }
+      });
+    });
+    // a trilha ganha borda de terra escura, para não parecer colada na grama
+    if (this.mapId === 'wilds') {
+      const edge = this.add.graphics().setDepth(-2.6);
+      map.rows.forEach((row, y) => {
+        [...row].forEach((tile, x) => {
+          if (tile !== 'd') return;
+          const rim = (dx, dy) => (map.rows[y + dy]?.[x + dx] ?? 'g') !== 'd';
+          edge.fillStyle(0x6a4f36);
+          if (rim(0, -1)) edge.fillRect(x * TILE, y * TILE, TILE, 3);
+          if (rim(0, 1)) edge.fillRect(x * TILE, (y + 1) * TILE - 4, TILE, 4);
+          if (rim(-1, 0)) edge.fillRect(x * TILE, y * TILE, 3, TILE);
+          if (rim(1, 0)) edge.fillRect((x + 1) * TILE - 3, y * TILE, 3, TILE);
+          edge.fillStyle(0xb89468, 0.55);
+          if (rim(0, 1)) edge.fillRect(x * TILE, (y + 1) * TILE - 6, TILE, 2);
+        });
+      });
+    }
+    // tufos, trevos e pedrinhas pelo chão, fora de onde há objetos
+    const under = (x, y) => map.objects.some((o) => covers(o, x, y));
+    const dry = this.mapId === 'wilds';
+    for (const bit of scatterGround(map, TILE, under, { density: dry ? 0.1 : 0.14, dry })) {
+      this.add.image(bit.x, bit.y, bit.key).setOrigin(0, 1).setDepth(-2.5);
+    }
+    if (!this.story.riftOpened) {
+      this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0xffe9b0, 0.05).setOrigin(0).setScrollFactor(0).setDepth(8999);
+      this.add.image(0, 0, 'vignette-soft').setOrigin(0).setScrollFactor(0).setDepth(9004);
+    }
+    const school = map.objects.find((o) => o.type === 'school');
+    if (school) this.label((school.x + school.w / 2) * TILE, 50, 'ESCOLA', (school.y + school.h) * TILE + 1);
+  }
+
+  label(x, y, text, depth) {
+    this.add
+      .text(x, y, text, { fontFamily: FONT, fontSize: '22px', color: '#fff6e0' })
+      .setOrigin(0.5)
+      .setDepth(depth);
+  }
+
+  drawDoors() {
+    if (this.map.outdoor) return; // as portas da rua fazem parte das fachadas
+    for (const door of this.map.doors) {
+      const bottom = door.y === this.map.height - 1;
+      this.add
+        .image(door.x * TILE, (bottom ? door.y : door.y - 1) * TILE, bottom ? 'door-bottom' : 'door-top')
+        .setOrigin(0)
+        .setDepth(0);
+      if (door.targetMap === 'classroom') {
+        this.add.rectangle((door.x + 0.5) * TILE, 6, 60, 18, 0x2a1c24).setDepth(0);
+        this.label((door.x + 0.5) * TILE, 6, 'SALA 3', 1);
+      }
+    }
+  }
+
+  drawObjects() {
+    for (const object of this.map.objects) {
+      const { type, x, y, w = 1, h = 1 } = object;
+      const bottom = (y + h) * TILE;
+      if (object.monster) {
+        this.addMonster(object);
+        continue;
+      }
+      if (type.startsWith('mate-')) {
+        this.add.image(...feet(x, y), `${type}-up-0`).setOrigin(0.5, 1).setDepth(bottom + 1);
+        continue;
+      }
+      if (type === 'school-desk') {
+        // O aluno senta entre o tampo e o encosto da cadeira.
+        this.add.image(x * TILE, (y + 1) * TILE, type).setOrigin(0, 1).setDepth((y + 1) * TILE);
+        this.add.image(x * TILE, bottom, 'school-chair').setOrigin(0, 1).setDepth(bottom + 2);
+        continue;
+      }
+      const key = type === 'counter' && w === 2 ? 'counter-wide' : type;
+      const image = this.add.image(x * TILE, ON_WALL.has(type) ? bottom - 12 : bottom, key).setOrigin(0, 1);
+      // Decoração plana fica sempre sob os personagens.
+      image.setDepth(object.solid === false ? 1 : bottom);
+    }
+  }
+
+  drawNpc(npc) {
+    const sprite = this.add.image(...feet(npc.x, npc.y), `${npc.id}-${npc.facing}-0`).setOrigin(0.5, 1);
+    return sprite.setDepth((npc.y + 1) * TILE);
+  }
+
+  // O aviso de interação: uma tecla E num quadro dourado, com uma setinha para o alvo.
+  drawPrompt() {
+    const cap = this.add.graphics();
+    panel(cap, -15, -37, 30, 28, { studs: false, tone: PAL.mid });
+    cap.fillStyle(PAL.void).fillTriangle(-6, -9, 6, -9, 0, -2);
+    cap.fillStyle(PAL.gold).fillTriangle(-4, -9, 4, -9, 0, -4);
+    const label = this.add
+      .text(0, -23, 'E', { fontFamily: FONT, fontSize: '24px', color: TEXT.cream })
+      .setOrigin(0.5);
+    this.tweens.add({ targets: [cap, label], y: '+=3', duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.prompt = this.add.container(0, 0, [cap, label]).setDepth(10000).setVisible(false);
+  }
+
+  heroTexture(step = 0) {
+    return `${heroLook(this.story, this.registry.get('core'))}-${this.player.facing}-${step}`;
+  }
+
+  placeDepth() {
+    this.sprite.setDepth(this.sprite.y + 3);
+  }
+
+  get busy() {
+    return this.moving || this.leaving || this.seated || this.scripted || this.ui.isOpen;
+  }
+
+  action() {
+    if (this.leaving) return;
+    if (this.ui.isOpen) return this.ui.next();
+    if (this.moving || this.seated || this.scripted) return;
+
+    const result = interact(this.map, this.player, this.story);
+    if (!result) return;
+    this.faceNpc(result.target);
+    if (result.effect === 'sit') {
+      this.seated = true;
+      this.say(result.lines, () => this.sitDown(result));
+      return;
+    }
+    // O estado só muda quando a conversa termina.
+    this.say(result.lines, () => {
+      this.setStory(result.story);
+      this.sprite.setTexture(this.heroTexture());
+      if (result.effect) this[result.effect]();
+    });
+  }
+
+  sitDown({ target, story }) {
+    this.registry.set('story', story);
+    this.player = { x: target.x, y: target.y + 1, facing: 'up' };
+    this.sprite.setTexture(this.heroTexture());
+    const [x, y] = feet(this.player.x, this.player.y);
+    this.tweens.add({ targets: this.sprite, x, y, duration: 450, onUpdate: () => this.placeDepth() });
+    // Alguns segundos de aula antes de o olhar escapar para a janela.
+    this.time.delayedCall(1600, () => {
+      this.say(LESSON, () => this.time.delayedCall(700, () => this.lookOutside()));
+    });
+  }
+
+  lookOutside() {
+    this.leaving = true;
+    this.sprite.setTexture('hero-uniform-right-0');
+    this.time.delayedCall(900, () => {
+      this.cameras.main.fadeOut(1100, 214, 236, 250);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('cutscene'));
+    });
+  }
+
+  faceNpc(target) {
+    this.npcs.get(target.id)?.setTexture(`${target.id}-${OPPOSITE[this.player.facing]}-0`);
+  }
+
+  heldDirection() {
+    const { up, down, left, right, w, a, s, d } = this.keys;
+    if (up.isDown || w.isDown) return 'up';
+    if (down.isDown || s.isDown) return 'down';
+    if (left.isDown || a.isDown) return 'left';
+    if (right.isDown || d.isDown) return 'right';
+    return null;
+  }
+
+  update() {
+    if (!this.busy) this.step();
+    this.updatePrompt();
+  }
+
+  step() {
+    const direction = this.heldDirection();
+    // Depois de uma porta trancada, é preciso soltar a tecla antes de insistir.
+    if (direction !== this.blocked) this.blocked = null;
+    if (!direction || this.blocked) {
+      this.sprite.setTexture(this.heroTexture());
+      return;
+    }
+
+    const result = tryStep(this.map, this.player, direction, this.story);
+    const before = this.player;
+    this.player = result.player;
+    if (result.lines) {
+      this.blocked = direction;
+      this.sprite.setTexture(this.heroTexture());
+      this.say(result.lines);
+      return;
+    }
+    if (!result.moved) {
+      this.sprite.setTexture(this.heroTexture());
+      return;
+    }
+    this.moveParty(before);
+    this.walkTo(result);
+  }
+
+  walkTo({ player, door }) {
+    this.moving = true;
+    this.stride = this.stride === 1 ? 2 : 1;
+    this.sprite.setTexture(this.heroTexture(this.stride));
+    const [x, y] = feet(player.x, player.y);
+    this.tweens.add({
+      targets: this.sprite,
+      x,
+      y,
+      duration: STEP_MS,
+      onUpdate: (tween) => {
+        this.placeDepth();
+        if (tween.progress > 0.6) this.sprite.setTexture(this.heroTexture());
+      },
+      onComplete: () => {
+        this.moving = false;
+        if (door) this.enter(door);
+        else {
+          this.revealNear();
+          if (!this.checkEvents() && !this.checkEncounter() && !this.busy) this.step();
+        }
+      },
+    });
+  }
+
+  enter(door) {
+    this.leaving = true;
+    this.registry.set('story', passThrough(this.story, this.mapId, door));
+    this.cameras.main.fadeOut(FADE_MS);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.restart({
+        mapId: door.targetMap,
+        x: door.targetX,
+        y: door.targetY,
+        facing: door.facingDirection,
+      });
+    });
+  }
+
+  updatePrompt() {
+    const target = !this.busy && targetOf(this.map, this.player);
+    this.prompt.setVisible(Boolean(target));
+    if (!target) return;
+    const { dx, dy } = DIRECTIONS[this.player.facing];
+    const [x, y] = [this.player.x + dx, this.player.y + dy];
+    // Olhando para baixo, o balão desce para não cobrir o personagem.
+    const lift = this.map.npcs.includes(target) ? 20 : 4;
+    const top = this.player.facing === 'down' ? (y + 1) * TILE : y * TILE - lift;
+    this.prompt.setPosition(x * TILE + TILE / 2, top);
+  }
+}
+
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript);

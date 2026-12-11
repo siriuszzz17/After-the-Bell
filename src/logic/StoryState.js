@@ -1,0 +1,91 @@
+import { ITEM_NAMES, missingForRefinement, REFINEMENTS } from '../systems/CoreSystem.js';
+import { ECHOES, echoesFound, questsMissing } from './quests.js';
+
+export function createStoryState() {
+  return {
+    isDressed: false,
+    talkedToMom: false,
+    hasAteBreakfast: false,
+    isSeated: false,
+    riftOpened: false,
+    coreAwakened: false,
+    escapedSchool: false,
+    foundMom: false,
+    carriedMom: false,
+    night: false,
+    talkedZack: false,
+    talkedEmy: false,
+    meditated: false,
+    dayTwo: false,
+    metElder: false,
+    defeated: [], // sombras derrubadas nesta visita aos Campos
+    seen: [], // acontecimentos que já dispararam
+  };
+}
+
+export function openRift(story) {
+  return { ...story, riftOpened: true, isSeated: false };
+}
+
+export function completeEvent(story, id) {
+  return story.seen.includes(id) ? story : { ...story, seen: [...story.seen, id] };
+}
+
+// O que atravessar uma porta muda na história.
+export function passThrough(story, mapId, door) {
+  if (story.coreAwakened && mapId === 'hall' && door.targetMap === 'street') return { ...story, escapedSchool: true };
+  // As sombras voltam quando o jogador sai da cidade para os Campos de novo.
+  if (mapId === 'street' && door.targetMap === 'wilds') return { ...story, defeated: [] };
+  return story;
+}
+
+// O segundo dia em diante: ganhar energia, achar o velho e refinar o núcleo.
+function dayTwoObjective(story, core) {
+  const missing = core && missingForRefinement(core);
+  if (!missing) return '';
+  const plan = REFINEMENTS[core.stage];
+  if (!story.metElder) return 'Procure o velho que mora perto da fenda';
+  if (questsMissing(story, core).length) return `Encontre os Ecos da Fenda (${echoesFound(story)}/${ECHOES.length})`;
+  if (missing.energy > 0) return `Derrote sombras (energia ${core.rawEnergy}/${plan.energy})`;
+  if (missing.items.length) return `Consiga ${missing.items.map((id) => ITEM_NAMES[id]).join(' e ')}`;
+  return 'Volte ao velho para refinar o núcleo';
+}
+
+// Objetivo a caminho da escola, conforme o lugar onde o jogador está.
+const ON_THE_WAY = {
+  street: 'Atravesse na faixa e vá até a escola',
+  hall: 'Entre na sua sala, no fim do corredor',
+  classroom: 'Sente na sua carteira, ao lado da janela',
+};
+
+// A volta para casa, a mãe e a noite com os colegas.
+function homeObjective(story, mapId) {
+  const seen = (id) => story.seen.includes(id);
+  if (!seen('finale') || story.meditated) return '';
+  if (story.night) {
+    return story.talkedZack && story.talkedEmy
+      ? 'Sente com eles ao lado da sua mãe'
+      : 'Converse com Zack e Emy';
+  }
+  if (story.carriedMom) return '';
+  if (story.foundMom) return 'Leve a sua mãe até o sofá da sala';
+  if (seen('home-arrive')) return 'Veja como está a sua mãe, na cozinha';
+  return seen('guardian-down') || mapId === 'kitchen' ? 'Entre em casa' : 'Vá para casa ver a sua mãe';
+}
+
+function escapeObjective(story, mapId) {
+  if (story.escapedSchool) return homeObjective(story, mapId);
+  if (!story.seen.includes('regroup')) return '';
+  if (story.coreAwakened) return 'Saiam da escola';
+  return mapId === 'classroom' ? 'Saia da sala com Zack e Emy' : 'Fujam pela saída da escola';
+}
+
+export function objectiveFor(story, mapId, core = null) {
+  if (story.dayTwo) return dayTwoObjective(story, core);
+  if (story.riftOpened) return escapeObjective(story, mapId);
+  if (story.isSeated) return '';
+  if (!story.isDressed) return 'Arrume-se para a escola';
+  if (!story.talkedToMom) return 'Fale com a sua mãe na cozinha';
+  if (!story.hasAteBreakfast) return 'Tome o café da manhã';
+  return ON_THE_WAY[mapId] ?? 'Saia para a escola';
+}

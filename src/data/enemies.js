@@ -1,0 +1,34 @@
+import { CORE_STAGES } from '../systems/CoreSystem.js';
+import { VILLAINS } from './villains.js';
+
+// Todo inimigo rende de 20 a 40 de energia (antes da eficiência do núcleo).
+// frames: as duas imagens da animação; scale: tamanho na tela de batalha.
+const frames = (name) => [`${name}-0`, `${name}-1`];
+
+export const ENEMIES = {
+  'sombra-fraca': {
+    name: 'Sombra Errante', kind: 'shadow', hp: 30, atk: 6, canFlee: true,
+    frames: frames('foe-errante'), scale: 2.2, energy: [20, 40],
+  },
+  'sombra-densa': {
+    name: 'Sombra Densa', kind: 'shadow', hp: 60, atk: 11, canFlee: true,
+    frames: frames('foe-densa'), scale: 2, energy: [20, 40],
+  },
+  // Missão secundária difícil: guarda o Selo Cinza e nunca volta depois de cair.
+  'sombra-ancestral': {
+    name: 'Sombra Ancestral', kind: 'shadow', hp: 140, atk: 18, canFlee: false,
+    frames: frames('foe-ancestral'), scale: 1.8, energy: [20, 40], drops: [{ item: 'selo-cinza', chance: 1 }],
+  },
+};
+
+// A sombra que vive dentro do protagonista, no refino: cresce a cada classe.
+export function innerShadow(stage) {
+  const level = CORE_STAGES.indexOf(stage);
+  return {
+    name: 'Sombra Interior', kind: 'inner', hp: 70 + level * 50, atk: 8 + level * 5, canFlee: false,
+    frames: frames('foe-interior'), scale: 2.2,
+  };
+}
+
+// Inimigo pelo id: os da lista fixa e os vilões que entram com a história.
+export const enemyById = (id) => ENEMIES[id] ?? VILLAINS.find((v) => v.id === id)?.enemy ?? null;
