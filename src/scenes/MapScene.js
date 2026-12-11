@@ -7,7 +7,7 @@ import { WALL } from '../logic/map.js';
 import { createPlayer, DIRECTIONS } from '../logic/player.js';
 import { passThrough } from '../logic/StoryState.js';
 import { mapFor } from '../logic/world.js';
-import { atmosphere } from './aftermathFx.js';
+import { atmosphere, sleepWisps } from './aftermathFx.js';
 import { COMPANIONS, escapeScript } from './escapeScript.js';
 import { feet, STEP_MS, TILE } from './grid.js';
 import { chapterScript } from './chapterScript.js';
@@ -56,6 +56,7 @@ export class MapScene extends Phaser.Scene {
     else this.drawRoom();
     this.drawDoors();
     this.drawObjects();
+    if (this.story.riftOpened) sleepWisps(this, this.map.objects, TILE);
     this.npcs = new Map(this.map.npcs.map((npc) => [npc.id, this.drawNpc(npc)]));
     this.shown = null;
     this.sprite = this.add.image(...feet(x, y), this.heroTexture()).setOrigin(0.5, 1);

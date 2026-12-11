@@ -47,6 +47,43 @@ export function atmosphere(scene, mood = 'rift', lights = []) {
     .setDepth(9001);
 }
 
+// Onde fica a cabeça de cada adormecido na textura (em pixels da arte, que a tela amplia 2x): tipo -> [x, y, altura da textura].
+const HEADS = { sofa: [13, 11, 30], bed: [16, 15, 52] };
+const FALLEN_HEAD = [6, 6, 16]; // todo "fallen-*": cabeça à esquerda do corpo deitado
+const SCALE = 2;
+
+export function headOf(object, tile) {
+  const { type, x, y, h = 1 } = object;
+  const spot = type.startsWith('fallen-') ? FALLEN_HEAD : type === 'sofa-mom' ? HEADS.sofa : type === 'bed-nina' ? HEADS.bed : null;
+  if (!spot) return null;
+  const [hx, hy, texH] = spot;
+  return { x: x * tile + hx * SCALE, y: (y + h) * tile - texH * SCALE + hy * SCALE };
+}
+
+// Fiapos de Ícor roxo saem devagar da cabeça de quem está desmaiado, como se a fenda os sugasse.
+// Poucos, lentos e translúcidos: sem clarão e sem mistura aditiva.
+export function sleepWisps(scene, objects, tile) {
+  const reduced = calm();
+  for (const object of objects) {
+    const head = headOf(object, tile);
+    if (!head) continue;
+    scene.add
+      .particles(head.x, head.y, 'mote', {
+        x: { min: -5, max: 5 },
+        speedY: { min: -34, max: -16 },
+        speedX: reduced ? 0 : { min: -6, max: 6 },
+        quantity: 2,
+        lifespan: 2600,
+        scale: { start: 2.2, end: 0.6 },
+        alpha: { values: [0, 0.8, 0] },
+        tint: [0xb48cff, 0x8f5fd8, 0xd2b6ff],
+        frequency: reduced ? 1400 : 300 + Math.floor(Math.random() * 200),
+        advance: 2600,
+      })
+      .setDepth((object.y + (object.h ?? 1)) * tile + 3);
+  }
+}
+
 // Alerta de perigo: "!" sobre o protagonista e um pulso discreto nas bordas.
 export function alert(scene, sprite) {
   audio.play('alert');
