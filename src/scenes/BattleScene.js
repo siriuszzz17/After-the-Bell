@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { POWERS } from '../data/powers.js';
+import { castPower } from './powerFx.js';
 import { createBattle, enemyAct, playerAct, timingMultiplier } from '../logic/battle.js';
 import { stageIndexOf } from '../systems/CoreSystem.js';
 import { calm } from './aftermathFx.js';
@@ -212,17 +213,24 @@ export class BattleScene extends Phaser.Scene {
     this.say(result.lines.join(' '));
     const next = () => this.time.delayedCall(STEP_MS - 300, () => this.afterPlayer());
     if (action === 'wave' || action === 'power') {
-      audio.play('wave');
       const damage = before - this.logic.enemy.hp;
-      this.fly({ x: HERO.x + 30, y: HERO.y - 110 }, { x: FOE.x, y: FOE.y - 100 }, action === 'power' ? POWERS[this.logic.affinity].color : timing >= 1.7 ? 0xe7ccff : 0xb46bff, timing >= 1.7 ? 22 : 12, () => {
+      const crit = timing >= 1.7;
+      const from = { x: HERO.x + 30, y: HERO.y - 110 };
+      const to = { x: FOE.x, y: FOE.y - 100 };
+      const impact = () => {
         audio.play('hitFoe');
-        if (timing >= 1.7) audio.play('waveCrit');
+        if (crit) audio.play('waveCrit');
         this.hit(this.enemy);
-        this.floatNumber(FOE.x, FOE.y - 190, `-${damage}`, timing >= 1.7 ? '#f2e6a0' : '#e7ccff');
+        this.floatNumber(FOE.x, FOE.y - 190, `-${damage}`, crit ? '#f2e6a0' : '#e7ccff');
         this.drawBars();
         if (this.logic.player.hp > hpBefore) this.floatNumber(HERO.x, HERO.y - 190, `+${this.logic.player.hp - hpBefore}`, '#86e6c0');
         next();
-      });
+      };
+      // O poder de afinidade tem animação própria (scenes/powerFx.js); a Onda é energia solta, só pontos que voam.
+      if (action !== 'power' || !castPower(this, this.logic.affinity, from, to, impact)) {
+        audio.play('wave');
+        this.fly(from, to, crit ? 0xe7ccff : 0xb46bff, crit ? 22 : 12, impact);
+      }
     } else if (action === 'guard') {
       audio.play('guard');
       audio.play('heal', { delay: 0.3, volume: 0.6 });

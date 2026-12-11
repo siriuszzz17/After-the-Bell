@@ -87,6 +87,13 @@ export const SOUNDS = {
       tone('sine', 300, 0.3, 0.08, { to: 1200 }),
     ],
   },
+  // Um som por afinidade: concentrado, com forma, ao contrário da Onda (um sopro de ruído).
+  powerSombras: { layers: [tone('sawtooth', 110, 0.5, 0.1, { to: 55, filter: { type: 'lowpass', freq: 500 } }), noise(0.5, 0.08, { type: 'lowpass', freq: 700, to: 200 }, { attack: 0.12 }), tone('sine', 70, 0.55, 0.14, { to: 45, at: 0.3 })] },
+  powerLuz: { layers: [tone('sine', 1200, 0.22, 0.06, { to: 2400 }), noise(0.08, 0.1, { type: 'highpass', freq: 5000 }, { at: 0.22 }), ...bell(1319, 0.7, 0.05, 0.24)] },
+  powerChamas: { layers: [noise(0.5, 0.14, { type: 'bandpass', freq: 500, to: 250, q: 1.5 }, { attack: 0.08 }), tone('sawtooth', 130, 0.45, 0.06, { to: 90, filter: { type: 'lowpass', freq: 600 } }), noise(0.4, 0.1, { type: 'highpass', freq: 2500 }, { at: 0.42 })] },
+  powerGelo: { layers: [...[0, 0.04, 0.08, 0.12, 0.16].map((at, i) => tone('triangle', 1800 + i * 260, 0.12, 0.04, { to: 3200, at })), ...bell(2093, 0.9, 0.04, 0.4)] },
+  powerRelampago: { layers: [noise(0.06, 0.12, { type: 'highpass', freq: 3000 }, { at: 0.22 }), tone('sawtooth', 900, 0.07, 0.07, { to: 120, at: 0.22 }), noise(0.05, 0.09, { type: 'highpass', freq: 3500 }, { at: 0.29 }), noise(0.05, 0.08, { type: 'highpass', freq: 3500 }, { at: 0.36 }), tone('sine', 70, 0.3, 0.14, { to: 40, at: 0.24 }), tone('square', 2400, 0.18, 0.02, { to: 1500 })] },
+  powerVento: { layers: [noise(0.4, 0.13, { type: 'bandpass', freq: 600, to: 3000, q: 3 }, { attack: 0.06 }), noise(0.35, 0.08, { type: 'bandpass', freq: 1200, to: 4000, q: 4 }, { at: 0.08 })] },
   waveCrit: { layers: [...bell(1568, 0.8, 0.06, 0.05), ...arp('sine', [1568, 2093, 2637, 3136], 0.05, 0.2, 0.03, { at: 0.05 })] },
   hitFoe: {
     layers: [

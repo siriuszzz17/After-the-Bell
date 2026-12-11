@@ -206,6 +206,7 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 Fugir (não vale contra a Sombra Ancestral nem a Sombra Interior). Perder custa 20% do Ícor e volta à entrada dos Campos.
 Inimigos em `src/data/enemies.js` (chaves `sombra-fraca`, `sombra-densa`, `sombra-treino`, `sombra-ancestral`; `innerShadow(stage)`): Sombra Amarrada (lição 3, quase inofensiva), Sombra Errante, Sombra Densa, Sombra Ancestral (guarda o Selo Cinza, nunca volta) e Sombra Interior.
 Arte da batalha em `src/graphics/battleArt.js`.
+**Animação:** a Onda de Energia é Ícor solto (pontos que voam tortos, `BattleScene.fly`). Cada poder de afinidade tem animação e som próprios em `src/scenes/powerFx.js` (`castPower`): sombras = tentáculos e anel, o Ícor volta ao herói; luz = lâmina e corte diagonal; chamas = bola de fogo e língua que fica queimando; gelo = leque de estilhaços e cristais; relâmpago = raio em zigue-zague que estala três vezes; vento = três lâminas de ar e redemoinho de folhas. Sem clarão nem modo de mistura; com "reduzir movimento" há menos partículas.
 
 ## Campos da Fenda
 
