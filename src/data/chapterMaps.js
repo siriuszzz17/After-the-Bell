@@ -117,3 +117,30 @@ export const SQUARE_NPCS = {
     { id: 'bia', x: 9, y: 8, facing: 'right', interact: 'biaTalk' },
   ],
 };
+
+// O telhado da escola (capítulo 3): concreto, o sino rachado e o cristal deixado em cima da marca.
+function roofRows() {
+  const [w, h] = [14, 10];
+  return Array.from({ length: h }, (_, y) =>
+    Array.from({ length: w }, (_, x) => (x === 0 || x === w - 1 || y === 0 || y === h - 1 ? 's' : 'p')).join(''));
+}
+
+export const schoolroof = createMap({
+  outdoor: true,
+  rows: roofRows(),
+  objects: [
+    ...[0, 2, 4, 6, 8, 10, 12].map((x) => ({ type: 'fence', x, y: 0, w: 2 })),
+    { type: 'tower-bell', x: 2, y: 1, w: 2, h: 2, interact: 'roofBell' },
+    { type: 'gear', x: 9, y: 1, w: 2, h: 2, interact: 'roofVent' },
+    { type: 'bell-scorch', x: 6, y: 4, w: 2, h: 2, solid: false, interact: 'roofScorch' },
+    { type: 'crystal-cyan', x: 6, y: 5, interact: 'roofCrystal' },
+  ],
+  npcs: [
+    { id: 'zack', x: 3, y: 6, facing: 'right', interact: 'zackRoof' },
+    { id: 'emy', x: 10, y: 6, facing: 'left', interact: 'emyRoof' },
+  ],
+  doors: [
+    { x: 6, y: 9, targetMap: 'street', targetX: 34, targetY: 6, facingDirection: 'down' },
+    { x: 7, y: 9, targetMap: 'street', targetX: 35, targetY: 6, facingDirection: 'down' },
+  ],
+});

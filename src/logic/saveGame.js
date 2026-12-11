@@ -11,7 +11,7 @@ const FACINGS = ['up', 'down', 'left', 'right'];
 const PLACES = {
   bedroom: 'Quarto', kitchen: 'Cozinha', livingroom: 'Sala de estar', street: 'Rua', hall: 'Corredor da escola',
   classroom: 'Sala de aula', elderhouse: 'Casa do velho', wilds: 'Campos da Fenda',
-  zackhouse: 'Casa do Zack', emyhouse: 'Casa da Emy', square: 'Praça do Relógio', clocktower: 'Torre do Relógio',
+  zackhouse: 'Casa do Zack', emyhouse: 'Casa da Emy', square: 'Praça do Relógio', clocktower: 'Torre do Relógio', schoolroof: 'Telhado da escola',
 };
 
 const copy = (value) => JSON.parse(JSON.stringify(value));

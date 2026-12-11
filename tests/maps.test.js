@@ -3,6 +3,8 @@ import { INTERACTIONS } from '../src/data/dialogues.js';
 import { MAPS, START } from '../src/data/maps.js';
 import { doorAt, isWalkable } from '../src/logic/map.js';
 import { DIRECTIONS } from '../src/logic/player.js';
+import { createStoryState } from '../src/logic/StoryState.js';
+import { mapFor } from '../src/logic/world.js';
 
 // Todos os tiles que o jogador alcança andando a partir de um ponto.
 function reachable(map, x, y) {
@@ -21,8 +23,9 @@ function reachable(map, x, y) {
 }
 
 const entries = (id) => {
-  const fromDoors = Object.values(MAPS)
-    .flatMap((m) => m.doors)
+  // Portas que só existem depois de certos acontecimentos (a escola vira o telhado, no capítulo 3).
+  const late = mapFor('street', { ...createStoryState(), riftOpened: true, dayTwo: true, reunited: true, schoolOpen: true });
+  const fromDoors = [...Object.values(MAPS).flatMap((m) => m.doors), ...late.doors]
     .filter((d) => d.targetMap === id)
     .map((d) => [d.targetX, d.targetY]);
   return START.mapId === id ? [[START.x, START.y], ...fromDoors] : fromDoors;

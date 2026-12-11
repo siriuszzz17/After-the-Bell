@@ -30,7 +30,15 @@ describe('the old man', () => {
     expect(elderStep(story({ homeward: true, farmOpen: true }), core('neutro', 10))).toBe('waitEnergy');
     const rich = addItem(core('neutro', 1500), 'cristal-ciano');
     expect(elderStep(story({ homeward: true, farmOpen: true }), core('neutro', 1500))).toBe('waitItem');
-    expect(elderStep(story({ homeward: true, farmOpen: true }), rich)).toBe('ritual');
+    expect(elderStep(story({ homeward: true, farmOpen: true, seen: ['elder-crystal'] }), rich)).toBe('ritual');
+  });
+
+  it('reacts once to the crystal from the school roof, before anything else', () => {
+    const rich = addItem(core('neutro', 1500), 'cristal-ciano');
+    const farm = { homeward: true, farmOpen: true };
+    expect(elderStep(story(farm), rich)).toBe('crystal');
+    expect(elderStep(story({ ...farm, seen: ['elder-crystal'] }), rich)).toBe('ritual');
+    expect(elderStep(story(farm), core('neutro', 1500))).toBe('waitItem');
   });
 
   it('has nothing left for the last class', () => {

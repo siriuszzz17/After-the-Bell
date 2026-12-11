@@ -1,7 +1,12 @@
 import Phaser from 'phaser';
 import {
-  BELL_VISION, CHAPTER_END, PENDULUM_AFFINITY, PENDULUM_FREE, SQUARE_PLAN, TOWER_DONE,
+  BELL_VISION, CHAPTER_END, CHAPTER3_END, CRYSTAL_TAKEN, DEFEND_END, DEFEND_LOST, DEFEND_SECOND, PENDULUM_AFFINITY, PENDULUM_FREE,
+  SQUARE_PLAN, TOWER_DONE,
 } from '../data/chapter.js';
+import { enemyById } from '../data/enemies.js';
+import { rewardFor } from '../logic/battle.js';
+import { absorbEnergy, addItem } from '../systems/CoreSystem.js';
+import { completeEvent } from '../logic/StoryState.js';
 import { audio } from '../audio/index.js';
 import { shake } from './aftermathFx.js';
 
@@ -61,6 +66,49 @@ export const chapterScript = {
       // As sombras voltam aos Campos: aqui começa a farm.
       this.registry.set('story', { ...this.story, farmOpen: true });
       this.scene.restart({ mapId: 'square', x: 14, y: 7, facing: 'down' });
+    });
+  },
+
+  // Capítulo 3: o cristal do telhado. O herói o pega, o sino bate sozinho e a horda segue para a praça.
+  takeCrystal() {
+    this.scripted = true;
+    const core = this.registry.get('core');
+    if (core) this.registry.set('core', addItem(core, 'cristal-ciano'));
+    audio.play('icor');
+    shake(this, 500, 0.008);
+    this.setStory({ ...this.story, roofDone: true });
+    this.time.delayedCall(600, () => {
+      audio.play('schoolBell');
+      this.say(CRYSTAL_TAKEN, () => {
+        this.cameras.main.fadeOut(600);
+        this.cameras.main.once(FADE, () => this.scene.restart({ mapId: 'square', x: 14, y: 7, facing: 'down' }));
+      });
+    });
+  },
+
+  // A defesa da praça: duas sombras em sequência. Perder não custa nada, só o fôlego.
+  defendSquare() {
+    this.scripted = true;
+    const wave = (id, next) => this.fight(enemyById(id), (over) => {
+      if (over === 'won') return this.collectWave(enemyById(id), next);
+      this.say(DEFEND_LOST, () => wave(id, next));
+    });
+    wave('sombra-fraca', () => this.say(DEFEND_SECOND, () => wave('sombra-densa', () => this.finishDefense())));
+  },
+
+  collectWave(enemy, next) {
+    const core = this.registry.get('core');
+    const reward = rewardFor(enemy, core);
+    this.registry.set('core', absorbEnergy(core, reward.energy));
+    audio.play('icor', { delay: 0.3 });
+    this.ui.toast(`+${reward.energy} de energia`);
+    this.time.delayedCall(700, next);
+  },
+
+  finishDefense() {
+    this.say(DEFEND_END, () => {
+      this.setStory({ ...completeEvent(this.story, 'square-defended'), plazaDefended: true });
+      this.showCard(CHAPTER3_END, 2400, () => this.scene.restart({ mapId: 'square', x: 14, y: 7, facing: 'down' }));
     });
   },
 };

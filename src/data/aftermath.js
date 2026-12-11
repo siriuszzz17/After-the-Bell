@@ -115,7 +115,16 @@ export const AFTERMATH = {
     events: [
       { id: 'square-arrive', type: 'chat', lines: 'SQUARE_ARRIVE' },
       { id: 'square-awake', type: 'chat', lines: 'SQUARE_AWAKE', then: 'squarePlan', when: (s) => s.towerDone },
+      { id: 'school-call', type: 'chat', lines: 'SCHOOL_CALL', set: { schoolOpen: true }, when: (s) => s.farmOpen && !s.schoolOpen },
+      { id: 'square-defend', type: 'chat', lines: 'DEFEND_START', then: 'defendSquare', when: (s) => s.roofDone && !s.plazaDefended },
     ],
+  }),
+
+  schoolroof: (base, story) => ({
+    ...base,
+    objects: base.objects.filter((o) => !(o.type === 'crystal-cyan' && story.roofDone)),
+    npcs: story.roofDone ? [] : base.npcs,
+    events: [{ id: 'roof-arrive', type: 'chat', lines: 'ROOF_ARRIVE' }],
   }),
 
   classroom: (base, story) => ({
@@ -146,9 +155,15 @@ export const AFTERMATH = {
         ...here.filter(standing).map(monsterObject),
         ...(story.homeward ? CHAPTER_STREET : []),
       ],
-      doors: base.doors.filter(
-        (d) => d.targetMap === 'kitchen' || (story.dayTwo && d.targetMap === 'wilds') || (story.reunited && CHAPTER_TARGETS.includes(d.targetMap)),
-      ),
+      doors: [
+        ...base.doors.filter(
+          (d) => d.targetMap === 'kitchen' || (story.dayTwo && d.targetMap === 'wilds') || (story.reunited && CHAPTER_TARGETS.includes(d.targetMap)),
+        ),
+        // Capítulo 3: a porta da escola agora leva ao telhado.
+        ...(story.schoolOpen
+          ? base.doors.filter((d) => d.targetMap === 'hall').map((d, i) => ({ ...d, targetMap: 'schoolroof', targetX: 6 + i, targetY: 8, facingDirection: 'up' }))
+          : []),
+      ],
       events: [...STREET_EVENTS, RETURN_EVENT],
     };
   },

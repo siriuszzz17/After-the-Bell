@@ -205,6 +205,86 @@ export const SQUARE_PLAN = [
 
 export const CHAPTER_END = 'Fim do Capítulo 2: a Praça do Relógio';
 
+// ============ Capítulo 3: o telhado ============
+// A escola, de dia, e algo deixado lá em cima sem que ninguém pedisse. O homem do telhado continua sem rosto e sem nome.
+export const SCHOOL_CALL = [
+  helena('Eu preciso dizer uma coisa antes que vocês saiam para os Campos. Ontem de madrugada, o sino da escola bateu.'),
+  tomas('Sino da escola não bate sozinho. A corda arrebentou faz uns vinte anos, e eu mesmo nunca troquei.'),
+  zack('O Davi falou do homem do telhado. Da escola. Do sino.'),
+  emy('E a minha avó escreveu que o sino não é da escola.'),
+  eu('Então eu preciso ver aquele telhado.'),
+  emy('Nós vamos com você. Dessa vez ninguém some por três dias.'),
+  helena('Vão de dia. O que quer que seja, parece preferir a noite.'),
+  narra('O portão da escola, trancado desde a fenda, está entreaberto. Alguém o abriu por dentro.'),
+];
+
+export const ROOF_ARRIVE = [
+  narra('A escada termina numa porta de ferro, e a porta num telhado cinza, sem sombra, sob o céu rachado.'),
+  zack('Ninguém. Nem pegada. Nem pássaro.'),
+  emy('Olha o chão. Aquela marca queimada tem a forma de um sino.'),
+  narra('No centro da marca, um cristal do tamanho de um punho. Ciano, quase branco, pulsando no mesmo ritmo do seu peito.'),
+  eu('Ele está batendo igual ao meu núcleo.'),
+];
+
+export const ROOF_CRYSTAL = [
+  narra('O cristal é frio. Não queima, não vibra. Só espera.'),
+  emy('Não toca. A minha avó escreveu: quem oferecer ajuda sem pedir nada, desconfie.'),
+  eu('Ninguém está me oferecendo. Ele só está aqui.'),
+  zack('Um cristal largado num telhado, bem em cima de uma marca de sino. Isso tem cara de isca.'),
+  eu('Pode ser. Mas o velho disse que o próximo passo do núcleo pede um cristal assim.'),
+  eu('E, se eu deixar aqui, outra pessoa acha. Alguém que não tem ninguém para avisar.'),
+  emy('Então leva. Mas se ele puxar você para algum lugar...'),
+  eu('Vocês me puxam de volta. Os dois.'),
+  zack('Combinado. Mas eu avisei.'),
+];
+
+export const CRYSTAL_TAKEN = [
+  narra('O frio sobe pelo seu braço sem doer. O núcleo responde com uma batida só, funda: um fio ciano no meio do preto.'),
+  narra('No alto da escola, o sino bate sozinho. Uma vez. A marca queimada no chão se apaga como se nunca tivesse existido.'),
+  zack('Isso não fui eu. Eu não encostei em nada.'),
+  emy('Olha lá, para o oeste. Os Campos...'),
+  narra('Daqui de cima, a trilha que sai dos Campos está escura de ponta a ponta. Uma mancha se arrasta devagar, em direção à cidade.'),
+  eu('Elas estão indo para a praça.'),
+  emy('O Davi está lá. A Dra. Helena. O Seu Tomás.'),
+  zack('Corre! Eu pego o atalho pela cerca!'),
+];
+
+export const DEFEND_START = [
+  narra('A praça está em alvoroço. O Seu Tomás segura uma vassoura diante do chafariz, firme como uma lança.'),
+  tomas('Chegou na hora, rapaz! Elas vêm da trilha. São muitas, e andam juntas.'),
+  helena('Quem tem núcleo fica na frente. Os outros atrás de mim, para a padaria. Agora!'),
+  orlando('Eu tranquei a porta! Ela range, mas aguenta!'),
+  zack('Eu seguro o lado do chafariz.'),
+  emy('E eu fico com o Davi e as crianças.'),
+  eu('Uma coisa pequena para proteger. Dessa vez, a praça inteira.'),
+  narra('A primeira sombra cruza a calçada, devagar, olhando para o seu peito.'),
+];
+
+export const DEFEND_SECOND = [
+  narra('A primeira cai. Atrás dela, uma sombra mais densa, que respira junto com a anterior, se levanta.'),
+  eu('Mais uma. Respira. Não empurra, deixa subir.'),
+];
+
+export const DEFEND_LOST = [
+  narra('O mundo escurece por um instante. Zack puxa você pelo braço, e a Emy gruda um pano molhado na sua testa.'),
+  emy('Respira. Você não perdeu nada, só o fôlego. Tenta de novo.'),
+];
+
+export const DEFEND_END = [
+  narra('A última sombra se desfaz em fumaça roxa. O cristal no seu bolso pulsa devagar até se acalmar.'),
+  tomas('Eu varri esta praça três dias. Agora vou varrer isto também.'),
+  helena('Ninguém ferido. E o povo da padaria respirou diferente quando você passou. Anotei.'),
+  bia('Eu vi! A coisa quente saiu de mim e queimou o toldo. Desculpa, Orlando.'),
+  orlando('O toldo era velho. Pode queimar o resto, só não a padaria.'),
+  emy('Eu ouvi de novo. "Falta pouco". Mais perto.'),
+  eu('Quem deixou o cristal sabia que eu ia subir lá. Sabia o dia. Sabia o meu núcleo.'),
+  zack('Ou sabia que a gente ia discutir se pegava ou não.'),
+  narra('Ninguém na praça olha para a escola. Só você. No alto do telhado, uma silhueta ergue o dedo diante da boca.'),
+  eu('O cristal é só metade do caminho. Preciso do velho, e de muito mais Ícor.'),
+];
+
+export const CHAPTER3_END = 'Fim do Capítulo 3: O Telhado';
+
 // ---- falas livres dos moradores, depois que a praça acorda ----
 export const AWAKE_TALK = {
   tomas: (story) =>
@@ -282,6 +362,18 @@ export const CHAPTER_INTERACTIONS = {
   orlandoTalk: (story) => ({ lines: AWAKE_TALK.orlando(story) }),
   biaTalk: (story) => ({ lines: AWAKE_TALK.bia(story) }),
 
+  // telhado da escola
+  roofScorch: () => say(narra('Uma marca queimada, em forma de sino. O concreto em volta está frio demais para um fogo recente.')),
+  roofBell: () => say(
+    narra('O sino da escola, rachado de ponta a ponta desde a fenda. Uma corda nova pende dele: um fio vermelho, fino, trançado à mão.'),
+    emy('Esse fio... parece o da mão da minha avó. Mas deve ser coincidência.'),
+    eu('Deve ser.'),
+  ),
+  roofVent: () => say(narra('Uma ventilação enferrujada. Está morna por dentro, como se algo respirasse lá embaixo.')),
+  zackRoof: () => say(zack('Se esse cristal me puxar, eu puxo você de volta. E depois puxo você para casa.')),
+  emyRoof: () => say(emy('Toda vez que eu olho o fio no sino, o meu núcleo se mexe. Eu não gosto disso.')),
+  roofCrystal: () => ({ lines: ROOF_CRYSTAL, effect: 'takeCrystal' }),
+
   // torre
   towerGear: () => say(narra('Engrenagens enormes, cada dente do tamanho de uma mão. Estão paradas, mas pulsam, devagar.')),
   towerDesk: () => say(narra('Uma mesa de relojoeiro, ferramentas ainda no lugar. Tem um bilhete: "Se o relógio parar, chame a Nina."')),
@@ -293,7 +385,7 @@ export const CHAPTER_INTERACTIONS = {
 // Falas que os acontecimentos do capítulo chamam pelo nome.
 export const CHAPTER_TALKS = {
   STREET_RETURN, REUNION, DAVI_MEET, NINA_ROOM, EMY_CONFESSION, SQUARE_ARRIVE, TOWER_ENTER, TOWER_DONE,
-  SQUARE_AWAKE, SQUARE_PLAN,
+  SQUARE_AWAKE, SQUARE_PLAN, SCHOOL_CALL, ROOF_ARRIVE, DEFEND_START,
 };
 
 // Quem fala no capítulo e o tom da voz, para o retrato e o som.

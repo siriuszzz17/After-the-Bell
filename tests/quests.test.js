@@ -67,7 +67,7 @@ describe('the second day goals, story first', () => {
   });
 
   it('asks for energy only from the third class on, once the farm is open', () => {
-    const met = { ...day, metElder: true, farmOpen: true };
+    const met = { ...day, metElder: true, farmOpen: true, plazaDefended: true };
     expect(objectiveFor(met, 'wilds', core(40, 'neutro'))).toContain('40/1500');
   });
 

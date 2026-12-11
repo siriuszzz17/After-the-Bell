@@ -25,6 +25,9 @@ export function createStoryState() {
     plazaOpen: false,
     towerDone: false,
     farmOpen: false, // as sombras voltam aos Campos: aqui começa a farm
+    schoolOpen: false, // o telhado da escola está aberto (capítulo 3)
+    roofDone: false, // o cristal foi pego no telhado
+    plazaDefended: false, // a praça resistiu à horda
     defeated: [], // sombras derrubadas nesta visita aos Campos
     seen: [], // acontecimentos que já dispararam
   };
@@ -63,6 +66,13 @@ function chapterObjective(story, mapId) {
   return 'Fale com Seu Tomás, na praça';
 }
 
+// O capítulo 3: a escola, o cristal no telhado e a defesa da praça.
+function roofObjective(story, mapId) {
+  if (!story.schoolOpen) return mapId === 'square' ? 'Escute o que a praça tem a dizer' : 'Volte à praça do relógio';
+  if (!story.roofDone) return mapId === 'schoolroof' ? 'Examine o cristal no telhado' : 'Vá à escola e suba ao telhado';
+  return 'Defenda a praça';
+}
+
 // O segundo dia em diante: lições com o velho, refino grátis nas duas primeiras classes e,
 // só mais tarde, a farm de energia.
 function dayTwoObjective(story, core, mapId) {
@@ -70,6 +80,7 @@ function dayTwoObjective(story, core, mapId) {
   if (!missing) return '';
   const plan = REFINEMENTS[core.stage];
   if (story.homeward && !story.farmOpen) return chapterObjective(story, mapId);
+  if (story.farmOpen && !story.plazaDefended) return roofObjective(story, mapId);
   if (!story.metElder) return 'Procure o velho que mora perto da fenda';
   if (core.stage === 'quebrado' && questsMissing(story, core).length) return `Encontre os Ecos da Fenda (${echoesFound(story)}/${ECHOES.length})`;
   const lesson = nextLesson(story, core);

@@ -67,6 +67,19 @@ Object.assign(AFTER, {
   farm: { data: { mapId: 'wilds', ...WILDS_ENTRY, facing: 'left' }, story: { ...plaza, towerDone: true, farmOpen: true }, core: neutral },
 });
 
+// O capítulo 3: a escola, o telhado e a defesa da praça.
+const farmStory = { ...plaza, towerDone: true, farmOpen: true, seen: [...plaza.seen, 'square-arrive', 'square-awake'] };
+const roof = { ...farmStory, schoolOpen: true, seen: [...farmStory.seen, 'school-call'] };
+Object.assign(AFTER, {
+  chamado: { data: { mapId: 'square', x: 14, y: 7, facing: 'down' }, story: farmStory, core: neutral },
+  telhado: { data: { mapId: 'schoolroof', x: 6, y: 8, facing: 'up' }, story: roof, core: neutral },
+  defesa: {
+    data: { mapId: 'square', x: 14, y: 7, facing: 'down' },
+    story: { ...roof, roofDone: true, seen: [...roof.seen, 'roof-arrive'] },
+    core: { ...neutral, items: { 'cristal-ciano': 1 } },
+  },
+});
+
 const SPOTS = {
   rua: { mapId: 'street', x: 4, y: 6, facing: 'down' },
   escola: { mapId: 'hall', x: 3, y: 7, facing: 'up' },

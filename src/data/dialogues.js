@@ -442,10 +442,20 @@ export const elderWaitItem = (names, hint) => [
 
 export const ITEM_HINTS = {
   'selo-cinza': 'O Selo Cinza fica com uma sombra ancestral que não sai do lugar. Longe da trilha, a sudoeste. Ela não deixa ninguém fugir.',
-  'cristal-ciano': 'O Cristal Ciano... ainda não sei onde o caminho dele se abre. Quando a história deixar, eu aviso.',
+  'cristal-ciano': 'O Cristal Ciano apareceu há pouco, em cima de algo que toca sino. Procure no telhado da escola, de dia, e leve os dois amigos.',
   'essencia-branca': 'A Essência Branca não se encontra. É entregue. E só por quem já viu o que você vai ver.',
   'coracao-supremo': 'Isso ninguém vivo conseguiu. Não fale disso comigo ainda.',
 };
+
+// O velho vê o Cristal Ciano que veio do telhado da escola.
+export const ELDER_CRYSTAL = [
+  velho('Você trouxe uma luz ciana. A fenda me mostra essa cor em sonho há anos, e nunca soube de onde ela vinha.'),
+  eu('Achei num telhado, sem ninguém. Nem precisei pedir.'),
+  velho('Então escute a pior parte. Nada que a fenda deixa por aí é de graça. Isso é um empréstimo.'),
+  eu('De quem?'),
+  velho('Não sei. Nunca vi esse rosto. Só sei que quem empresta assim cobra de um jeito que a gente não escolhe.'),
+  velho('Mas o cristal é verdadeiro. Com ele e com Ícor bastante, o Neutro vira Energizado. Só não use por pressa.'),
+];
 
 export const ELDER_READY = [
   velho('Está pronto. Dessa vez não é a energia que pesa. É o que mora do outro lado dela.'),

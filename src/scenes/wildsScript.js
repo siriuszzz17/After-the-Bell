@@ -1,5 +1,5 @@
 import {
-  CORE_UP, DROP_LINES, ELDER_FIRST, ELDER_LESSONS, ELDER_LOST, ELDER_READY, ELDER_SEND_HOME, elderGoHome, elderIdle,
+  CORE_UP, DROP_LINES, ELDER_CRYSTAL, ELDER_FIRST, ELDER_LESSONS, ELDER_LOST, ELDER_READY, ELDER_SEND_HOME, elderGoHome, elderIdle,
   elderWaitEcho, elderWaitEnergy, elderWaitItem, ITEM_HINTS, LESSON_BREATH, LESSON_BREATH_DONE, LESSON_CHOICE,
   LESSON_CONTROL, LESSON_CONTROL_DONE, LESSON_CONTROL_LOST, lessonChosen, LOST_BATTLE, PURE_CHANGE, RITUAL_SHADOW, victoryLines,
 } from '../data/dialogues.js';
@@ -124,6 +124,8 @@ export const wildsScript = {
           this.setStory({ ...this.story, metElder: true });
           this.ui.toast('Núcleo e itens: tecla I ou Esc');
         });
+      case 'crystal':
+        return this.say(ELDER_CRYSTAL, () => done('elder-crystal'));
       case 'idle':
         return this.say(elderIdle(STAGE_NAMES[core.stage]));
       case 'waitEcho':

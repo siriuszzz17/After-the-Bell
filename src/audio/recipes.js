@@ -208,7 +208,7 @@ const TILE_MAPS = ['kitchen', 'hall', 'clocktower'];
 
 export function stepFor(mapId) {
   if (mapId === 'wilds') return 'stepGrass';
-  if (mapId === 'street' || mapId === 'square') return 'stepStone';
+  if (mapId === 'street' || mapId === 'square' || mapId === 'schoolroof') return 'stepStone';
   return TILE_MAPS.includes(mapId) ? 'stepTile' : 'stepWood';
 }
 
@@ -232,7 +232,7 @@ export const interactSound = (id) => BY_OBJECT[id] ?? 'interact';
 // Fundo sonoro: lista de camadas contínuas. Depois da fenda o ar fica pesado; de noite, grilos.
 export function ambienceFor(mapId, story) {
   if (story.night) return ['night'];
-  if (story.riftOpened) return ['wilds', 'street', 'square'].includes(mapId) ? ['wind', 'rift'] : ['rift'];
+  if (story.riftOpened) return ['wilds', 'street', 'square', 'schoolroof'].includes(mapId) ? ['wind', 'rift'] : ['rift'];
   if (mapId === 'wilds') return ['wind', 'rift'];
   return mapId === 'street' ? ['wind'] : [];
 }

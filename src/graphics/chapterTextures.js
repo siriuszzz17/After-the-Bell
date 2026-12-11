@@ -213,7 +213,31 @@ function towerThings(scene) {
   });
 }
 
+// O telhado: a marca de sino queimada no concreto e o cristal ciano deixado em cima dela.
+function roofThings(scene) {
+  canvas(scene, 'bell-scorch', 32, 32, (r) => {
+    for (let row = 0; row < 14; row++) {
+      const half = 3 + Math.round(row * 0.55);
+      r(8 - half, 6 + row, half * 2, 1, row % 5 ? '#26212c' : '#3a3342');
+    }
+    r(0, 20, 16, 2, '#26212c');
+    r(6, 3, 4, 3, '#26212c');
+    r(7, 22, 2, 3, '#26212c');
+  });
+  canvas(scene, 'crystal-cyan', 16, 16, (r) => {
+    r(3, 13, 10, 3, SHADOW);
+    for (let row = 0; row < 11; row++) {
+      const half = row < 4 ? 1 + row : 5 - Math.floor((row - 4) / 3);
+      r(8 - half - 1, 2 + row, half * 2 + 2, 1, INK);
+      r(8 - half, 2 + row, half * 2, 1, row % 3 ? '#6fd6e8' : '#a8f0fa');
+    }
+    r(6, 4, 2, 5, '#e6fcff');
+    r(10, 7, 1, 4, '#3a9db0');
+  });
+}
+
 export function chapterTextures(scene) {
+  roofThings(scene);
   ground(scene);
   inside(scene);
   squareThings(scene);

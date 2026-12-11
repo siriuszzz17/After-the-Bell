@@ -43,6 +43,11 @@ Todo o texto do jogo é em português do Brasil.
     homem do telhado), casa da Emy (caderno da Vó Nina), **Praça do Relógio** (Seu Tomás), torre do relógio (o pêndulo preso; cada afinidade
     o solta de um jeito), visão do sino e o homem sem rosto no telhado da escola (gancho, sem nome). A praça acorda (Dra. Helena, Orlando, Bia)
     e o capítulo fecha abrindo a **farm** (`farmOpen`): as sombras voltam aos Campos e o refino do Neutro em diante cobra energia e itens.
+16. **A escola e o telhado (capítulo 3):** com a farm aberta, a praça chama o herói: o sino da escola bateu sozinho (`schoolOpen`). A porta da escola na rua
+    leva ao **telhado** (`schoolroof`, `chapterMaps.js`): Zack e Emy esperam, o sino rachado tem um fio vermelho, e um **Cristal Ciano** repousa sobre uma marca
+    de sino queimada. Pegar o cristal (`roofDone`) faz o sino bater sozinho e a horda seguir para a praça: **defesa da praça** (duas lutas, `defendSquare`),
+    fim do capítulo 3 (`plazaDefended`). O velho reage ao cristal (`elder-crystal`). O homem sem rosto continua só gancho (a silhueta, o dedo nos lábios).
+    Ninguém sabe quem deixou o cristal: o autor decide.
 
 ## Etapas
 
@@ -58,10 +63,11 @@ Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
 | 6 | Classes de núcleo, batalha, Campos, velho, Ecos, refino, espelho, aparência pura, retratos | implementada, aguarda teste |
 | 7 | Revisão visual: UI unificada, luz e detalhes nas cenas 2D | implementada, aguarda teste |
 | 8 | Refino grátis, afinidades e poderes, lições do velho, capítulo 2 (volta, praça, torre), detalhe e vida nos personagens | implementada, aguarda teste |
+| 9 | Polimento de ritmo e história do poder, controles de toque, capítulo 3 (escola, telhado, Cristal Ciano, defesa da praça) | implementada, aguarda teste |
 
 Atalhos de teste (só com `npm run dev`): `?cena=rua`, `escola`, `sala`, `janela`, `fenda`, `fuga`, `despertar`,
 `volta`, `guardiao`, `casa`, `noite`, `campos`, `velho` (já com os 3 Ecos), `espelho`; etapa 8: `treino`, `afinidade`, `ritual2`, `retorno`,
-`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`.
+`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`.
 Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para trocar a classe do núcleo
 (ex.: `?cena=espelho&nucleo=puro`).
 
