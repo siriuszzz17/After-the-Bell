@@ -66,9 +66,12 @@ const STYLE = `
 .touch .menu, .touch .bag { width: calc(var(--s) * .8); height: calc(var(--s) * .8); font-size: 20px; }
 .touch .menu { left: 0; top: 0; }
 .touch .bag { left: 0; bottom: 0; }
-@media (orientation: portrait) {
-  .touch .pad, .touch .acts { bottom: max(24px, env(safe-area-inset-bottom)); }
-}
+.rotate { display: none; position: fixed; inset: 0; z-index: 20; background: #17101a; color: #fff6e0; text-align: center;
+  font: 30px/1.3 'VT323', monospace; align-items: center; justify-content: center; flex-direction: column; gap: 18px; padding: 24px; }
+.rotate .phone { width: 54px; height: 88px; border: 4px solid #c9a24a; border-radius: 10px; animation: turn 2.4s ease-in-out infinite; }
+@keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .rotate .phone { animation: none; transform: rotate(-90deg); } }
+@media (orientation: portrait) { .rotate { display: flex; } .touch { display: none; } }
 @media (orientation: landscape) { .touch button { opacity: .8; } }
 `;
 
@@ -94,6 +97,19 @@ export function mountTouchControls() {
       <button class="act" aria-label="Ação">Ação</button>
     </div>`;
   document.body.append(root);
+  const hint = document.createElement('div');
+  hint.className = 'rotate';
+  hint.innerHTML = '<div class="phone"></div><div>Gire o celular para jogar</div>';
+  document.body.append(hint);
+
+  // Primeiro toque: tela cheia e trava na horizontal, onde o navegador deixar.
+  const goLandscape = () => {
+    const el = document.documentElement;
+    (el.requestFullscreen?.() ?? Promise.resolve())
+      .then(() => screen.orientation?.lock?.('landscape'))
+      .catch(() => {});
+  };
+  window.addEventListener('pointerdown', goLandscape, { once: true });
   for (const name of ['up', 'down', 'left', 'right']) bind(root.querySelector(`.${name}`), name);
   bind(root.querySelector('.act'), 'action');
   bind(root.querySelector('.menu'), 'menu');
