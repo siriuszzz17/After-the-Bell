@@ -386,7 +386,10 @@ export const DAY_TWO = [
 const velho = (text) => ({ speaker: '???', text });
 
 export const ELDER_FIRST = [
-  velho('Eu senti você chegar antes de ouvir seus passos. Esse núcleo... é novo. E está quebrado.'),
+  velho('Eu senti você chegar antes de ouvir seus passos. Algo em você acordou há pouco.'),
+  eu('Na escola eu soltei uma onda roxa. Eu nem sei o que foi aquilo.'),
+  velho('Ícor. É assim que a fenda chama a energia que vem das sombras. Ela mora num órgão no peito de quem acorda: o núcleo.'),
+  velho('O seu é novo, e está quebrado. Por isso a onda saiu bruta, sem forma. Ele vaza.'),
   eu('O senhor sabe o que ele é?'),
   velho('Eu não sei nada. A fenda sabe. Ela fala comigo de madrugada, em pedaços. Memórias que não são minhas.'),
   velho('Foi ela que me mostrou o que é um núcleo e como ele se refina. Mas só me dá o que quer dar.'),

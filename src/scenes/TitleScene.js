@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { START } from '../data/maps.js';
 import { describeSave, restore } from '../logic/saveGame.js';
+import { arcOf } from '../logic/arcs.js';
 import { createStoryState } from '../logic/StoryState.js';
 import { saves } from './saveStore.js';
 import { PAL, panel, TEXT } from './uiKit.js';
@@ -106,6 +107,8 @@ export class TitleScene extends Phaser.Scene {
     this.registry.set('story', story);
     this.registry.set('core', core);
     this.registry.set('mapId', where.mapId);
+    // O arco já salvo: só um arco novo dispara o próximo salvamento automático.
+    this.registry.set('savedArc', arcOf(story, core).id);
     this.scene.setVisible(true, 'ui');
     this.scene.start('map', { ...where, waking });
   }

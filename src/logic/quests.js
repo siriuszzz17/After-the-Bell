@@ -4,6 +4,8 @@ export const ECHOES = ['eco-1', 'eco-2', 'eco-3'];
 // O Núcleo Corrompido tem três lições com o velho, nesta ordem. A escolha da afinidade fica no meio.
 export const LESSONS = ['licao-respirar', 'licao-afinidade', 'licao-controle'];
 
+export const LESSON_NAMES = { 'licao-respirar': 'Lição: respirar', 'licao-afinidade': 'Lição: escolher a afinidade', 'licao-controle': 'Lição: controlar' };
+
 // Missões que cada refino pede (pela classe atual do núcleo).
 const REQUIRED = { quebrado: ECHOES, corrompido: LESSONS };
 

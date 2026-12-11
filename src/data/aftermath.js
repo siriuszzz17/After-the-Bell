@@ -37,14 +37,14 @@ const AMBUSHES = [
 // O grande fecha os dois tiles na frente da saída.
 const BOSS = {
   id: 'boss', type: 'boss', area: westOf(7), monster: { x: 3, y: 7, w: 2, big: true },
-  level: 0, cornered: 'CORNERED', after: 'AWAKENED', energy: 25,
+  level: 0, cornered: 'CORNERED', after: 'AWAKENED', energy: 0, // as sombras do tutorial não rendem energia
 };
 
 // A rua: conversas pelo caminho, um vigia e o guardião parado diante da porta de casa.
 const SENTINEL = { id: 'street-sentinel', type: 'ambush', area: area(24), monster: { x: 22, y: 6 }, lines: 'STREET_SENTINEL' };
 const GUARDIAN = {
   id: 'guardian', type: 'boss', area: area(12), monster: { x: 4, y: 6, w: 2, big: true },
-  level: 1, cornered: 'GUARDIAN_CORNERED', after: 'AFTER_GUARDIAN', energy: 30,
+  level: 1, cornered: 'GUARDIAN_CORNERED', after: 'AFTER_GUARDIAN', energy: 0,
 };
 const STREET_EVENTS = [
   { id: 'finale', type: 'chat', lines: 'FINALE' },

@@ -1,11 +1,10 @@
 import Phaser from 'phaser';
-import { AFFINITY_INFO, POWERS } from '../data/powers.js';
+import { AFFINITY_INFO, AFFINITY_LABELS as NAMES, POWERS } from '../data/powers.js';
 import { AFFINITIES } from '../systems/CoreSystem.js';
 import { audio } from '../audio/index.js';
 import { PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
 
-const NAMES = { sombras: 'Sombras', luz: 'Luz', chamas: 'Chamas', gelo: 'Gelo', relampago: 'Relâmpago', vento: 'Vento' };
 const ROW = { x: 70, y: 96, w: 230, h: 44, gap: 8 };
 
 // A escolha da afinidade, no meio do Núcleo Corrompido: o velho só assiste.
@@ -90,5 +89,3 @@ export class AffinityScene extends Phaser.Scene {
     });
   }
 }
-
-export const AFFINITY_NAMES = NAMES;

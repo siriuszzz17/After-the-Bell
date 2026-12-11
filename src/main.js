@@ -7,6 +7,8 @@ import { AffinityScene } from './scenes/AffinityScene.js';
 import { BattleScene } from './scenes/BattleScene.js';
 import { CutsceneScene } from './scenes/CutsceneScene.js';
 import { MapScene } from './scenes/MapScene.js';
+import { InventoryScene } from './scenes/InventoryScene.js';
+import { PauseScene } from './scenes/PauseScene.js';
 import { PortraitScene } from './scenes/PortraitScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { UIScene } from './scenes/UIScene.js';
@@ -37,7 +39,7 @@ const game = new Phaser.Game({
   roundPixels: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   // A ordem importa: o minigame cobre o mapa e a UI desenha por cima de tudo.
-  scene: [BootScene, TitleScene, MapScene, CutsceneScene, ChannelingScene, BattleScene, AffinityScene, PortraitScene, UIScene],
+  scene: [BootScene, TitleScene, MapScene, CutsceneScene, ChannelingScene, BattleScene, AffinityScene, PortraitScene, UIScene, PauseScene, InventoryScene],
 });
 
 // Só no desenvolvimento, para inspecionar o jogo pelo console.

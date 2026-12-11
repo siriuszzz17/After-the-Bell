@@ -82,8 +82,10 @@ Exe sem assinatura dispara o aviso do SmartScreen; assinar custa um certificado.
 
 `src/logic/saveGame.js` (sem Phaser): `snapshot`, `restore` (valida e preenche campos novos, então saves antigos valem), `describeSave`, `createSaveStore`
 (nunca lança; sem armazenamento devolve `false`). Um slot só, chave `after-the-bell:save` no `localStorage`, em `src/scenes/saveStore.js`.
-Salva sozinho (`MapScene.autosave`) ao entrar num mapa e ao fim de cada cena, nunca durante conversa, cena ou passo. O aviso é o **sino rachado**
-(`UIScene.saved`): sino dourado com a fenda no meio, anel violeta e a palavra "Salvo" no canto; com "reduzir movimento" fica parado.
+Salva sozinho **por arco** (`src/logic/arcs.js`: `ARCS`, `arcOf`, `shouldAutosave`): só quando um arco novo começa (fenda, despertar, volta, noite, Campos,
+Corrompido, retorno, praça, farm e as classes seguintes), nunca dentro do arco, nunca durante conversa, cena ou passo. `registry.savedArc` guarda o último arco salvo.
+**Salvamento manual:** `Esc` abre o menu de pausa (`PauseScene`: Continuar, Salvar jogo, Som, Voltar ao título); `MapScene.saveNow`. Não abre em conversa ou cena.
+O aviso é o **sino rachado** (`UIScene.saved`), que só toca no salvamento automático de arco novo; com "reduzir movimento" fica parado.
 `TitleScene` (Continuar, Novo jogo, Apagar save; os dois últimos pedem confirmação se há save). Se o save ficar ilegível, o jogo abre sem ele.
 Atalhos `?cena=` não gravam save. Mudou o formato do save? Suba `SAVE_VERSION`.
 Não guarda: progresso no meio de batalha, canalização ou cutscene (volta ao último ponto salvo).
@@ -122,7 +124,7 @@ Para um som novo: acrescente a receita em `SOUNDS`, chame `audio.play`. Sons cur
 ## Símbolos da história
 
 `src/graphics/symbolArt.js`, 16x16: `sym-sino` (o sinal da escola rachado pela fenda; marca do jogo e do salvamento), `sym-fenda`, `sym-icor` (gota de Ícor,
-no HUD do núcleo), `sym-eco` e `sym-selo`. Aparecem na tela de título e servem de marca para novas telas. Novo símbolo: use `shape()` do mesmo arquivo.
+no inventário), `sym-eco` e `sym-selo`. Aparecem na tela de título, na canalização (três símbolos, Ícor → fenda → selo, que se acendem a cada acerto) e servem de marca para novas telas. Novo símbolo: use `shape()` do mesmo arquivo.
 
 ## Mapas e portas
 
@@ -144,6 +146,10 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 ## Sistema de Núcleo e Ícor
 
 `src/systems/CoreSystem.js`, sem Phaser.
+
+- **O núcleo não fica na tela.** Não há HUD. Ele mora no **inventário** (`InventoryScene`, tecla `I` ou item do menu `Esc`; `logic/inventory.js`),
+  que só mostra algo **depois de conversar com o "???"** (`story.metElder`), quem explica o Ícor e o núcleo. Antes disso, só uma dica.
+- **As sombras do tutorial (a da escola e o guardião) não dão energia** (`energy: 0` em `data/aftermath.js`): só despertam o núcleo e caem.
 
 - O núcleo nasce **Quebrado** (primeiro monstro da escola) e só sobe de classe pelo **refino**, feito com o velho.
 - **Os dois primeiros refinos são grátis** (`REFINEMENTS[...].free`: sem energia nem item). A farm só existe do Neutro em diante.

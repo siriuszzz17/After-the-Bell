@@ -13,7 +13,7 @@ import { completeEvent } from '../logic/StoryState.js';
 import {
   absorbEnergy, addItem, canRefine, chooseAffinity, ITEM_NAMES, missingForRefinement, REFINEMENTS, refineCore, STAGE_NAMES, stageIndexOf,
 } from '../systems/CoreSystem.js';
-import { AFFINITY_NAMES } from './AffinityScene.js';
+import { AFFINITY_LABELS as AFFINITY_NAMES } from '../data/powers.js';
 import { alert, burst } from './aftermathFx.js';
 import { WILDS_ENTRY } from '../data/wilds.js';
 import { audio } from '../audio/index.js';
@@ -120,7 +120,10 @@ export const wildsScript = {
     const done = (id) => this.setStory(completeEvent(this.story, id));
     switch (step) {
       case 'meet':
-        return this.say(ELDER_FIRST, () => this.setStory({ ...this.story, metElder: true }));
+        return this.say(ELDER_FIRST, () => {
+          this.setStory({ ...this.story, metElder: true });
+          this.ui.toast('Núcleo e itens: tecla I ou Esc');
+        });
       case 'idle':
         return this.say(elderIdle(STAGE_NAMES[core.stage]));
       case 'waitEcho':

@@ -18,3 +18,6 @@ export const AFFINITY_INFO = {
   relampago: 'Relâmpago: rápido, pode paralisar o alvo por um turno.',
   vento: 'Vento: leve, esquiva o próximo golpe.',
 };
+
+// Nomes das afinidades para a interface.
+export const AFFINITY_LABELS = { sombras: 'Sombras', luz: 'Luz', chamas: 'Chamas', gelo: 'Gelo', relampago: 'Relâmpago', vento: 'Vento' };

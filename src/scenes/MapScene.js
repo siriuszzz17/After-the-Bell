@@ -16,6 +16,7 @@ import { lifeScript } from './lifeScript.js';
 import { wildsScript } from './wildsScript.js';
 import { scatterGround } from '../graphics/ambientTextures.js';
 import { covers } from '../logic/map.js';
+import { arcOf, shouldAutosave } from '../logic/arcs.js';
 import { snapshot } from '../logic/saveGame.js';
 import { saves } from './saveStore.js';
 import { PAL, panel, TEXT } from './uiKit.js';
@@ -83,6 +84,8 @@ export class MapScene extends Phaser.Scene {
     this.input.keyboard.on('keydown-E', onAction);
     this.input.keyboard.on('keydown-SPACE', onAction);
     this.input.keyboard.addCapture('SPACE');
+    this.input.keyboard.on('keydown-ESC', (event) => !event.repeat && this.openPause());
+    this.input.keyboard.on('keydown-I', (event) => !event.repeat && this.openPause('inventory'));
 
     audio.ambience(ambienceFor(mapId, this.story));
     this.cameras.main.fadeIn(waking ? 900 : FADE_MS);
@@ -97,14 +100,32 @@ export class MapScene extends Phaser.Scene {
     return escaping || (story.reunited && !story.farmOpen);
   }
 
-  // Salva o jogo no aparelho. Só em momentos calmos: sem cena, conversa ou passo em andamento.
-  autosave() {
-    if (this.registry.get('nosave') || this.scripted || this.seated || this.leaving || this.moving || this.ui.isOpen) return;
+  // Grava o save agora, na posição atual. Devolve false se o aparelho não deixar.
+  saveNow() {
     const { x, y, facing } = this.player;
     const saved = saves.write(
       snapshot({ story: this.story, core: this.registry.get('core'), where: { mapId: this.mapId, x, y, facing } }),
     );
-    if (saved) this.ui.saved();
+    if (saved) this.registry.set('savedArc', arcOf(this.story, this.registry.get('core')).id);
+    return saved;
+  }
+
+  // Salva sozinho só quando um arco novo começa (ver logic/arcs.js), e só em momentos calmos.
+  // No resto do tempo, o jogador salva pelo menu (Esc).
+  autosave() {
+    if (this.registry.get('nosave') || this.scripted || this.seated || this.leaving || this.moving || this.ui.isOpen) return;
+    const core = this.registry.get('core');
+    if (!shouldAutosave(this.registry.get('savedArc'), this.story, core)) return;
+    if (this.saveNow()) this.ui.saved();
+  }
+
+  // O menu de pausa (Esc). Não abre no meio de conversa, cena ou troca de mapa.
+  openPause(tab = null) {
+    if (this.ui.isOpen || this.scripted || this.leaving || this.seated) return;
+    audio.play('menuSelect');
+    this.scene.setVisible(false, 'ui');
+    this.scene.launch('pause', { from: this, tab });
+    this.scene.pause();
   }
 
   get story() {

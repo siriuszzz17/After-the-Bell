@@ -1,12 +1,10 @@
 import Phaser from 'phaser';
 import { advance, createDialogue, currentLine, isComplete, type, visibleText } from '../logic/dialogue.js';
-import { CORE_LOOK } from '../data/coreLook.js';
 import { BUST_OF } from '../graphics/bustArt.js';
 import { isPure } from '../logic/appearance.js';
 import { objectiveFor } from '../logic/StoryState.js';
 import { calm } from './aftermathFx.js';
-import { meter, PAL, panel, tag, TEXT } from './uiKit.js';
-import { missingForRefinement, REFINEMENTS, STAGE_NAMES } from '../systems/CoreSystem.js';
+import { PAL, panel, tag, TEXT } from './uiKit.js';
 import { audio } from '../audio/index.js';
 import { voiceFor } from '../audio/recipes.js';
 
@@ -42,7 +40,6 @@ export class UIScene extends Phaser.Scene {
     this.more = this.add.triangle(mx, my, 0, 0, 14, 0, 7, 9, PAL.gold).setOrigin(0);
     this.tweens.add({ targets: this.more, y: my + 4, duration: 420, yoyo: true, repeat: -1 });
 
-    this.drawCoreHud();
     this.cardFrame = this.add.graphics();
     this.cardImage = this.add.image(0, 0, 'bust-hero').setOrigin(0);
     this.card = this.add.container(0, 0, [this.cardFrame, this.cardImage]).setVisible(false);
@@ -52,51 +49,9 @@ export class UIScene extends Phaser.Scene {
     this.showObjective();
     this.registry.events.on('changedata-story', this.showObjective, this);
     this.registry.events.on('changedata-mapId', this.showObjective, this);
-    this.showCore();
-    this.registry.events.on('changedata-core', this.showCore, this);
+    // O núcleo não fica na tela: ele mora no inventário (tecla I ou Esc), e só depois que o velho o explica.
+    this.registry.events.on('changedata-core', this.showObjective, this);
     audio.onChange((muted) => this.toast(muted ? 'Som desligado' : 'Som ligado'));
-  }
-
-  // Canto superior direito: a classe do núcleo, a energia e o quanto falta para refinar.
-  drawCoreHud() {
-    this.coreFrame = this.add.graphics();
-    this.coreRing = this.add.graphics();
-    this.coreIcon = this.add.image(445, 43, 'core-quebrado').setScale(1.7);
-    const label = (x, y, size, color) => this.add.text(x, y, '', { fontFamily: FONT, fontSize: size, color });
-    this.coreName = label(476, 12, '23px', TEXT.cream);
-    this.coreBar = this.add.graphics();
-    this.energyIcon = this.add.image(473, 59, 'sym-icor').setScale(0.5);
-    this.energy = label(484, 50, '18px', TEXT.violet);
-    this.extra = label(618, 50, '18px', TEXT.gold).setOrigin(1, 0);
-    this.coreHud = this.add
-      .container(0, 0, [this.coreFrame, this.coreRing, this.coreIcon, this.coreName, this.coreBar, this.energyIcon, this.energy, this.extra])
-      .setVisible(false);
-  }
-
-  showCore() {
-    const core = this.registry.get('core');
-    const awake = Boolean(core);
-    if (awake && !this.coreHud.visible) {
-      this.coreHud.setAlpha(0);
-      this.tweens.add({ targets: this.coreHud, alpha: 1, duration: 600 });
-    }
-    this.coreHud.setVisible(awake);
-    this.showObjective();
-    if (!awake) return;
-    const look = CORE_LOOK[core.stage];
-    panel(this.coreFrame.clear(), 412, 8, 218, 72, { accent: look.border });
-    this.coreRing.clear().fillStyle(PAL.void).fillCircle(445, 43, 21).fillStyle(look.border, 0.9).fillCircle(445, 43, 19).fillStyle(PAL.ink).fillCircle(445, 43, 17);
-    this.coreIcon.setTexture(`core-${core.stage}`);
-    this.coreName.setText(STAGE_NAMES[core.stage].replace('Núcleo ', 'Núcleo '));
-    const plan = REFINEMENTS[core.stage];
-    const missing = missingForRefinement(core);
-    const ready = Boolean(missing) && !missing.energy && !missing.items.length;
-    const free = Boolean(plan?.free);
-    const ratio = plan && !free ? core.rawEnergy / plan.energy : 1;
-    meter(this.coreBar.clear(), 476, 36, 142, 9, ratio, ready ? PAL.gold : look.border === 0x6b5a80 ? 0x8a6fb0 : look.border, ready ? 0xffe9a8 : 0xe7ccff);
-    this.energy.setText(plan && !free ? `${core.rawEnergy} / ${plan.energy}` : `${core.rawEnergy}`).setColor(look.text);
-    const items = Object.keys(core.items ?? {}).length;
-    this.extra.setText(free ? 'Refino livre' : ready ? 'Pronto' : items ? `Itens ${items}` : '');
   }
 
   showObjective() {
