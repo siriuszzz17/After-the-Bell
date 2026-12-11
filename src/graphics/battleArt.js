@@ -194,7 +194,7 @@ function backdrop(scene) {
 
 export function battleTextures(scene) {
   for (const [key, c] of Object.entries(FOES)) for (const frame of [0, 1]) foe(scene, key, c, frame);
-  heroBack(scene, 'hero-back', { hair: '#4a2f27', light: '#6b4a3c', shirt: '#f1f0ea' });
+  heroBack(scene, 'hero-back', { hair: '#17131d', light: '#2e2a3b', shirt: '#f1f0ea' });
   heroBack(scene, 'hero-back-pure', { hair: '#eeeef5', light: '#ffffff', shirt: '#f1f0ea' });
   backdrop(scene);
 }

@@ -1,4 +1,5 @@
-import { CORE_STAGES, yieldOf } from '../systems/CoreSystem.js';
+import { POWERS } from '../data/powers.js';
+import { CORE_STAGES, controlOf, yieldOf } from '../systems/CoreSystem.js';
 
 // Batalha por turnos, sem Phaser. Cada função devolve o novo estado e as falas do turno.
 export const powerOf = (stage) => 12 + CORE_STAGES.indexOf(stage) * 7;
@@ -15,11 +16,16 @@ export function timingMultiplier(cursor) {
   return 0.4;
 }
 
-export function createBattle(stage, enemy) {
+// Quantos poderes de afinidade cabem numa luta: sobe com a classe do núcleo.
+export const maxFocusOf = (stage) => 1 + Math.floor(CORE_STAGES.indexOf(stage) / 1.5);
+
+export function createBattle(stage, enemy, affinity = null) {
   const maxHp = maxHpOf(stage);
+  const maxFocus = affinity ? maxFocusOf(stage) : 0;
   return {
     stage,
-    player: { hp: maxHp, maxHp, guard: false },
+    affinity,
+    player: { hp: maxHp, maxHp, guard: false, focus: maxFocus, maxFocus, evade: false },
     enemy: { ...enemy, maxHp: enemy.hp },
     over: null,
   };
@@ -34,7 +40,8 @@ export function playerAct(state, action, { rng = Math.random, timing = 1 } = {})
   if (action === 'guard') {
     const heal = Math.max(1, Math.round(player.maxHp * 0.08));
     const hp = Math.min(player.maxHp, player.hp + heal);
-    return { state: { ...state, player: { ...player, hp, guard: true } }, lines: ['Você firma o núcleo e se protege.'] };
+    const focus = Math.min(player.maxFocus, player.focus + 1);
+    return { state: { ...state, player: { ...player, hp, guard: true, focus } }, lines: ['Você firma o núcleo e se protege.'] };
   }
 
   if (action === 'flee') {
@@ -42,6 +49,8 @@ export function playerAct(state, action, { rng = Math.random, timing = 1 } = {})
     if (rng() < FLEE_CHANCE) return { state: { ...state, over: 'fled' }, lines: ['Você escapa.'] };
     return { state, lines: ['Não conseguiu fugir!'] };
   }
+
+  if (action === 'power') return usePower(state, { rng, timing });
 
   const damage = Math.max(1, Math.round(powerOf(state.stage) * timing * jitter(rng, 0.1)));
   const hp = Math.max(0, enemy.hp - damage);
@@ -53,14 +62,60 @@ export function playerAct(state, action, { rng = Math.random, timing = 1 } = {})
   };
 }
 
+// O poder da afinidade: custa um ponto de foco e rende mais quanto melhor o controle do núcleo.
+function usePower(state, { rng, timing }) {
+  const { player, enemy, affinity } = state;
+  const power = POWERS[affinity];
+  if (!power || player.focus < 1) return { state, lines: ['O poder ainda não responde. Respire (Defender) e tente de novo.'] };
+  const control = controlOf({ stage: state.stage });
+  const damage = Math.max(1, Math.round(powerOf(state.stage) * power.mult * (0.6 + control * 0.8) * timing * jitter(rng, 0.1)));
+  const hp = Math.max(0, enemy.hp - damage);
+  let me = { ...player, guard: false, focus: player.focus - 1 };
+  let foe = { ...enemy, hp };
+  const lines = [`${power.name}! ${damage} de dano.`];
+  const effects = {
+    drain: () => { me = { ...me, hp: Math.min(me.maxHp, me.hp + Math.max(1, Math.round(damage * (0.15 + control * 0.25)))) }; },
+    heal: () => { me = { ...me, hp: Math.min(me.maxHp, me.hp + Math.round(me.maxHp * (0.06 + control * 0.12))) }; },
+    burn: () => { foe = { ...foe, burn: 2 + Math.floor(control * 2) }; },
+    slow: () => { foe = { ...foe, slow: 1 + Math.floor(control * 1.5) }; },
+    stun: () => { if (rng() < 0.3 + control * 0.5) foe = { ...foe, stun: 1 }; },
+    evade: () => { me = { ...me, evade: true }; },
+  };
+  if (hp > 0) {
+    effects[power.effect]();
+    lines.push(power.line);
+  }
+  const next = { ...state, player: me, enemy: foe };
+  return { state: hp === 0 ? { ...next, over: 'won' } : next, lines };
+}
+
 export function enemyAct(state, { rng = Math.random } = {}) {
   if (state.over) return { state, lines: [] };
-  const { player, enemy } = state;
-  const raw = Math.max(1, Math.round(enemy.atk * jitter(rng, 0.15)));
+  const { player } = state;
+  let enemy = state.enemy;
+  const lines = [];
+  // Queimadura: o inimigo sofre antes de agir.
+  if (enemy.burn > 0) {
+    const burn = Math.max(1, Math.round(powerOf(state.stage) * 0.25));
+    enemy = { ...enemy, hp: Math.max(0, enemy.hp - burn), burn: enemy.burn - 1 };
+    lines.push(`A brasa queima ${enemy.name}: ${burn} de dano.`);
+    if (enemy.hp === 0) return { state: { ...state, enemy, over: 'won' }, lines };
+  }
+  if (enemy.stun > 0) {
+    lines.push(`${enemy.name} está paralisada e perde o turno.`);
+    return { state: { ...state, enemy: { ...enemy, stun: enemy.stun - 1 } }, lines };
+  }
+  if (player.evade) {
+    lines.push(`${enemy.name} ataca, mas o vento tira você do caminho!`);
+    return { state: { ...state, enemy, player: { ...player, evade: false, guard: false } }, lines };
+  }
+  const slowed = enemy.slow > 0;
+  const base = Math.max(1, Math.round(enemy.atk * jitter(rng, 0.15)));
+  const raw = slowed ? Math.max(1, Math.round(base / 2)) : base;
   const damage = player.guard ? Math.max(1, Math.round(raw / 2)) : raw;
   const hp = Math.max(0, player.hp - damage);
-  const next = { ...state, player: { ...player, hp, guard: false } };
-  const lines = [`${enemy.name} ataca! ${damage} de dano${player.guard ? ' (defendido)' : ''}.`];
+  const next = { ...state, enemy: slowed ? { ...enemy, slow: enemy.slow - 1 } : enemy, player: { ...player, hp, guard: false } };
+  lines.push(`${enemy.name} ataca${slowed ? ' devagar' : ''}! ${damage} de dano${player.guard ? ' (defendido)' : ''}.`);
   return { state: hp === 0 ? { ...next, over: 'lost' } : next, lines };
 }
 

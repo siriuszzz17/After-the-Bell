@@ -1,3 +1,5 @@
+import { SQUARE_NPCS } from './chapterMaps.js';
+
 // O mundo depois da fenda: variações dos mapas da manhã.
 // Cada função recebe o mapa original e o estado narrativo.
 
@@ -51,9 +53,24 @@ const STREET_EVENTS = [
   { id: 'street-cross', type: 'chat', area: area(21), lines: 'STREET_CROSS' },
   GUARDIAN,
 ];
+// O capítulo da volta: portas novas na rua, o gato e as caixas de correio dos amigos.
+const RETURN_EVENT = { id: 'street-return', type: 'chat', lines: 'STREET_RETURN', when: (s) => s.homeward && !s.reunited };
+// As portas do capítulo já existem na rua; elas só abrem depois do reencontro.
+const CHAPTER_TARGETS = ['zackhouse', 'emyhouse', 'square'];
+const CHAPTER_STREET = [
+  { type: 'cat', x: 27, y: 10, interact: 'cat' },
+  { type: 'mailbox', x: 11, y: 6, interact: 'zackSign' },
+  { type: 'mailbox', x: 24, y: 6, interact: 'emySign' },
+  { type: 'school-sign', x: 14, y: 13, w: 2, interact: 'plazaSign' },
+];
 const PEOPLE = [fallen('adult-a', 10, 8), fallen('adult-b', 27, 9), fallen('mate-b', 31, 7)];
 
 // Onde cada pessoa fica na sala de estar durante a noite.
+// Zack e Emy esperando na sala quando o herói volta dos Campos.
+const REUNION_FRIENDS = [
+  { id: 'zack', x: 4, y: 5, facing: 'right' },
+  { id: 'emy', x: 9, y: 5, facing: 'left' },
+];
 const NIGHT_FRIENDS = [
   { id: 'zack', x: 3, y: 5, facing: 'right', interact: 'zackNight' },
   { id: 'emy', x: 9, y: 5, facing: 'left', interact: 'emyNight' },
@@ -70,7 +87,37 @@ const monsterObject = ({ id, monster: { big, ...spot } }) => ({
   ...spot,
 });
 
+const seenAll = (story, ...ids) => ids.every((id) => story.seen.includes(id));
+
 export const AFTERMATH = {
+  zackhouse: (base) => ({
+    ...base,
+    events: [{ id: 'davi-meet', type: 'chat', lines: 'DAVI_MEET', set: { zackVisited: true }, then: 'visitDone' }],
+  }),
+
+  emyhouse: (base) => ({
+    ...base,
+    events: [
+      { id: 'nina-room', type: 'chat', lines: 'NINA_ROOM' },
+      { id: 'emy-confession', type: 'chat', lines: 'EMY_CONFESSION', set: { emyVisited: true }, then: 'visitDone', when: (s) => seenAll(s, 'nina-notebook') },
+    ],
+  }),
+
+  clocktower: (base, story) => ({
+    ...base,
+    objects: base.objects.map((o) => (o.type === 'pendulum' && story.towerDone ? { ...o, type: 'pendulum-free' } : o)),
+    events: [{ id: 'tower-enter', type: 'chat', lines: 'TOWER_ENTER' }],
+  }),
+
+  square: (base, story) => ({
+    ...base,
+    npcs: story.towerDone ? SQUARE_NPCS.awake : SQUARE_NPCS.asleep,
+    events: [
+      { id: 'square-arrive', type: 'chat', lines: 'SQUARE_ARRIVE' },
+      { id: 'square-awake', type: 'chat', lines: 'SQUARE_AWAKE', then: 'squarePlan', when: (s) => s.towerDone },
+    ],
+  }),
+
   classroom: (base, story) => ({
     ...base,
     objects: [...base.objects.filter((o) => !o.type.startsWith('mate-')).map(quiet), ...FALLEN],
@@ -88,7 +135,8 @@ export const AFTERMATH = {
   },
 
   street: (base, story) => {
-    const here = [SENTINEL, GUARDIAN].filter((e) => story.seen.includes(e.id));
+    // Na volta (capítulo 2) o vigia já se foi.
+    const here = [SENTINEL, GUARDIAN].filter((e) => story.seen.includes(e.id) && !(e === SENTINEL && story.homeward));
     const standing = (e) => e.id !== 'guardian' || !story.seen.includes('guardian-down');
     return {
       ...base,
@@ -96,9 +144,12 @@ export const AFTERMATH = {
         ...reword(base.objects, { mailbox: 'mailboxAfter', bench: 'benchAfter', 'school-sign': 'signAfter' }),
         ...PEOPLE,
         ...here.filter(standing).map(monsterObject),
+        ...(story.homeward ? CHAPTER_STREET : []),
       ],
-      doors: base.doors.filter((d) => d.targetMap === 'kitchen' || (story.dayTwo && d.targetMap === 'wilds')),
-      events: STREET_EVENTS,
+      doors: base.doors.filter(
+        (d) => d.targetMap === 'kitchen' || (story.dayTwo && d.targetMap === 'wilds') || (story.reunited && CHAPTER_TARGETS.includes(d.targetMap)),
+      ),
+      events: [...STREET_EVENTS, RETURN_EVENT],
     };
   },
 
@@ -126,8 +177,9 @@ export const AFTERMATH = {
     return {
       ...base,
       objects: story.night ? [...objects, ...SLEEPING_BAGS] : objects,
-      npcs: story.night ? NIGHT_FRIENDS : [],
+      npcs: story.night ? NIGHT_FRIENDS : story.homeward && !story.reunited ? REUNION_FRIENDS : [],
       events: [
+        { id: 'reunion', type: 'chat', lines: 'REUNION', then: 'reunite', when: (s) => s.homeward && !s.reunited },
         ...(lying ? [{ id: 'settle', type: 'settle' }] : []),
         ...(story.night ? [{ id: 'night-start', type: 'chat', lines: 'NIGHT_START' }] : []),
       ],

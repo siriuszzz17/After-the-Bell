@@ -1,3 +1,4 @@
+import { CHAPTER_INTERACTIONS, CHAPTER_TALKS } from './chapter.js';
 const eu = (text) => ({ speaker: 'Você', text });
 const mae = (text) => ({ speaker: 'Mãe', text });
 const narra = (text) => ({ text });
@@ -15,6 +16,8 @@ export const DOOR_HINTS = {
   talkedToMom: [mae('Ei, já vai? Vem aqui me dar bom dia primeiro.')],
   hasAteBreakfast: [mae('De barriga vazia você não sai. O café está na mesa.')],
   dayTwo: [eu('Agora não. Primeiro a escola.')],
+  reunited: [eu('Ainda é cedo para visitas. A escola me espera.')],
+  plazaOpen: [eu('Antes da praça, eu quero ver a casa do Zack e a da Emy. Eles me esperam.')],
 };
 
 // Cada interação recebe o estado narrativo e devolve as falas e o que muda.
@@ -30,6 +33,7 @@ const echo = (n, lines) => (story) =>
     : { lines, set: { seen: [...story.seen, `eco-${n}`] } };
 
 export const INTERACTIONS = {
+  ...CHAPTER_INTERACTIONS,
   wardrobe: (story) =>
     getDressed(story, [
       narra('Você veste o uniforme da escola.'),
@@ -387,9 +391,9 @@ export const ELDER_FIRST = [
   velho('Eu não sei nada. A fenda sabe. Ela fala comigo de madrugada, em pedaços. Memórias que não são minhas.'),
   velho('Foi ela que me mostrou o que é um núcleo e como ele se refina. Mas só me dá o que quer dar.'),
   eu('E o que ela quer?'),
-  velho('Que você escute. Há três Ecos espalhados pelos Campos: pedras onde ela deixou o que lembra. Cada uma é guardada por uma sombra densa.'),
-  velho('Escute os três. Sem isso, refinar é só queimar o núcleo. Depois, trezentos de energia, tirada das sombras.'),
-  velho('Elas se escondem. Só aparecem quando você chega perto, e cada refino te dá menos de cada uma que cai.'),
+  velho('Que você escute. Há três Ecos espalhados pelos Campos: pedras onde ela deixou o que lembra.'),
+  velho('Ouça os três e volte. Não vou cobrar energia nem caça. Os primeiros passos são de graça: a fenda não quer você cansado, quer atento.'),
+  velho('As sombras que andavam por aí recuaram. Estão quietas, esperando. Não as procure. Ainda não.'),
   eu('Qual é o seu nome?'),
   velho('Nome é uma coisa que a fenda levou primeiro. Me chame como quiser. Ou não chame.'),
 ];
@@ -401,7 +405,7 @@ export const elderWaitEcho = (found) => [
 
 export const elderWaitEnergy = (core, need) => [
   velho(`Ainda não. Você carrega ${core.rawEnergy} de ${need} de energia.`),
-  velho('As sombras andam pelos Campos. As fracas ficam perto da cidade; as densas, na mata. E tem gente pior que sombra.'),
+  velho('Daqui em diante o refino cobra o que as sombras carregam. As fracas ficam perto da cidade; as densas, na mata. E tem gente pior que sombra.'),
   velho('Elas cansam mais quem mais se aproxima da fenda. Vá com calma, e volte inteiro.'),
 ];
 
@@ -418,8 +422,7 @@ export const ITEM_HINTS = {
 };
 
 export const ELDER_READY = [
-  velho('Está pronto. Os três Ecos ouvidos, a energia na mão, e o que o ritual pede.'),
-  velho('Agora ouça. O que dificulta o refino não é a energia. É o que mora do outro lado dela.'),
+  velho('Está pronto. Dessa vez não é a energia que pesa. É o que mora do outro lado dela.'),
   velho('Toda pessoa carrega uma sombra dentro de si. Ela cresce junto com o núcleo. Para refiná-lo, você vai ter que vencê-la.'),
   eu('Vencer... uma parte de mim?'),
   velho('Não. Atravessar. Feche os olhos e canalize.'),
@@ -433,11 +436,11 @@ export const ELDER_LOST = [
 export const ELDER_LESSONS = {
   corrompido: [
     velho('Agora ele é corrompido: tudo preto, sem rachaduras. Parece pior, mas não vaza mais.'),
-    velho('Primeira lição: corrupção não é fraqueza. É energia que ainda não sabe para onde ir.'),
-    velho('A próxima volta pede um Selo Cinza e duzentos e cinquenta de energia. A sombra que o guarda não foge de ninguém.'),
+    velho('Corrupção não é fraqueza. É energia que ainda não sabe para onde ir. Nesta classe você aprende a dar um destino a ela.'),
+    velho('São três lições. Respirar. Escolher o que você é. E controlar. Volte quando quiser começar, sem pressa e sem caça.'),
   ],
   neutro: [
-    velho('Cinza. O meio do caminho. Nem escuridão, nem luz. Respire: aqui você escolhe.'),
+    velho('Cinza. O meio do caminho. Nem escuridão, nem luz. Você já escolheu o que é, e agora a escolha te obedece.'),
     velho('Segunda lição: o que você sente muda o que o núcleo vira. Fúria o escurece. Calma o clareia.'),
   ],
   energizado: [
@@ -453,10 +456,62 @@ export const ELDER_LESSONS = {
   ],
 };
 
+// Depois do refino que fecha o Núcleo Corrompido: ele manda o herói para casa.
+export const ELDER_SEND_HOME = [
+  velho('Espere. Antes de ir.'),
+  velho('A fenda acabou de pulsar, e não foi para mim. Foi para a cidade. Algo lá embaixo acordou ou foi acordado.'),
+  velho('Você deixou gente que importa para trás. Eles esperam desde a noite em que partiu. Já faz dias, rapaz. A fenda tira a conta do tempo de quem vem aqui.'),
+  eu('Dias? Eu fiquei dias aqui?'),
+  velho('Três. Vá para casa. O resto do seu caminho começa pelas pessoas, não pelas pedras.'),
+  velho('E leve isso na cabeça: a fenda escolheu falar com você. Não responda a ela sozinho.'),
+];
+
+export const elderGoHome = [
+  velho('Vá para casa. A cidade está chamando.'),
+  velho('Quando voltar aqui, traga o que você viu. Eu vou saber.'),
+];
+
+// ---- as três lições do Núcleo Corrompido ----
+export const LESSON_BREATH = [
+  velho('Primeira lição: respirar. O núcleo bate no ritmo de quem o carrega. Quando você se acalma, ele obedece.'),
+  velho('Não é uma onda para jogar fora. É uma maré que você deixa subir e descer. Feche os olhos.'),
+  eu('Estou ouvindo meu peito. Está... mais devagar.'),
+  velho('Bom. Agora segure. Sem forçar.'),
+];
+export const LESSON_BREATH_DONE = [
+  velho('Viu? Nenhum estouro. Nenhuma dor. É assim que se segura uma coisa quente sem se queimar.'),
+  velho('Na próxima, você escolhe o que essa coisa quente vai ser.'),
+];
+
+export const LESSON_CHOICE = [
+  velho('Segunda lição. A metade do Corrompido é onde o núcleo pergunta o que você é.'),
+  velho('Ele pode ser muitas coisas. Sombras, luz, chamas, gelo, relâmpago, vento. Cada uma responde melhor a um tipo de gente.'),
+  velho('Eu não vou escolher por você. A fenda também não. Se alguém escolher por você, o núcleo sente e se fecha.'),
+  eu('E se eu errar?'),
+  velho('Não existe errar. Existe levar o que escolheu até o fim.'),
+];
+export const lessonChosen = (name) => [
+  narra(`O núcleo aquece e se acomoda, como se tivesse achado o lugar dele. Afinidade: ${name}.`),
+  velho('Pronto. Agora ele tem um nome, e você também tem uma direção.'),
+  velho('Na batalha, o poder gasta foco. Respirar (Defender) devolve o fôlego. Quanto mais refinado o núcleo, mais foco ele aguenta, e melhor você controla.'),
+];
+
+export const LESSON_CONTROL = [
+  velho('Terceira lição: controlar. Chamei do vazio uma sombra amarrada. Ela não vai te matar, mas também não vai ser gentil.'),
+  velho('Use o poder da afinidade duas vezes. Uma para sentir. A outra para aprender. Quando o foco acabar, respire.'),
+  eu('Entendi.'),
+];
+export const LESSON_CONTROL_DONE = [
+  velho('Isso. Você já não luta contra o núcleo. Luta com ele.'),
+  velho('Falta só o ritual. O último do Corrompido. Quando estiver pronto, fale comigo.'),
+];
+export const LESSON_CONTROL_LOST = [
+  velho('Calma. A sombra amarrada se desfez. Ninguém se perdeu. Respire entre um poder e outro, e tente de novo.'),
+];
+
 export const elderIdle = (name) => [
   velho(`Seu núcleo é ${name}. Fique perto do que ainda te lembra de quem você é.`),
 ];
-
 export const CORE_UP = (name) => [narra(`Seu núcleo agora é ${name}.`)];
 export const PURE_CHANGE = [
   narra('O cabelo se solta e embranquece, como se a luz tivesse atravessado cada fio.'),
@@ -487,5 +542,5 @@ export const PORTRAIT_TEXT = {
 // Falas que os acontecimentos do mapa chamam pelo nome.
 export const TALKS = {
   FIRST_AMBUSH, CORNERED, AWAKENED, FINALE, STREET_LOOK, STREET_SENTINEL, STREET_CROSS,
-  GUARDIAN_CORNERED, AFTER_GUARDIAN, HOME_ARRIVE, NIGHT_START,
+  GUARDIAN_CORNERED, AFTER_GUARDIAN, HOME_ARRIVE, NIGHT_START, ...CHAPTER_TALKS,
 };

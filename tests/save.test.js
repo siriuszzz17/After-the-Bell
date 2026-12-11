@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore, describeSave, restore, snapshot, SAVE_VERSION } from '../src/logic/saveGame.js';
 import { createStoryState } from '../src/logic/StoryState.js';
-import { awakenCore } from '../src/systems/CoreSystem.js';
+import { awakenCore, createCore } from '../src/systems/CoreSystem.js';
 
 const memory = () => {
   const data = new Map();
@@ -96,5 +96,14 @@ describe('the title screen summary', () => {
     expect(info.core).toBe('Núcleo Quebrado');
     expect(info.savedAt).toBe(Date.UTC(2026, 11, 11, 15, 30));
     expect(describeSave(snapshot({ story: createStoryState(), core: null, where })).core).toBe('');
+  });
+});
+
+describe('saves from before chapter 2', () => {
+  it('opens the farm for a core that is already neutral or better, so nobody is stuck', () => {
+    const old = snapshot({ story: createStoryState(), core: { ...createCore(), stage: 'neutro' }, where: { mapId: 'street', x: 1, y: 1, facing: 'down' } });
+    expect(restore(old).story.farmOpen).toBe(true);
+    const fresh = snapshot({ story: createStoryState(), core: { ...createCore(), stage: 'corrompido' }, where: { mapId: 'street', x: 1, y: 1, facing: 'down' } });
+    expect(restore(fresh).story.farmOpen).toBe(false);
   });
 });

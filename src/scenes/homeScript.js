@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DAWN, DAY_TWO, MEDITATION, SETTLE } from '../data/dialogues.js';
 import { completeEvent } from '../logic/StoryState.js';
 import { FONT } from './UIScene.js';
+import { audio } from '../audio/index.js';
 
 const FADE = Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE;
 
@@ -16,6 +17,8 @@ export const homeScript = {
       this.add.text(width / 2, 190, '', { fontFamily: FONT, fontSize: '46px', color: '#fff6e0' }).setOrigin(0.5),
     );
     this.cardText.setText(text).setAlpha(0);
+    audio.play('card');
+    if (text === 'Amanhecer.') audio.play('chirp', { delay: 1.2 });
     this.tweens.add({ targets: this.cardVeil, alpha: 1, duration: 700 });
     this.tweens.add({
       targets: this.cardText,

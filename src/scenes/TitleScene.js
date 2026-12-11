@@ -5,6 +5,7 @@ import { createStoryState } from '../logic/StoryState.js';
 import { saves } from './saveStore.js';
 import { PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
+import { audio } from '../audio/index.js';
 
 const when = (ms) =>
   new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -17,6 +18,7 @@ export class TitleScene extends Phaser.Scene {
 
   create() {
     this.scene.setVisible(false, 'ui');
+    audio.ambience([]);
     this.loaded = restore(saves.read());
     this.items = [
       ...(this.loaded ? [{ id: 'continue', label: 'Continuar' }] : []),
@@ -50,10 +52,13 @@ export class TitleScene extends Phaser.Scene {
       const line = [info.place, info.core, info.savedAt && when(info.savedAt)].filter(Boolean).join('  ·  ');
       this.add.text(320, 218 + height - 30, line, { fontFamily: FONT, fontSize: '19px', color: TEXT.dim }).setOrigin(0.5);
     }
-    this.add.text(320, 460, 'Setas para escolher · E ou Enter para confirmar', { fontFamily: FONT, fontSize: '18px', color: TEXT.dim }).setOrigin(0.5);
+    this.add.text(320, 460, 'Setas para escolher · E ou Enter para confirmar · M liga/desliga o som', { fontFamily: FONT, fontSize: '18px', color: TEXT.dim }).setOrigin(0.5);
 
     // símbolos da história ao pé da tela: fenda, Ícor, Eco e selo
     ['sym-fenda', 'sym-icor', 'sym-eco', 'sym-selo'].forEach((k, i) => this.add.image(262 + i * 38, 436, k).setScale(0.75).setAlpha(0.8));
+    const sound = this.add.text(626, 10, audio.muted ? 'Som desligado' : '', { fontFamily: FONT, fontSize: '18px', color: TEXT.dim }).setOrigin(1, 0);
+    const stop = audio.onChange((muted) => sound.setText(muted ? 'Som desligado' : ''));
+    this.events.once('shutdown', stop);
     const key = (name, fn) => this.input.keyboard.on(`keydown-${name}`, (event) => !event.repeat && fn());
     for (const name of ['UP', 'W']) key(name, () => this.move(-1));
     for (const name of ['DOWN', 'S']) key(name, () => this.move(1));
@@ -66,6 +71,7 @@ export class TitleScene extends Phaser.Scene {
     this.choice = (this.choice + step + this.items.length) % this.items.length;
     this.armed = null;
     this.note.setText('');
+    audio.play('menuMove');
     this.paint();
   }
 
@@ -76,17 +82,23 @@ export class TitleScene extends Phaser.Scene {
 
   confirm() {
     const { id } = this.items[this.choice];
-    if (id === 'continue') return this.play(this.loaded.story, this.loaded.core, this.loaded.where, false);
+    if (id === 'continue') {
+      audio.play('menuSelect');
+      return this.play(this.loaded.story, this.loaded.core, this.loaded.where, false);
+    }
     // Quem já tem save confirma antes de perder o progresso.
     if (this.loaded && this.armed !== id) {
       this.armed = id;
+      audio.play('menuWarn');
       this.note.setText(id === 'erase' ? 'Apagar o save? Aperte de novo.' : 'O save atual será trocado. Aperte de novo.');
       return;
     }
     if (id === 'erase') {
       saves.clear();
+      audio.play('erase');
       return this.scene.restart();
     }
+    audio.play('start');
     this.play(createStoryState(), null, START, true);
   }
 

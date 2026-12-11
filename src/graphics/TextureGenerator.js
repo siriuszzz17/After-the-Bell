@@ -1,3 +1,4 @@
+import { chapterTextures } from './chapterTextures.js';
 import { ambientTextures } from './ambientTextures.js';
 import { symbolTextures } from './symbolArt.js';
 import { aftermathTextures } from './aftermathTextures.js';
@@ -11,21 +12,27 @@ import { canvas, INK, SHADOW, WHITE, WOOD, noise } from './pixels.js';
 import { schoolTextures } from './schoolTextures.js';
 
 export const CHARACTERS = {
-  'hero-pajama': { hair: '#4a2f27', shirt: '#7fa8d8', trim: '#b9d2f0', pants: '#6f96c6', shoes: '#e7b48c' },
-  'hero-uniform': { hair: '#4a2f27', shirt: '#f1f0ea', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b' },
-  mom: { hair: '#7a3b2a', shirt: '#c65f5f', trim: '#f2e3c6', pants: '#4f4a66', shoes: '#33232b', long: true, apron: true },
-  teacher: { hair: '#3b3340', shirt: '#4f7d6a', trim: '#e9ecef', pants: '#3d3a4f', shoes: '#33232b', long: true },
+  'hero-pajama': { hair: '#17131d', shirt: '#7fa8d8', trim: '#b9d2f0', pants: '#6f96c6', shoes: '#e7b48c', eyes: '#2a2833', shaggy: true, watch: true },
+  'hero-uniform': { hair: '#17131d', eyes: '#2a2833', shaggy: true, backpack: true, watch: true, shirt: '#f1f0ea', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b' },
+  mom: { hair: '#7a3b2a', shirt: '#c65f5f', trim: '#f2e3c6', pants: '#4f4a66', shoes: '#33232b', long: true, apron: true, necklace: true },
+  teacher: { hair: '#3b3340', shirt: '#4f7d6a', trim: '#e9ecef', pants: '#3d3a4f', shoes: '#33232b', long: true, glasses: true },
   'mate-a': { hair: '#1f1a24', shirt: '#f1f0ea', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b' },
   'mate-b': { hair: '#b9662f', shirt: '#f1f0ea', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b', long: true },
   'mate-c': { hair: '#6b4a2f', shirt: '#d98c4a', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b' },
-  zack: { hair: '#c9482f', shirt: '#33324a', trim: '#f2994a', pants: '#51607a', shoes: '#e9ecef', spiky: true },
+  zack: { hair: '#c9482f', shirt: '#33324a', trim: '#f2994a', pants: '#51607a', shoes: '#e9ecef', spiky: true, headphones: true, bracelet: true },
   // Núcleo Puro: cabelo branco e olhos vermelhos.
-  'hero-pure': { hair: '#f1f1f6', shirt: '#f1f0ea', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b', eyes: '#d62a3a' },
+  'hero-pure': { shaggy: true, backpack: true, watch: true, hair: '#f1f1f6', shirt: '#f1f0ea', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b', eyes: '#d62a3a' },
   // O velho sem nome: metade do rosto e um dos olhos tomados por veias roxas.
   elder: { hair: '#c9c5d0', shirt: '#6b5a4a', trim: '#a89a85', pants: '#4a4150', shoes: '#2a1c24', skin: '#d9b99c', veins: true, beard: true },
   // A sombra interior: o protagonista em silhueta, com os olhos acesos.
   shade: { hair: '#120a1e', shirt: '#1b1030', trim: '#5b2a8c', pants: '#120a1e', shoes: '#0b0612', skin: '#1c1230', eyes: '#e7ccff' },
-  emy: { hair: '#2b2147', shirt: '#2f8f86', trim: '#f2e3c6', pants: '#33324a', shoes: '#c65f5f', pony: true },
+  emy: { hair: '#2b2147', shirt: '#2f8f86', trim: '#f2e3c6', pants: '#33324a', shoes: '#c65f5f', pony: true, scarf: true, bracelet: true },
+  // Capítulo 2
+  davi: { hair: '#6b4a2f', shirt: '#e6b94a', trim: '#f2e3c6', pants: '#51607a', shoes: '#c65f5f', shaggy: true, freckles: true, pencil: true },
+  tomas: { hair: '#8d8a94', shirt: '#6f7480', trim: '#a8adb8', pants: '#4a4f5c', shoes: '#2a1c24', skin: '#e0b894', mustache: true, overalls: true },
+  helena: { hair: '#3a2a30', shirt: '#e9ecef', trim: '#4f7d9a', pants: '#3d3a4f', shoes: '#33232b', long: true, glasses: true, coat: true },
+  orlando: { hair: '#4a3328', shirt: '#f1f0ea', trim: '#c8504a', pants: '#51607a', shoes: '#33232b', skin: '#e8b48c', bandana: true, apron: true },
+  bia: { hair: '#8a4a2a', shirt: '#d98c4a', trim: '#f1f0ea', pants: '#2f4a7d', shoes: '#f1f0ea', pony: true, freckles: true },
 };
 export const FACINGS = ['down', 'up', 'left', 'right'];
 
@@ -249,8 +256,11 @@ function furniture(scene) {
 }
 
 // Personagem de 16x24. step: 0 parado, 1 e 2 alternam as pernas.
-function character(scene, name, look, facing, step) {
-  const key = `${name}-${facing}-${step}`;
+// step 3 é o piscar: igual ao parado, com os olhos fechados.
+function character(scene, name, look, facing, frame) {
+  const key = `${name}-${facing}-${frame}`;
+  const blink = frame === 3;
+  const step = blink ? 0 : frame;
   const side = facing === 'left' || facing === 'right';
   const flip = facing === 'right';
   canvas(scene, key, 16, 24, (draw) => {
@@ -264,11 +274,17 @@ function character(scene, name, look, facing, step) {
     // pernas
     const left = step === 1 ? -1 : 0;
     const right = step === 2 ? -1 : 0;
-    for (const [x, lift] of side ? [[5, left], [8, right]] : [[4, left], [9, right]]) {
+    const legs = side ? [[5, left], [8, right]] : [[4, left], [9, right]];
+    for (const [x, lift] of legs) {
       r(x, 17, 3, 5 + lift, INK);
       r(x, 17, 3, 3 + lift, look.pants);
       r(x, 20 + lift, 3, 2, look.shoes);
+      r(x, 21 + lift, 3, 1, 'rgba(20,10,30,0.4)'); // sola
+      r(x, 20 + lift, 1, 1, 'rgba(255,255,255,0.35)'); // brilho do bico
+      r(x + 2, 17, 1, 3, 'rgba(20,10,30,0.18)'); // dobra da calça
+      r(x, 18, 1, 1, 'rgba(255,255,255,0.14)');
     }
+    r(side ? 6 : 7, 17, 2, 3, 'rgba(20,10,30,0.25)'); // sombra entre as pernas
 
     // tronco
     const tx = side ? 5 : 3;
@@ -276,6 +292,8 @@ function character(scene, name, look, facing, step) {
     r(tx - 1, 11 + bob, tw + 2, 7, INK);
     r(tx, 11 + bob, tw, 6, look.shirt);
     r(tx, 16 + bob, tw, 1, look.trim);
+    r(tx + tw - 1, 12 + bob, 1, 4, 'rgba(30,18,40,0.18)'); // sombra do lado
+    r(tx, 11 + bob, tw, 1, 'rgba(255,255,255,0.18)'); // ombro
     if (facing === 'down') r(7, 11 + bob, 2, 3, look.trim);
     if (look.apron && facing !== 'up') r(side ? 5 : 5, 12 + bob, side ? 2 : 6, 6, look.trim);
     // braços
@@ -284,25 +302,62 @@ function character(scene, name, look, facing, step) {
       r(x, 16 + bob, 2, 2, skin);
     }
 
-    // cabeça
-    r(3, 1 + bob, 10, 11, INK);
-    r(4, 2 + bob, 8, 9, skin);
+    // cabeça: um pouco mais estreita, com um pescoço curto e sombreado
+    r(3, 1 + bob, 10, 10, INK);
+    r(4, 2 + bob, 8, 8, skin);
+    r(6, 10 + bob, 4, 1, look.skin ? '#b89476' : '#d9a37e');
+    r(4, 9 + bob, 1, 1, look.skin ? '#b89476' : '#e0ab86'); // mandíbula
+    r(11, 9 + bob, 1, 1, look.skin ? '#b89476' : '#e0ab86');
     r(4, 1 + bob, 8, 3, look.hair);
     r(3, 2 + bob, 1, 5, look.hair);
     r(12, 2 + bob, 1, 5, look.hair);
+    r(6, 1 + bob, 3, 1, 'rgba(255,255,255,0.25)'); // brilho do cabelo
     if (facing === 'down') {
       r(4, 4 + bob, 3, 1, look.hair);
       r(10, 4 + bob, 2, 1, look.hair);
-      r(5, 6 + bob, 2, 2, eyes);
-      r(9, 6 + bob, 2, 2, eyes);
+      if (look.shaggy) {
+        // franja bagunçada: mechas desiguais sobre a testa
+        r(4, 4 + bob, 8, 1, look.hair);
+        r(4, 5 + bob, 2, 1, look.hair);
+        r(7, 5 + bob, 1, 1, look.hair);
+        r(10, 5 + bob, 2, 1, look.hair);
+        r(11, 6 + bob, 1, 1, look.hair);
+      }
+      if (blink) {
+        r(5, 7 + bob, 2, 1, INK);
+        r(9, 7 + bob, 2, 1, INK);
+      } else {
+        r(5, 6 + bob, 2, 2, eyes);
+        r(9, 6 + bob, 2, 2, eyes);
+        if (!look.eyes || look.eyes === '#2a2833') {
+          r(5, 6 + bob, 1, 1, 'rgba(255,255,255,0.85)');
+          r(9, 6 + bob, 1, 1, 'rgba(255,255,255,0.85)');
+        }
+        if (!look.shaggy) {
+          r(5, 5 + bob, 2, 1, 'rgba(20,10,30,0.5)'); // sobrancelhas
+          r(9, 5 + bob, 2, 1, 'rgba(20,10,30,0.5)');
+        }
+      }
+      r(4, 8 + bob, 1, 1, 'rgba(232,130,120,0.45)');
+      r(11, 8 + bob, 1, 1, 'rgba(232,130,120,0.45)');
       r(7, 9 + bob, 2, 1, look.skin && !look.beard ? skin : '#b9705f');
     } else if (facing === 'up') {
       r(4, 2 + bob, 8, 8, look.hair);
       r(6, 3 + bob, 3, 1, 'rgba(255,255,255,0.18)');
     } else {
       r(8, 3 + bob, 4, 6, look.hair); // nuca
-      r(5, 6 + bob, 2, 2, eyes);
+      if (look.shaggy) {
+        r(4, 4 + bob, 4, 1, look.hair);
+        r(4, 5 + bob, 2, 1, look.hair);
+      }
+      if (blink) r(5, 7 + bob, 2, 1, INK);
+      else {
+        r(5, 6 + bob, 2, 2, eyes);
+        if (!look.eyes || look.eyes === '#2a2833') r(5, 6 + bob, 1, 1, 'rgba(255,255,255,0.85)');
+        if (!look.shaggy) r(5, 5 + bob, 2, 1, 'rgba(20,10,30,0.5)');
+      }
       r(3, 8 + bob, 1, 1, skin); // nariz
+      r(9, 7 + bob, 1, 2, look.skin ? '#b89476' : '#d9a37e'); // orelha
     }
     if (look.beard) {
       r(5, 9 + bob, 6, 2, look.hair);
@@ -337,6 +392,94 @@ function character(scene, name, look, facing, step) {
         r(12, 5 + bob, 2, 9, look.hair);
       }
     }
+
+    // ---- acabamento: luz, sombra e o que cada um carrega ----
+    const shade = 'rgba(20,10,30,0.2)';
+    const lit = 'rgba(255,255,255,0.14)';
+    r(tx, 12 + bob, 1, 4, lit); // luz no lado do tronco
+    if (facing !== 'up') r(4, 3 + bob, 8, 1, shade); // sombra da franja
+    r(side ? 4 : 3, 5 + bob, 1, 4, shade); // sombra do cabelo na têmpora
+    for (const x of side ? [7] : [2, 12]) {
+      r(x, 15 + bob, 2, 1, look.trim); // punho da manga
+      r(x + (x < 8 ? 0 : 1), 12 + bob, 1, 3, shade);
+    }
+    if (facing === 'down') {
+      r(7, 11 + bob, 2, 1, skin); // gola aberta
+      r(6, 12 + bob, 1, 2, lit);
+      if (!look.apron && !look.overalls) r(7, 16 + bob, 2, 1, '#f2c14e'); // fivela
+      if (!look.apron) r(tx + 1, 13 + bob, 2, 2, 'rgba(20,10,30,0.13)'); // bolso
+    }
+    if (look.backpack) {
+      const strap = '#3a3550';
+      if (facing === 'up') {
+        r(4, 11 + bob, 8, 7, INK);
+        r(5, 12 + bob, 6, 5, strap);
+        r(5, 12 + bob, 6, 1, '#5a5478');
+        r(7, 14 + bob, 2, 2, '#f2c14e');
+      } else if (side) r(7, 12 + bob, 1, 5, strap);
+      else {
+        r(4, 12 + bob, 1, 5, strap);
+        r(11, 12 + bob, 1, 5, strap);
+      }
+    }
+    if (look.watch && facing !== 'up') r(side ? 7 : 2, 15 + bob, 2, 1, '#c9a14a');
+    if (look.bracelet && facing !== 'up') r(side ? 7 : 12, 15 + bob, 2, 1, '#e2646b');
+    if (look.headphones) {
+      r(3, 2 + bob, 1, 6, '#2b2b34');
+      r(12, 2 + bob, 1, 6, '#2b2b34');
+      r(4, 1 + bob, 8, 1, '#2b2b34');
+      for (const x of side ? [4] : [2, 12]) {
+        r(x, 5 + bob, 2, 4, '#2b2b34');
+        r(x, 6 + bob, 2, 2, '#f2994a');
+      }
+    }
+    if (look.scarf) {
+      r(tx, 10 + bob, tw, 2, '#f2c14e');
+      r(tx, 11 + bob, tw, 1, '#c9983a');
+      if (facing === 'down') r(9, 12 + bob, 2, 3, '#f2c14e');
+    }
+    if (look.necklace && facing === 'down') {
+      r(6, 12 + bob, 4, 1, '#f2c14e');
+      r(7, 13 + bob, 2, 1, '#e2646b');
+    }
+    if (look.overalls && facing !== 'up') {
+      r(tx, 14 + bob, tw, 3, look.pants);
+      r(tx + 1, 11 + bob, 1, 3, look.pants);
+      r(tx + tw - 2, 11 + bob, 1, 3, look.pants);
+    }
+    if (look.coat) {
+      r(tx - 1, 11 + bob, 1, 8, INK);
+      r(tx, 15 + bob, tw, 3, look.shirt);
+      if (facing === 'down') r(7, 12 + bob, 2, 6, look.trim);
+    }
+    if (look.bandana) r(4, 1 + bob, 8, 2, '#e2646b');
+    if (look.pencil && facing !== 'up') r(side ? 8 : 12, 3 + bob, 1, 3, '#f2c14e');
+    if (look.freckles && facing === 'down') {
+      for (const [x, y] of [[4, 7], [6, 8], [9, 8], [11, 7]]) r(x, y + bob, 1, 1, 'rgba(160,90,60,0.55)');
+    }
+    if (look.mustache && facing === 'down') {
+      r(5, 8 + bob, 6, 1, look.hair);
+      r(4, 9 + bob, 1, 1, look.hair);
+      r(11, 9 + bob, 1, 1, look.hair);
+    }
+    if (look.glasses && facing !== 'up') {
+      const frame = '#2a1c24';
+      if (side) {
+        r(4, 5 + bob, 4, 1, frame);
+        r(4, 8 + bob, 4, 1, frame);
+        r(4, 5 + bob, 1, 4, frame);
+        r(7, 5 + bob, 1, 4, frame);
+        r(8, 6 + bob, 4, 1, frame);
+      } else {
+        for (const x of [4, 9]) {
+          r(x, 5 + bob, 3, 1, frame);
+          r(x, 8 + bob, 3, 1, frame);
+          r(x - (x < 8 ? 0 : 1), 5 + bob, 1, 4, frame);
+          r(x + 2, 5 + bob, 1, 4, frame);
+        }
+        r(7, 6 + bob, 2, 1, frame);
+      }
+    }
   });
 }
 
@@ -344,7 +487,7 @@ function extras(scene) {
   // Protagonista dormindo: cabeça no travesseiro e o cobertor subindo.
   canvas(scene, 'sleeper', 32, 52, (r, box) => {
     box(11, 11, 10, 9, { base: '#f0c09a', light: '#f8d3b3', dark: '#d79f7a' });
-    r(11, 10, 10, 4, '#4a2f27');
+    r(11, 10, 10, 4, '#17131d');
     r(13, 16, 2, 1, INK);
     r(18, 16, 2, 1, INK);
     box(2, 19, 27, 26, { base: '#4f7cb8', light: '#7ea6da', dark: '#375a8c' });
@@ -370,6 +513,7 @@ export function generateTextures(scene) {
   homeTextures(scene);
   aftermathTextures(scene, CHARACTERS);
   wildsTextures(scene);
+  chapterTextures(scene);
   portraitTextures(scene);
   bustTextures(scene);
   battleTextures(scene);
@@ -377,7 +521,7 @@ export function generateTextures(scene) {
   symbolTextures(scene);
   for (const [name, look] of Object.entries(CHARACTERS)) {
     for (const facing of FACINGS) {
-      for (const step of [0, 1, 2]) character(scene, name, look, facing, step);
+      for (const step of [0, 1, 2, 3]) character(scene, name, look, facing, step);
     }
   }
 }

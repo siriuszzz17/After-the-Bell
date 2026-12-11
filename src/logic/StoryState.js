@@ -1,5 +1,5 @@
 import { ITEM_NAMES, missingForRefinement, REFINEMENTS } from '../systems/CoreSystem.js';
-import { ECHOES, echoesFound, questsMissing } from './quests.js';
+import { ECHOES, echoesFound, nextLesson, questsMissing } from './quests.js';
 
 export function createStoryState() {
   return {
@@ -18,6 +18,13 @@ export function createStoryState() {
     meditated: false,
     dayTwo: false,
     metElder: false,
+    homeward: false, // o velho mandou voltar para casa
+    reunited: false, // reencontro com Zack e Emy
+    zackVisited: false,
+    emyVisited: false,
+    plazaOpen: false,
+    towerDone: false,
+    farmOpen: false, // as sombras voltam aos Campos: aqui começa a farm
     defeated: [], // sombras derrubadas nesta visita aos Campos
     seen: [], // acontecimentos que já dispararam
   };
@@ -39,13 +46,35 @@ export function passThrough(story, mapId, door) {
   return story;
 }
 
-// O segundo dia em diante: ganhar energia, achar o velho e refinar o núcleo.
-function dayTwoObjective(story, core) {
+const LESSON_GOALS = {
+  'licao-respirar': 'Aprenda a respirar com o velho',
+  'licao-afinidade': 'Escolha a sua afinidade com o velho',
+  'licao-controle': 'Treine o controle com o velho',
+};
+
+// O capítulo da volta: casa, amigos, praça e a torre do relógio.
+function chapterObjective(story, mapId) {
+  if (!story.reunited) return ['wilds', 'elderhouse'].includes(mapId) ? 'Volte para a cidade: Zack e Emy esperam' : 'Vá para casa: Zack e Emy esperam';
+  if (!story.plazaOpen) {
+    if (!story.zackVisited && !story.emyVisited) return 'Visite a casa do Zack e a da Emy';
+    return story.zackVisited ? 'Visite a casa da Emy' : 'Visite a casa do Zack';
+  }
+  if (!story.towerDone) return 'Suba a torre do relógio, na praça';
+  return 'Fale com Seu Tomás, na praça';
+}
+
+// O segundo dia em diante: lições com o velho, refino grátis nas duas primeiras classes e,
+// só mais tarde, a farm de energia.
+function dayTwoObjective(story, core, mapId) {
   const missing = core && missingForRefinement(core);
   if (!missing) return '';
   const plan = REFINEMENTS[core.stage];
+  if (story.homeward && !story.farmOpen) return chapterObjective(story, mapId);
   if (!story.metElder) return 'Procure o velho que mora perto da fenda';
-  if (questsMissing(story, core).length) return `Encontre os Ecos da Fenda (${echoesFound(story)}/${ECHOES.length})`;
+  if (core.stage === 'quebrado' && questsMissing(story, core).length) return `Encontre os Ecos da Fenda (${echoesFound(story)}/${ECHOES.length})`;
+  const lesson = nextLesson(story, core);
+  if (lesson) return LESSON_GOALS[lesson];
+  if (plan.free) return 'Volte ao velho para refinar o núcleo';
   if (missing.energy > 0) return `Derrote sombras (energia ${core.rawEnergy}/${plan.energy})`;
   if (missing.items.length) return `Consiga ${missing.items.map((id) => ITEM_NAMES[id]).join(' e ')}`;
   return 'Volte ao velho para refinar o núcleo';
@@ -81,7 +110,7 @@ function escapeObjective(story, mapId) {
 }
 
 export function objectiveFor(story, mapId, core = null) {
-  if (story.dayTwo) return dayTwoObjective(story, core);
+  if (story.dayTwo) return dayTwoObjective(story, core, mapId);
   if (story.riftOpened) return escapeObjective(story, mapId);
   if (story.isSeated) return '';
   if (!story.isDressed) return 'Arrume-se para a escola';

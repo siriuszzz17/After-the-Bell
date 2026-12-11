@@ -11,6 +11,7 @@ const FACINGS = ['up', 'down', 'left', 'right'];
 const PLACES = {
   bedroom: 'Quarto', kitchen: 'Cozinha', livingroom: 'Sala de estar', street: 'Rua', hall: 'Corredor da escola',
   classroom: 'Sala de aula', elderhouse: 'Casa do velho', wilds: 'Campos da Fenda',
+  zackhouse: 'Casa do Zack', emyhouse: 'Casa da Emy', square: 'Praça do Relógio', clocktower: 'Torre do Relógio',
 };
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -35,9 +36,12 @@ export function restore(save) {
   if (core !== null && core !== undefined) {
     if (typeof core !== 'object' || !CORE_STAGES.includes(core.stage)) return null;
   }
+  const loaded = { ...createStoryState(), ...copy(story) };
+  // Saves de antes do capítulo 2: quem já passou do Corrompido não pode ficar sem sombras para caçar.
+  if (core && CORE_STAGES.indexOf(core.stage) >= CORE_STAGES.indexOf('neutro') && !loaded.homeward) loaded.farmOpen = true;
   return {
     where: { mapId: where.mapId, x: where.x, y: where.y, facing: where.facing },
-    story: { ...createStoryState(), ...copy(story) },
+    story: loaded,
     core: core ? { ...createCore(), ...copy(core) } : null,
   };
 }

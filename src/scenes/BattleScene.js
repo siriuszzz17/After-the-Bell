@@ -1,13 +1,16 @@
 import Phaser from 'phaser';
+import { POWERS } from '../data/powers.js';
 import { createBattle, enemyAct, playerAct, timingMultiplier } from '../logic/battle.js';
 import { stageIndexOf } from '../systems/CoreSystem.js';
 import { calm } from './aftermathFx.js';
 import { meter, PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
+import { audio } from '../audio/index.js';
 
 const INK = 0x17101a;
 const EDGE = 0xb46bff;
 const MENU = ['Onda de Energia', 'Defender', 'Fugir'];
+const ROW = 28;
 const STEP_MS = 1000;
 // Onde cada um fica na arena (pés do sprite) e de onde sai a energia.
 const HERO = { x: 150, y: 322 };
@@ -22,8 +25,12 @@ export class BattleScene extends Phaser.Scene {
     super('battle');
   }
 
-  create({ enemy, stage, look, onDone }) {
-    this.logic = createBattle(stage, enemy);
+  create({ enemy, stage, look, affinity = null, onDone }) {
+    audio.play('battleStart');
+    audio.ambienceLevel(0.25);
+    this.logic = createBattle(stage, enemy, affinity);
+    this.menu = affinity ? ['Onda de Energia', POWERS[affinity].name, 'Defender', 'Fugir'] : MENU;
+    this.kind = 'wave';
     this.onDone = onDone;
     this.mode = 'busy';
     this.choice = 0;
@@ -64,7 +71,8 @@ export class BattleScene extends Phaser.Scene {
     this.hpText = text(300, PANEL_Y + 10, '', '22px', '#d9c6ef').setOrigin(1, 0);
     this.message = text(30, PANEL_Y + 62, '', '24px', '#e7ccff').setWordWrapWidth(310).setLineSpacing(2);
 
-    this.menuTexts = MENU.map((label, i) => text(404, PANEL_Y + 14 + i * 36, label, '28px', '#fff6e0'));
+    this.menuTexts = this.menu.map((label, i) => text(404, PANEL_Y + 8 + i * ROW, label, '26px', '#fff6e0'));
+    this.focusText = text(30, PANEL_Y + 96, '', '22px', '#9fe0f0');
     this.pointer = this.add.triangle(384, PANEL_Y + 24, 0, 0, 12, 7, 0, 14, 0xf2c14e).setOrigin(0);
     this.timing = this.add.graphics();
     this.timingHint = text(382, PANEL_Y + 14, '', '24px', '#fff6e0');
@@ -95,6 +103,7 @@ export class BattleScene extends Phaser.Scene {
     bar(this.enemyBar, 30, 48, 242, enemy.hp / enemy.maxHp, 0xd95d7a, 0xf08aa0);
     bar(this.playerBar, 30, PANEL_Y + 36, 312, player.hp / player.maxHp, 0x4fbf93, 0x86e6c0);
     this.hpText.setText(`${player.hp}/${player.maxHp}`);
+    this.focusText.setText(player.maxFocus ? `Foco ${player.focus}/${player.maxFocus}` : '');
   }
 
   toMenu() {
@@ -108,29 +117,37 @@ export class BattleScene extends Phaser.Scene {
 
   paintMenu() {
     this.menuTexts.forEach((t, i) => {
-      const locked = i === 2 && !this.logic.enemy.canFlee;
+      const label = this.menu[i];
+      const locked = (label === 'Fugir' && !this.logic.enemy.canFlee) || (i === 1 && this.menu.length === 4 && this.logic.player.focus < 1);
       t.setColor(locked ? '#6d5f80' : i === this.choice ? '#f2c14e' : '#fff6e0');
     });
-    this.pointer.setY(PANEL_Y + 14 + this.choice * 36 + 6);
+    this.pointer.setY(PANEL_Y + 8 + this.choice * ROW + 6);
   }
 
   move(step) {
     if (this.mode !== 'menu') return;
-    this.choice = (this.choice + step + MENU.length) % MENU.length;
+    audio.play('menuMove');
+    this.choice = (this.choice + step + this.menu.length) % this.menu.length;
     this.paintMenu();
   }
 
   press() {
     if (this.mode === 'menu') {
-      if (this.choice === 0) return this.startTiming();
-      if (this.choice === 1) return this.turn('guard');
-      return this.turn('flee');
+      audio.play('menuSelect');
+      const label = this.menu[this.choice];
+      if (label === 'Onda de Energia') return this.startTiming('wave');
+      if (label === 'Defender') return this.turn('guard');
+      if (label === 'Fugir') return this.turn('flee');
+      if (this.logic.player.focus < 1) return this.say('Sem foco. Defenda para recuperar o fôlego.');
+      return this.startTiming('power');
     }
-    if (this.mode === 'timing') this.turn('wave', timingMultiplier(this.cursor));
+    if (this.mode === 'timing') this.turn(this.kind, timingMultiplier(this.cursor));
   }
 
-  startTiming() {
+  startTiming(kind = 'wave') {
+    this.kind = kind;
     this.mode = 'timing';
+    audio.play('charge');
     this.clock = 0;
     this.setMenuVisible(false);
     this.timingHint.setText('Pare a luz no centro');
@@ -189,23 +206,31 @@ export class BattleScene extends Phaser.Scene {
     this.timingHint.setText('');
     this.setMenuVisible(false);
     const before = this.logic.enemy.hp;
+    const hpBefore = this.logic.player.hp;
     const result = playerAct(this.logic, action, { timing });
     this.logic = result.state;
     this.say(result.lines.join(' '));
     const next = () => this.time.delayedCall(STEP_MS - 300, () => this.afterPlayer());
-    if (action === 'wave') {
+    if (action === 'wave' || action === 'power') {
+      audio.play('wave');
       const damage = before - this.logic.enemy.hp;
-      this.fly({ x: HERO.x + 30, y: HERO.y - 110 }, { x: FOE.x, y: FOE.y - 100 }, timing >= 1.7 ? 0xe7ccff : 0xb46bff, timing >= 1.7 ? 22 : 12, () => {
+      this.fly({ x: HERO.x + 30, y: HERO.y - 110 }, { x: FOE.x, y: FOE.y - 100 }, action === 'power' ? POWERS[this.logic.affinity].color : timing >= 1.7 ? 0xe7ccff : 0xb46bff, timing >= 1.7 ? 22 : 12, () => {
+        audio.play('hitFoe');
+        if (timing >= 1.7) audio.play('waveCrit');
         this.hit(this.enemy);
         this.floatNumber(FOE.x, FOE.y - 190, `-${damage}`, timing >= 1.7 ? '#f2e6a0' : '#e7ccff');
         this.drawBars();
+        if (this.logic.player.hp > hpBefore) this.floatNumber(HERO.x, HERO.y - 190, `+${this.logic.player.hp - hpBefore}`, '#86e6c0');
         next();
       });
     } else if (action === 'guard') {
+      audio.play('guard');
+      audio.play('heal', { delay: 0.3, volume: 0.6 });
       this.shield();
       this.drawBars();
       next();
     } else {
+      audio.play('flee');
       this.drawBars();
       next();
     }
@@ -224,7 +249,9 @@ export class BattleScene extends Phaser.Scene {
     const result = enemyAct(this.logic);
     this.logic = result.state;
     this.say(result.lines.join(' '));
+    audio.play('foeAttack');
     this.fly({ x: FOE.x - 30, y: FOE.y - 100 }, { x: HERO.x, y: HERO.y - 90 }, 0x8a3a6a, 12, () => {
+      audio.play('hitHero');
       this.hit(this.hero);
       this.floatNumber(HERO.x, HERO.y - 190, `-${before - this.logic.player.hp}`, '#ff9db0');
       this.drawBars();
@@ -244,6 +271,10 @@ export class BattleScene extends Phaser.Scene {
   finish() {
     this.mode = 'over';
     const over = this.logic.over;
+    if (over === 'won') {
+      audio.play('win');
+      audio.play('dissolve', { delay: 0.2 });
+    } else if (over === 'lost') audio.play('lose');
     this.say(over === 'won' ? 'A sombra se desfaz.' : over === 'fled' ? 'Você escapa.' : 'Suas forças acabam...');
     if (over === 'won') {
       const count = this.reduced ? 6 : 24;
@@ -254,6 +285,7 @@ export class BattleScene extends Phaser.Scene {
       this.tweens.add({ targets: this.enemy, alpha: 0, scaleY: this.enemy.scaleY * 0.6, duration: 800 });
     }
     this.time.delayedCall(1300, () => {
+      audio.ambienceLevel(1);
       this.scene.stop();
       this.onDone?.(over);
     });

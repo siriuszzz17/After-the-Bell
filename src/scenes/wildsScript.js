@@ -1,18 +1,22 @@
 import {
-  CORE_UP, DROP_LINES, ELDER_FIRST, ELDER_LESSONS, ELDER_LOST, ELDER_READY, elderIdle, elderWaitEcho, elderWaitEnergy,
-  elderWaitItem, ITEM_HINTS, LOST_BATTLE, PURE_CHANGE, victoryLines,
+  CORE_UP, DROP_LINES, ELDER_FIRST, ELDER_LESSONS, ELDER_LOST, ELDER_READY, ELDER_SEND_HOME, elderGoHome, elderIdle,
+  elderWaitEcho, elderWaitEnergy, elderWaitItem, ITEM_HINTS, LESSON_BREATH, LESSON_BREATH_DONE, LESSON_CHOICE,
+  LESSON_CONTROL, LESSON_CONTROL_DONE, LESSON_CONTROL_LOST, lessonChosen, LOST_BATTLE, PURE_CHANGE, victoryLines,
 } from '../data/dialogues.js';
 import { enemyById, innerShadow } from '../data/enemies.js';
 import { isPure, heroLook } from '../logic/appearance.js';
 import { rewardFor } from '../logic/battle.js';
 import { nearbyEnemy, revealedEnemies } from '../logic/encounter.js';
-import { echoesFound, questsMissing } from '../logic/quests.js';
+import { echoesFound } from '../logic/quests.js';
+import { elderStep } from '../logic/elderFlow.js';
 import { completeEvent } from '../logic/StoryState.js';
 import {
-  absorbEnergy, addItem, canRefine, ITEM_NAMES, missingForRefinement, REFINEMENTS, refineCore, STAGE_NAMES, stageIndexOf,
+  absorbEnergy, addItem, canRefine, chooseAffinity, ITEM_NAMES, missingForRefinement, REFINEMENTS, refineCore, STAGE_NAMES, stageIndexOf,
 } from '../systems/CoreSystem.js';
+import { AFFINITY_NAMES } from './AffinityScene.js';
 import { alert, burst } from './aftermathFx.js';
 import { WILDS_ENTRY } from '../data/wilds.js';
+import { audio } from '../audio/index.js';
 
 const LOSS = 0.2; // quanto da energia se perde ao desmaiar
 
@@ -60,6 +64,7 @@ export const wildsScript = {
       enemy,
       stage: core.stage,
       look: heroLook(this.story, core),
+      affinity: core.affinity,
       onDone: (over) => {
         this.scene.setVisible(true, 'ui');
         onDone(over);
@@ -84,6 +89,7 @@ export const wildsScript = {
     this.registry.set('core', next);
     const story = spot.once ? completeEvent(this.story, `${spot.id}-down`) : { ...this.story, defeated: [...this.story.defeated, spot.id] };
     this.setStory(story);
+    audio.play('icor', { delay: 0.4 });
     const monster = this.monsters.get(spot.monster);
     if (monster) {
       monster.twitch.remove();
@@ -110,21 +116,76 @@ export const wildsScript = {
   // ---- o velho ----
   elder() {
     const core = this.registry.get('core');
-    const story = this.story;
-    if (!story.metElder) {
-      return this.say(ELDER_FIRST, () => {
-        this.setStory({ ...this.story, metElder: true });
-      });
+    const step = elderStep(this.story, core);
+    const done = (id) => this.setStory(completeEvent(this.story, id));
+    switch (step) {
+      case 'meet':
+        return this.say(ELDER_FIRST, () => this.setStory({ ...this.story, metElder: true }));
+      case 'idle':
+        return this.say(elderIdle(STAGE_NAMES[core.stage]));
+      case 'waitEcho':
+        return this.say(elderWaitEcho(echoesFound(this.story)));
+      case 'lesson-licao-respirar':
+        return this.say(LESSON_BREATH, () => this.practice(() => this.say(LESSON_BREATH_DONE, () => done('licao-respirar'))));
+      case 'lesson-licao-afinidade':
+        return this.say(LESSON_CHOICE, () => this.chooseAffinity());
+      case 'lesson-licao-controle':
+        return this.say(LESSON_CONTROL, () => this.training());
+      case 'goHome':
+        return this.say(elderGoHome);
+      case 'waitEnergy':
+        return this.say(elderWaitEnergy(core, REFINEMENTS[core.stage].energy));
+      case 'waitItem': {
+        const missing = missingForRefinement(core);
+        const names = missing.items.map((id) => ITEM_NAMES[id]).join(' e ');
+        return this.say(elderWaitItem(names, ITEM_HINTS[missing.items[0]]));
+      }
+      default:
+        return this.say(ELDER_READY, () => this.ritual());
     }
-    const missing = missingForRefinement(core);
-    if (!missing) return this.say(elderIdle(STAGE_NAMES[core.stage]));
-    if (questsMissing(story, core).length) return this.say(elderWaitEcho(echoesFound(story)));
-    if (missing.energy > 0) return this.say(elderWaitEnergy(core, REFINEMENTS[core.stage].energy));
-    if (missing.items.length) {
-      const names = missing.items.map((id) => ITEM_NAMES[id]).join(' e ');
-      return this.say(elderWaitItem(names, ITEM_HINTS[missing.items[0]]));
-    }
-    this.say(ELDER_READY, () => this.ritual());
+  },
+
+  // Primeira lição: uma canalização calma, sem sombra no fim.
+  practice(then) {
+    this.scripted = true;
+    const core = this.registry.get('core');
+    const view = this.cameras.main;
+    this.scene.launch('channeling', {
+      level: stageIndexOf(core.stage),
+      chest: { x: this.sprite.x - view.scrollX, y: this.sprite.y - 20 - view.scrollY },
+      onDone: () => {
+        this.scripted = false;
+        then();
+      },
+    });
+  },
+
+  // Segunda lição, a meio do Corrompido: o jogador escolhe a afinidade.
+  chooseAffinity() {
+    this.scripted = true;
+    this.scene.setVisible(false, 'ui');
+    this.scene.launch('affinity', {
+      onDone: (id) => {
+        this.scene.setVisible(true, 'ui');
+        const core = chooseAffinity(this.registry.get('core'), id);
+        this.registry.set('core', core);
+        this.setStory(completeEvent(this.story, 'licao-afinidade'));
+        this.sprite.setTexture(this.heroTexture());
+        this.say(lessonChosen(AFFINITY_NAMES[id]), () => this.resume());
+      },
+    });
+  },
+
+  // Terceira lição: uma sombra amarrada, para treinar o poder. Perder não custa nada.
+  training() {
+    this.scripted = true;
+    this.fight(enemyById('sombra-treino'), (over) => {
+      if (over === 'won') {
+        this.setStory(completeEvent(this.story, 'licao-controle'));
+        return this.say(LESSON_CONTROL_DONE, () => this.resume());
+      }
+      this.say(LESSON_CONTROL_LOST, () => this.resume());
+    });
   },
 
   // Canalização e, depois dela, a luta contra a sombra interior.
@@ -145,9 +206,16 @@ export const wildsScript = {
     if (!canRefine(before)) return this.resume();
     const core = refineCore(before);
     this.registry.set('core', core);
+    audio.play('refine');
     this.sprite.setTexture(this.heroTexture());
     const change = isPure(core) && !isPure(before) ? PURE_CHANGE : [];
-    this.say([...CORE_UP(STAGE_NAMES[core.stage]), ...change, ...(ELDER_LESSONS[core.stage] ?? [])], () => this.resume());
+    // Fechar o Corrompido manda o herói de volta para casa: começa o capítulo seguinte.
+    const homeward = core.stage === 'neutro';
+    const lines = [...CORE_UP(STAGE_NAMES[core.stage]), ...change, ...(ELDER_LESSONS[core.stage] ?? []), ...(homeward ? ELDER_SEND_HOME : [])];
+    this.say(lines, () => {
+      if (homeward) this.setStory({ ...this.story, homeward: true });
+      this.resume();
+    });
   },
 
   // ---- o espelho ----

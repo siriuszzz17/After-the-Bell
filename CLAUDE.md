@@ -37,7 +37,12 @@ Todo o texto do jogo é em português do Brasil.
 11. **A noite:** jantar no chão com Zack e Emy, conversas, vigília e amanhecer.
 12. **Segundo dia:** despedida de Zack e Emy; a rua abre a saída oeste para os **Campos da Fenda**.
 13. **Campos:** mapa aberto, poucas sombras escondidas, três **Ecos da Fenda** e a casa do velho.
-14. **Refino:** Ícor suficiente + missões + itens, canalização e luta contra a **Sombra Interior**; o núcleo sobe de classe.
+14. **Refino grátis (Quebrado e Corrompido):** sem farm. Quebrado→Corrompido pede só os 3 Ecos; o Corrompido tem **três lições** do velho
+    (respirar, **escolher a afinidade** no meio, controlar numa sombra amarrada) e o ritual que fecha a classe. Os Campos não têm sombras até a farm abrir.
+15. **A volta (capítulo 2):** o velho manda o herói para casa (passaram 3 dias). Reencontro com Zack e Emy na sala, casa do Zack (Davi e o
+    homem do telhado), casa da Emy (caderno da Vó Nina), **Praça do Relógio** (Seu Tomás), torre do relógio (o pêndulo preso; cada afinidade
+    o solta de um jeito), visão do sino e o homem sem rosto no telhado da escola (gancho, sem nome). A praça acorda (Dra. Helena, Orlando, Bia)
+    e o capítulo fecha abrindo a **farm** (`farmOpen`): as sombras voltam aos Campos e o refino do Neutro em diante cobra energia e itens.
 
 ## Etapas
 
@@ -52,9 +57,11 @@ Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
 | 5 | Rua pós-fenda, casa, mãe desmaiada, noite com os colegas | implementada, aguarda teste |
 | 6 | Classes de núcleo, batalha, Campos, velho, Ecos, refino, espelho, aparência pura, retratos | implementada, aguarda teste |
 | 7 | Revisão visual: UI unificada, luz e detalhes nas cenas 2D | implementada, aguarda teste |
+| 8 | Refino grátis, afinidades e poderes, lições do velho, capítulo 2 (volta, praça, torre), detalhe e vida nos personagens | implementada, aguarda teste |
 
 Atalhos de teste (só com `npm run dev`): `?cena=rua`, `escola`, `sala`, `janela`, `fenda`, `fuga`, `despertar`,
-`volta`, `guardiao`, `casa`, `noite`, `campos`, `velho` (já com os 3 Ecos e Ícor para o ritual), `espelho`.
+`volta`, `guardiao`, `casa`, `noite`, `campos`, `velho` (já com os 3 Ecos), `espelho`; etapa 8: `treino`, `afinidade`, `ritual2`, `retorno`,
+`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`.
 Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para trocar a classe do núcleo
 (ex.: `?cena=espelho&nucleo=puro`).
 
@@ -102,6 +109,16 @@ Não guarda: progresso no meio de batalha, canalização ou cutscene (volta ao �
   a tela opaca em alguns navegadores), só véu translúcido, vinheta e poucas partículas escuras (`src/scenes/aftermathFx.js`).
   Quem pede "reduzir movimento" no sistema vê menos partículas e nenhum tremor.
 
+## Som
+
+Tudo sintetizado por código (Web Audio), sem arquivos de áudio. `src/audio/recipes.js` guarda as receitas (camadas de tom e ruído, só dados) e as escolhas
+que dependem do jogo (`stepFor` por piso, `voiceFor` por quem fala, `interactSound`, `ambienceFor`); `AudioEngine.js` toca; `index.js` exporta o `audio` único.
+Nas cenas: `audio.play('nome')`. O teste `tests/audio.test.js` confere que todo nome usado nas cenas tem receita.
+Cobre passos (madeira, ladrilho, pedra, grama), voz de cada personagem no texto, portas, objetos, menus, autosave (sino), batalha (onda, golpes, defesa, vitória, derrota),
+canalização, o sinal da escola, a fenda (estalos, ronco, abertura, cacos), o despertar do núcleo, o refino e o fundo (vento, ar pesado da fenda, grilos à noite).
+O navegador só libera som depois de um gesto: `audio.unlock()` roda a cada tecla ou clique. `M` liga e desliga (guardado em `after-the-bell:audio`).
+Para um som novo: acrescente a receita em `SOUNDS`, chame `audio.play`. Sons curtos e graves, nada estridente.
+
 ## Símbolos da história
 
 `src/graphics/symbolArt.js`, 16x16: `sym-sino` (o sinal da escola rachado pela fenda; marca do jogo e do salvamento), `sym-fenda`, `sym-icor` (gota de Ícor,
@@ -129,12 +146,15 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 `src/systems/CoreSystem.js`, sem Phaser.
 
 - O núcleo nasce **Quebrado** (primeiro monstro da escola) e só sobe de classe pelo **refino**, feito com o velho.
+- **Os dois primeiros refinos são grátis** (`REFINEMENTS[...].free`: sem energia nem item). A farm só existe do Neutro em diante.
+- **Afinidade:** escolhida uma vez, na lição 2 do Corrompido (`AffinityScene`): `sombras`, `luz`, `chamas`, `gelo`, `relampago`, `vento`.
+  Cada uma dá um **poder** na batalha (`data/powers.js`, ação "Poder"; gasta foco, Defender devolve). `CONTROL` por classe
+  (`controlOf`) dosa o dano e a duração dos efeitos; `maxFocusOf` sobe com a classe.
 - O núcleo aproveita só uma fração de cada sombra (`EFFICIENCY`: 1, .8, .6, .45, .3, .2): quanto mais refinado, mais difícil.
-- `REFINEMENTS`: Ícor exigido (300, 700, 1500, 3500, 8000) e, do segundo refino em diante, um item de história
-  (Selo Cinza, Cristal Ciano, Essência Branca, Coração Supremo). Hoje só o **Selo Cinza** tem fonte (Sombra Ancestral);
-  os outros esperam as missões da história.
-- O primeiro refino também exige as **três missões dos Ecos** (`src/logic/quests.js`): pedras guardadas por sombras densas,
-  cada uma com uma visão da fenda. O velho só aceita o ritual depois delas.
+- `REFINEMENTS`: Ícor exigido (0, 0, 1500, 3500, 8000) e, do Neutro em diante, um item de história
+  (Cristal Ciano, Essência Branca, Coração Supremo). O **Selo Cinza** (Sombra Ancestral) ficou sem uso por ora.
+- O primeiro refino exige as **três missões dos Ecos** (`src/logic/quests.js`), agora sem guardas; o segundo exige as **três lições** (`LESSONS`).
+  `logic/elderFlow.js` (`elderStep`) decide o que o velho faz; `wildsScript.elder` executa.
 - Ritual (`wildsScript.js`): canalização e depois luta contra a **Sombra Interior**, que cresce com a classe.
 - Visual de cada classe em `src/data/coreLook.js`; aparência do herói em `src/logic/appearance.js`.
 - Afinidades futuras: `sombras`, `chamas`, `relampago`, `gelo`. Ainda não há escolha de afinidade.
@@ -143,14 +163,23 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 
 `src/logic/battle.js` (turnos, sem Phaser) e `BattleScene`. Ataque com cursor de timing, Defender (reduz o golpe e cura um pouco),
 Fugir (não vale contra a Sombra Ancestral nem a Sombra Interior). Perder custa 20% do Ícor e volta à entrada dos Campos.
-Inimigos em `src/data/enemies.js`: Sombra Errante, Sombra Densa, Sombra Ancestral (guarda o Selo Cinza, nunca volta) e Sombra Interior.
+Inimigos em `src/data/enemies.js`: Sombra Amarrada (lição 3, quase inofensiva), Sombra Errante, Sombra Densa, Sombra Ancestral (guarda o Selo Cinza, nunca volta) e Sombra Interior.
 Arte da batalha em `src/graphics/battleArt.js`.
 
 ## Campos da Fenda
 
-`src/data/wilds.js`: mapa aberto de 64x44, gerado por semente (sai igual sempre). Do leste (cidade) para o oeste (fenda) cada zona
+`src/data/wilds.js`: mapa aberto de 64x44, gerado por semente (sai igual sempre). **Sem sombras até `story.farmOpen`** (`world.js`: `wildsFor`). Do leste (cidade) para o oeste (fenda) cada zona
 é mais perigosa. As sombras são poucas, ficam escondidas e só aparecem a 4 tiles; notam o jogador a 2 (`logic/encounter.js`).
 As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite não. A casa do velho é o mapa `elderhouse`.
+
+## Capítulo 2 e personagens
+
+- Mapas novos em `src/data/chapterMaps.js` (`zackhouse`, `emyhouse`, `square`, `clocktower`); texto e interações em `src/data/chapter.js`;
+  cenas em `src/scenes/chapterScript.js`. Portas da rua só abrem com `reunited` e `plazaOpen`. Eventos aceitam `when(story)`, `set` e `then`.
+- Zack e Emy seguem o herói de novo depois do reencontro até `farmOpen` (`MapScene.partyFollows`); esperam fora da torre.
+- **Vida nos personagens** (`scenes/lifeScript.js`): respiração, piscar (frame `-3` de cada textura), NPCs olham para o herói. Detalhes
+  (acessórios, sombras, punhos, sola) em `TextureGenerator.character`. Fora de "reduzir movimento".
+- Os vilões continuam por criar: o homem sem rosto do telhado é só um gancho, sem nome nem regras.
 
 ## Estrutura
 

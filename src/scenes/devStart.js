@@ -47,6 +47,26 @@ Object.assign(AFTER, {
   espelho: { data: { mapId: 'bedroom', x: 7, y: 3, facing: 'up' }, story: ready, core },
 });
 
+// O capítulo 2: do velho de volta à cidade, casas dos amigos, praça e torre.
+const echoes = { ...dayTwo, metElder: true, seen: [...dayTwo.seen, ...ECHOES] };
+const trained = { ...echoes, seen: [...echoes.seen, 'licao-respirar', 'licao-afinidade', 'licao-controle'] };
+const homeward = { ...trained, homeward: true };
+const neutral = { ...awakenCore(55), stage: 'neutro', affinity: 'chamas' };
+const reunited = { ...homeward, reunited: true, seen: [...homeward.seen, 'street-return', 'reunion'] };
+const plaza = { ...reunited, zackVisited: true, emyVisited: true, plazaOpen: true, seen: [...reunited.seen, 'davi-meet', 'nina-room', 'nina-notebook', 'emy-confession'] };
+Object.assign(AFTER, {
+  treino: { data: { mapId: 'elderhouse', x: 4, y: 6, facing: 'up' }, story: echoes, core: { ...awakenCore(55), stage: 'corrompido' } },
+  afinidade: { data: { mapId: 'elderhouse', x: 4, y: 6, facing: 'up' }, story: { ...echoes, seen: [...echoes.seen, 'licao-respirar'] }, core: { ...awakenCore(55), stage: 'corrompido' } },
+  ritual2: { data: { mapId: 'elderhouse', x: 4, y: 6, facing: 'up' }, story: trained, core: { ...awakenCore(55), stage: 'corrompido', affinity: 'chamas' } },
+  retorno: { data: { mapId: 'wilds', ...WILDS_ENTRY, facing: 'left' }, story: homeward, core: neutral },
+  reencontro: { data: { mapId: 'kitchen', x: 7, y: 9, facing: 'up' }, story: homeward, core: neutral },
+  casazack: { data: { mapId: 'street', x: 12, y: 6, facing: 'up' }, story: reunited, core: neutral },
+  casaemy: { data: { mapId: 'street', x: 25, y: 6, facing: 'up' }, story: { ...reunited, zackVisited: true, seen: [...reunited.seen, 'davi-meet'] }, core: neutral },
+  praca: { data: { mapId: 'street', x: 16, y: 13, facing: 'down' }, story: plaza, core: neutral },
+  torre: { data: { mapId: 'square', x: 13, y: 6, facing: 'up' }, story: { ...plaza, seen: [...plaza.seen, 'square-arrive'] }, core: neutral },
+  farm: { data: { mapId: 'wilds', ...WILDS_ENTRY, facing: 'left' }, story: { ...plaza, towerDone: true, farmOpen: true }, core: neutral },
+});
+
 const SPOTS = {
   rua: { mapId: 'street', x: 4, y: 6, facing: 'down' },
   escola: { mapId: 'hall', x: 3, y: 7, facing: 'up' },

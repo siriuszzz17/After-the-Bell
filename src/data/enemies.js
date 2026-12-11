@@ -14,6 +14,11 @@ export const ENEMIES = {
     name: 'Sombra Densa', kind: 'shadow', hp: 60, atk: 11, canFlee: true,
     frames: frames('foe-densa'), scale: 2, energy: [20, 40],
   },
+  // A terceira lição do velho: uma sombra amarrada que quase não machuca. Não rende energia.
+  'sombra-treino': {
+    name: 'Sombra Amarrada', kind: 'shadow', hp: 90, atk: 3, canFlee: false,
+    frames: frames('foe-errante'), scale: 2.2, energy: [0, 0], intro: null,
+  },
   // Missão secundária difícil: guarda o Selo Cinza e nunca volta depois de cair.
   'sombra-ancestral': {
     name: 'Sombra Ancestral', kind: 'shadow', hp: 140, atk: 18, canFlee: false,

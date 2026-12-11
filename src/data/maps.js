@@ -1,4 +1,5 @@
 import { createMap } from '../logic/map.js';
+import { clocktower, emyhouse, square, zackhouse } from './chapterMaps.js';
 import { wilds } from './wilds.js';
 
 // Onde o protagonista fica ao levantar da cama.
@@ -141,6 +142,10 @@ export const MAPS = {
       { x: 4, y: 5, targetMap: 'kitchen', targetX: 7, targetY: 9, facingDirection: 'up' },
       { x: 34, y: 5, targetMap: 'hall', targetX: 3, targetY: 7, facingDirection: 'up' },
       { x: 35, y: 5, targetMap: 'hall', targetX: 4, targetY: 7, facingDirection: 'up' },
+      // Capítulo 2: as casas dos amigos e a praça. Só abrem depois do reencontro.
+      { x: 12, y: 5, targetMap: 'zackhouse', targetX: 6, targetY: 8, facingDirection: 'up', requires: ['reunited'] },
+      { x: 25, y: 5, targetMap: 'emyhouse', targetX: 5, targetY: 7, facingDirection: 'up', requires: ['reunited'] },
+      { x: 16, y: 14, targetMap: 'square', targetX: 3, targetY: 1, facingDirection: 'down', requires: ['plazaOpen'] },
       // A saída oeste leva aos Campos da Fenda, aberta só a partir do segundo dia.
       ...[0, 1, 2].map((i) => ({
         x: 0, y: 7 + i, targetMap: 'wilds', targetX: 62, targetY: 30 + i, facingDirection: 'left', requires: ['dayTwo'],
@@ -166,6 +171,10 @@ export const MAPS = {
   }),
 
   wilds,
+  zackhouse,
+  emyhouse,
+  square,
+  clocktower,
 
   hall: createMap({
     floor: 'hall',

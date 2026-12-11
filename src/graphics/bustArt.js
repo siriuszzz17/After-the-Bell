@@ -2,12 +2,18 @@ import { canvas, INK, noise } from './pixels.js';
 
 // Retratos de quem fala nas conversas: busto de 64x80 (ampliado 2x).
 export const BUSTS = {
-  hero: { skin: '#f6d6bf', shade: '#e6b79b', hair: '#15111a', light: '#322a3d', style: 'short', eye: '#6b3d24', brow: '#15111a', shirt: '#f1f0ea', trim: '#2f4a7d', mood: 'smile' },
-  'hero-pure': { skin: '#f6d6bf', shade: '#e6b79b', hair: '#eeeef5', light: '#ffffff', style: 'short', eye: '#c4232f', brow: '#c9cbe0', shirt: '#f1f0ea', trim: '#2f4a7d', mood: 'smile' },
+  // Protagonista no estilo do Kaneki antes de acordar: franja preta bagunçada, olhos escuros e um sorriso tímido.
+  hero: { skin: '#f6d6bf', shade: '#e6b79b', hair: '#14111a', light: '#2e2a3b', style: 'shaggy', eye: '#2a2833', brow: '#14111a', shirt: '#f1f0ea', trim: '#2f4a7d', mood: 'gentle' },
+  'hero-pure': { skin: '#f6d6bf', shade: '#e6b79b', hair: '#eeeef5', light: '#ffffff', style: 'shaggy', eye: '#c4232f', brow: '#c9cbe0', shirt: '#f1f0ea', trim: '#2f4a7d', mood: 'gentle' },
   zack: { skin: '#f0c09a', shade: '#d9a37e', hair: '#c9482f', light: '#e8704a', style: 'spiky', eye: '#3a2a22', brow: '#a63a25', shirt: '#33324a', trim: '#f2994a', mood: 'smile' },
   emy: { skin: '#f4cfb0', shade: '#deae8c', hair: '#2b2147', light: '#48386e', style: 'ponytail', eye: '#2a2a3a', brow: '#2b2147', shirt: '#2f8f86', trim: '#f2e3c6', mood: 'soft' },
   mom: { skin: '#f2c8a6', shade: '#dba583', hair: '#7a3b2a', light: '#a45a40', style: 'long', eye: '#5a3a2a', brow: '#6a3224', shirt: '#c65f5f', trim: '#f2e3c6', mood: 'soft', apron: true },
   teacher: { skin: '#efc5a3', shade: '#d6a280', hair: '#3b3340', light: '#5a5062', style: 'long', eye: '#3a3040', brow: '#3b3340', shirt: '#4f7d6a', trim: '#e9ecef', mood: 'soft', glasses: true },
+  davi: { skin: '#f4cfb0', shade: '#deae8c', hair: '#6b4a2f', light: '#8d6a47', style: 'shaggy', eye: '#3a2a22', brow: '#5a3a24', shirt: '#e6b94a', trim: '#f2e3c6', mood: 'smile' },
+  tomas: { skin: '#e0b894', shade: '#c49a76', hair: '#8d8a94', light: '#b4b1bb', style: 'old', eye: '#3a3040', brow: '#7a7782', shirt: '#6f7480', trim: '#a8adb8', mood: 'soft' },
+  helena: { skin: '#e4b894', shade: '#c9967a', hair: '#3a2a30', light: '#5a4a52', style: 'long', eye: '#3a2a22', brow: '#3a2a30', shirt: '#e9ecef', trim: '#4f7d9a', mood: 'soft', glasses: true },
+  orlando: { skin: '#e8b48c', shade: '#cf946c', hair: '#4a3328', light: '#6a4a3a', style: 'spiky', eye: '#3a2a22', brow: '#3a2418', shirt: '#f1f0ea', trim: '#c8504a', mood: 'smile', apron: true },
+  bia: { skin: '#f2c8a6', shade: '#dba583', hair: '#8a4a2a', light: '#aa6a42', style: 'ponytail', eye: '#3a2a22', brow: '#7a3e22', shirt: '#d98c4a', trim: '#f1f0ea', mood: 'smile' },
   elder: { skin: '#d9b99c', shade: '#b99878', hair: '#c9c5d0', light: '#e8e5ee', style: 'old', eye: '#4a3a30', brow: '#aaa6b4', shirt: '#6b5a4a', trim: '#a89a85', mood: 'grim', beard: true, veins: true },
 };
 
@@ -39,26 +45,28 @@ function bust(scene, key, c) {
     }
 
     // ombros e roupa
-    ellipse(r, 32, 90, 31, 25, INK);
-    ellipse(r, 32, 90, 29, 23, c.shirt);
+    ellipse(r, 32, 84, 31, 25, INK);
+    ellipse(r, 32, 84, 29, 23, c.shirt);
     r(4, 80, 56, 1, c.shirt);
     for (let i = 0; i < 9; i++) {
-      r(26 + i, 65 + i, 3, 1, c.trim);
-      r(35 - i, 65 + i, 3, 1, c.trim);
+      r(26 + i, 61 + i, 3, 1, c.trim);
+      r(35 - i, 61 + i, 3, 1, c.trim);
     }
-    r(28, 65, 8, 2, c.trim);
+    r(28, 61, 8, 2, c.trim);
     if (c.apron) {
-      r(18, 66, 4, 14, c.trim);
-      r(42, 66, 4, 14, c.trim);
-      r(18, 66, 4, 1, INK);
-      r(42, 66, 4, 1, INK);
+      r(18, 62, 4, 18, c.trim);
+      r(42, 62, 4, 18, c.trim);
+      r(18, 62, 4, 1, INK);
+      r(42, 62, 4, 1, INK);
     }
-    for (const [x, y, h] of [[12, 70, 10], [51, 70, 10]]) r(x, y, 1, h, c.shade);
+    for (const [x, y, h] of [[12, 66, 14], [51, 66, 14]]) r(x, y, 1, h, c.shade);
 
-    // pescoço
-    r(27, 52, 10, 15, INK);
-    r(28, 52, 8, 14, c.skin);
-    r(28, 58, 8, 5, c.shade);
+    // pescoço: curto e fino, entra no colarinho
+    r(28, 50, 8, 11, INK);
+    r(29, 50, 6, 10, c.skin);
+    r(29, 53, 6, 5, c.shade);
+    r(27, 58, 10, 2, INK);
+    r(28, 58, 8, 1, c.shade);
 
     // orelhas e cabeça
     for (const x of [14, 46]) {
@@ -99,7 +107,7 @@ function bust(scene, key, c) {
     // bochechas
     if (c.mood !== 'grim') for (const x of [20, 40]) r(x, 41, 4, 2, 'rgba(240,150,140,0.55)');
     // boca
-    const bend = c.mood === 'smile' ? 2 : c.mood === 'soft' ? 1 : 0;
+    const bend = c.mood === 'smile' ? 2 : c.mood === 'soft' || c.mood === 'gentle' ? 1 : 0;
     for (let x = 25; x <= 39; x++) {
       const y = 46 + (c.mood === 'grim' ? 1 : Math.round(bend * (1 - ((x - 32) / 7.5) ** 2) * 1.5));
       r(x, y, 1, 1, '#a24d48');
@@ -158,6 +166,16 @@ function bust(scene, key, c) {
       r(46, 22, 4, 16, INK);
       r(47, 22, 2, 15, hair);
       for (let x = 17; x < 47; x += 4) r(x, 26, 3, 3 + ((x * 7) % 4), hair);
+      if (c.style === 'shaggy') {
+        // franja comprida e bagunçada, mechas caindo sobre a testa
+        for (const [x, w, h] of [[17, 5, 9], [21, 4, 5], [25, 4, 3], [29, 3, 6], [32, 4, 3], [36, 4, 5], [40, 4, 4], [44, 3, 9]]) {
+          r(x, 26, w, h, INK);
+          r(x + 1, 26, w - 2, h - 1, hair);
+        }
+        r(22, 26, 1, 4, c.light);
+        r(41, 26, 1, 3, c.light);
+        for (const x of [16, 47]) r(x, 38, 2, 5, hair);
+      }
       if (c.style === 'spiky') for (const [x, h] of [[19, 7], [25, 9], [31, 8], [37, 9], [43, 7]]) {
         for (let i = 0; i < h; i++) r(x + Math.floor(i / 4), 10 - i + 4, Math.max(1, 4 - Math.floor(i / 2)), 1, hair);
       }
@@ -177,4 +195,6 @@ export function bustTextures(scene) {
 }
 
 // Quem fala em cada fala (o nome que aparece na caixa) e o busto dele.
-export const BUST_OF = { Você: 'hero', Zack: 'zack', Emy: 'emy', Mãe: 'mom', Professora: 'teacher', '???': 'elder' };
+export const BUST_OF = { Você: 'hero', Zack: 'zack', Emy: 'emy', Mãe: 'mom', Professora: 'teacher', '???': 'elder',
+  Davi: 'davi', 'Seu Tomás': 'tomas', 'Dra. Helena': 'helena', Orlando: 'orlando', Bia: 'bia',
+};

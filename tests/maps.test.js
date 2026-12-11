@@ -74,7 +74,7 @@ describe('the way to school', () => {
   it('connects every environment of the morning', () => {
     const visited = new Set([START.mapId]);
     for (const id of visited) MAPS[id].doors.forEach((d) => visited.add(d.targetMap));
-    expect([...visited].sort()).toEqual(['bedroom', 'classroom', 'elderhouse', 'hall', 'kitchen', 'livingroom', 'street', 'wilds']);
+    expect([...visited].sort()).toEqual(['bedroom', 'classroom', 'clocktower', 'elderhouse', 'emyhouse', 'hall', 'kitchen', 'livingroom', 'square', 'street', 'wilds', 'zackhouse']);
   });
 
   it('can only cross the road on the crosswalk', () => {

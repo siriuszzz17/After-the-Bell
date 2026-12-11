@@ -5,7 +5,7 @@ const W = 96;
 const H = 112;
 const SKIN = { base: '#f6d6bf', light: '#fde9d8', shade: '#e6b79b', deep: '#d39c80' };
 const LOOKS = {
-  portrait: { hair: '#15111a', hairLight: '#322a3d', iris: '#6b3d24', irisLight: '#9a6238', brow: '#15111a', glow: null },
+  portrait: { hair: '#14111a', hairLight: '#2e2a3b', iris: '#2a2833', irisLight: '#4a4660', brow: '#14111a', glow: null },
   'portrait-pure': { hair: '#eeeef5', hairLight: '#ffffff', hairShade: '#b9bbd2', iris: '#c4232f', irisLight: '#f05a62', brow: '#c9cbe0', glow: '#ff8a93' },
 };
 
@@ -44,24 +44,24 @@ function portrait(scene, key, look) {
     for (let i = 0; i < 12; i++) r(16 + i, 14 + i * 2, 1, 1, '#eef8fb');
 
     // ombros e camisa do uniforme
-    ellipse(r, 48, 118, 42, 30, INK);
-    ellipse(r, 48, 118, 40, 28, '#f1f0ea');
-    r(7, 96, W - 14, 10, '#f1f0ea');
+    ellipse(r, 48, 110, 42, 30, INK);
+    ellipse(r, 48, 110, 40, 28, '#f1f0ea');
+    r(7, 94, W - 14, 12, '#f1f0ea');
     // gola azul em V
     for (let i = 0; i < 11; i++) {
-      r(38 + i, 84 + i, 3, 1, '#2f4a7d');
-      r(55 - i, 84 + i, 3, 1, '#2f4a7d');
+      r(38 + i, 80 + i, 3, 1, '#2f4a7d');
+      r(55 - i, 80 + i, 3, 1, '#2f4a7d');
     }
-    r(40, 84, 16, 2, '#2f4a7d');
-    r(45, 93, 6, 4, SKIN.shade);
+    r(40, 80, 16, 2, '#2f4a7d');
+    r(45, 88, 6, 4, SKIN.shade);
     // dobras da camisa
-    for (const [x, y, h] of [[20, 92, 12], [76, 92, 12], [30, 98, 8], [66, 98, 8]]) r(x, y, 1, h, '#d3d4d8');
+    for (const [x, y, h] of [[20, 88, 14], [76, 88, 14], [30, 96, 8], [66, 96, 8]]) r(x, y, 1, h, '#d3d4d8');
 
     // pescoço
-    r(41, 72, 14, 16, INK);
-    r(42, 72, 12, 15, SKIN.base);
-    r(42, 78, 12, 6, SKIN.shade);
-    r(49, 78, 5, 9, SKIN.shade);
+    r(43, 72, 10, 12, INK);
+    r(44, 72, 8, 11, SKIN.base);
+    r(44, 76, 8, 5, SKIN.shade);
+    r(49, 76, 3, 7, SKIN.shade);
 
     // orelhas
     for (const x of [24, 68]) {
@@ -88,7 +88,7 @@ function portrait(scene, key, look) {
       r(x + 1, 34, 4, 19, look.hair);
     }
     // franja: mechas que caem em ponta sobre a testa
-    const locks = [[27, 7], [32, 9], [38, 6], [43, 8], [49, 7], [54, 9], [60, 7]];
+    const locks = [[27, 9], [32, 6], [38, 8], [43, 5], [49, 7], [54, 9], [60, 6]];
     for (const [x, h] of locks) {
       for (let i = 0; i < h; i++) r(x + Math.floor(i / 4), 34 + i, Math.max(1, 6 - i), 1, look.hair);
     }
@@ -147,12 +147,7 @@ function portrait(scene, key, look) {
     for (let x = 38; x <= 58; x++) {
       const y = curve(x);
       r(x, y, 1, 1, '#a24d48');
-      if (Math.abs(x - 48) <= 7) {
-        r(x, y + 1, 1, 2, '#ffffff');
-        if ((x - 41) % 4 === 0) r(x, y + 1, 1, 2, '#dcd6e0');
-        r(x, y + 3, 1, 1, '#e6e1ea');
-      }
-      if (Math.abs(x - 48) <= 6) r(x, y + 4, 1, 1, '#c1675d');
+      if (Math.abs(x - 48) <= 5) r(x, y + 1, 1, 1, '#c1675d');
     }
     r(37, 64, 1, 2, SKIN.deep);
     r(59, 64, 1, 2, SKIN.deep);

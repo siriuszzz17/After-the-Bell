@@ -5,6 +5,7 @@ import { pendingEvent } from '../logic/world.js';
 import { absorbEnergy, awakenCore } from '../systems/CoreSystem.js';
 import { absorb, alert, burst, releaseWave, shake } from './aftermathFx.js';
 import { feet, STEP_MS, TILE } from './grid.js';
+import { audio } from '../audio/index.js';
 
 export const COMPANIONS = ['zack', 'emy'];
 
@@ -14,6 +15,7 @@ export const escapeScript = {
     this.party = spots.map((spot, i) => {
       const id = COMPANIONS[i];
       const sprite = this.add.image(...feet(spot.x, spot.y), `${id}-${spot.facing}-0`).setOrigin(0.5, 1);
+      this.breathe(sprite, i + 3);
       return { ...spot, id, sprite: sprite.setDepth(sprite.y + 2 - i) };
     });
   },
@@ -53,6 +55,7 @@ export const escapeScript = {
 
   emerge(id) {
     const sprite = this.addMonster(this.map.objects.find((o) => o.monster === id));
+    audio.play('shadowRise');
     sprite.setScale(1, 0.05).setAlpha(0);
     this.tweens.add({ targets: sprite, scaleY: 1, alpha: 1, duration: 420, ease: 'Back.easeOut' });
     burst(this, sprite.x, sprite.y - 8, 14);
@@ -95,9 +98,15 @@ export const escapeScript = {
   },
 
   // Uma conversa do grupo, sem perigo.
-  chat({ id, lines }) {
+  // `set` muda a história quando a conversa termina; `then` chama um método do MapScene em vez de retomar.
+  chat({ id, lines, set, then }) {
     this.setStory(completeEvent(this.story, id));
-    this.time.delayedCall(700, () => this.say(TALKS[lines], () => this.resume()));
+    this.time.delayedCall(700, () =>
+      this.say(TALKS[lines], () => {
+        if (set) this.setStory({ ...this.story, ...set });
+        if (then) this[then]();
+        else this.resume();
+      }));
   },
 
   ambush({ id, lines }) {
@@ -145,6 +154,7 @@ export const escapeScript = {
     releaseWave(this, chest, target, () => {
       twitch.remove();
       this.monsters.delete(id);
+      audio.play('hitFoe');
       shake(this, 500, 0.016);
       burst(this, target.x, target.y, 60);
       sprite.setTintFill(0x9a7ad0);
@@ -160,6 +170,7 @@ export const escapeScript = {
         absorb(this, target, this.sprite, () => {
           const core = this.registry.get('core');
           this.registry.set('core', core ? absorbEnergy(core, energy) : awakenCore(energy));
+          audio.play(id === 'boss' ? 'coreAwaken' : 'icor');
           // O primeiro monstro desperta o núcleo; os outros só caem.
           this.setStory(id === 'boss' ? { ...this.story, coreAwakened: true } : completeEvent(this.story, `${id}-down`));
           this.time.delayedCall(900, () => this.say(TALKS[after], () => this.resume()));

@@ -1,9 +1,11 @@
+import { audio } from '../audio/index.js';
 // Efeitos do mundo pós-fenda. Só desenho: nenhuma regra do jogo mora aqui.
 // Regra de ouro: nada de clarão nem de mistura aditiva em tela cheia. O roxo
 // sugere perigo sem atrapalhar a leitura da cena.
 export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function shake(scene, duration, force) {
+  if (force >= 0.006) audio.play('thud', { volume: Math.min(1, force * 55) });
   if (!calm()) scene.cameras.main.shake(duration, force);
 }
 
@@ -47,6 +49,7 @@ export function atmosphere(scene, mood = 'rift', lights = []) {
 
 // Alerta de perigo: "!" sobre o protagonista e um pulso discreto nas bordas.
 export function alert(scene, sprite) {
+  audio.play('alert');
   const mark = scene.add.image(sprite.x, sprite.y - 52, 'alert').setOrigin(0.5, 1).setDepth(10001);
   scene.tweens.add({ targets: mark, y: mark.y - 8, duration: 110, yoyo: true, repeat: 1 });
   scene.time.delayedCall(800, () => mark.destroy());
@@ -59,6 +62,7 @@ export function alert(scene, sprite) {
 }
 
 export function burst(scene, x, y, count = 40) {
+  audio.play('poof', { volume: Math.min(1, count / 40) });
   const emitter = scene.add
     .particles(x, y, 'mote', {
       speed: { min: 40, max: 200 },
@@ -74,6 +78,7 @@ export function burst(scene, x, y, count = 40) {
 
 // A onda: arcos finos que se abrem a partir do peito, na direção do alvo.
 export function releaseWave(scene, from, to, onHit) {
+  audio.play('wave');
   const angle = Math.atan2(to.y - from.y, to.x - from.x);
   const distance = Math.hypot(to.x - from.x, to.y - from.y);
   const wave = scene.add.graphics().setDepth(9600);
@@ -106,6 +111,7 @@ export function releaseWave(scene, from, to, onHit) {
 
 // A Energia Bruta sai do que sobrou do monstro e entra no protagonista.
 export function absorb(scene, from, sprite, onDone) {
+  audio.play('absorb');
   const COUNT = 7;
   let arrived = 0;
   for (let i = 0; i < COUNT; i++) {

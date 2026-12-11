@@ -1,13 +1,31 @@
 import '@fontsource/vt323/400.css';
 import Phaser from 'phaser';
+import { audio } from './audio/index.js';
 import { BootScene } from './scenes/BootScene.js';
 import { ChannelingScene } from './scenes/ChannelingScene.js';
+import { AffinityScene } from './scenes/AffinityScene.js';
 import { BattleScene } from './scenes/BattleScene.js';
 import { CutsceneScene } from './scenes/CutsceneScene.js';
 import { MapScene } from './scenes/MapScene.js';
 import { PortraitScene } from './scenes/PortraitScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { UIScene } from './scenes/UIScene.js';
+
+// Texto nítido: o canvas é 640x480 e o FIT amplia para a janela. Texto desenhado em 1x vira borrão
+// (ou serrilhado irregular) nessa ampliação. Aqui todo texto nasce em resolução 2x, com filtro suave
+// na redução, e com a posição arredondada para não cair entre dois pixels.
+const makeText = Phaser.GameObjects.GameObjectFactory.prototype.text;
+Phaser.GameObjects.GameObjectFactory.prototype.text = function crispText(x, y, content, style) {
+  const text = makeText.call(this, Math.round(x), Math.round(y), content, { resolution: 2, ...style });
+  text.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+  return text;
+};
+
+// Navegadores só liberam o som depois de um gesto do jogador; a tecla M liga e desliga.
+for (const type of ['keydown', 'pointerdown']) window.addEventListener(type, () => audio.unlock());
+window.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() === 'm' && !event.repeat) audio.toggleMute();
+});
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -16,10 +34,11 @@ const game = new Phaser.Game({
   height: 480,
   backgroundColor: '#17101a',
   pixelArt: true,
+  roundPixels: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   // A ordem importa: o minigame cobre o mapa e a UI desenha por cima de tudo.
-  scene: [BootScene, TitleScene, MapScene, CutsceneScene, ChannelingScene, BattleScene, PortraitScene, UIScene],
+  scene: [BootScene, TitleScene, MapScene, CutsceneScene, ChannelingScene, BattleScene, AffinityScene, PortraitScene, UIScene],
 });
 
 // Só no desenvolvimento, para inspecionar o jogo pelo console.
-if (import.meta.env.DEV) window.game = game;
+if (import.meta.env.DEV) Object.assign(window, { game, audio });

@@ -10,9 +10,10 @@ export function villainObjects(villains, mapId, story) {
     .map((v) => ({ ...v.look, id: v.id, enemy: v.id, x: v.x, y: v.y, once: true }));
 }
 
-// Os Campos da Fenda: quem já caiu some; a elite nunca volta; os vilões chegam com a história.
+// Os Campos da Fenda: no começo não há sombras (os dois primeiros refinos são de graça); elas só voltam
+// quando a farm abre (`farmOpen`). Quem já caiu some; a elite nunca volta; os vilões chegam com a história.
 function wildsFor(base, story) {
-  const gone = (o) => o.enemy && (story.defeated?.includes(o.id) || (o.once && story.seen.includes(`${o.id}-down`)));
+  const gone = (o) => o.enemy && (!story.farmOpen || story.defeated?.includes(o.id) || (o.once && story.seen.includes(`${o.id}-down`)));
   return {
     ...base,
     objects: [
@@ -31,6 +32,6 @@ export function mapFor(mapId, story) {
 
 // Próximo acontecimento que dispara onde o jogador está. Sem área, dispara ao entrar.
 export function pendingEvent(map, player, story) {
-  const ready = (e) => !story.seen.includes(e.id) && (!e.area || covers(e.area, player.x, player.y));
+  const ready = (e) => !story.seen.includes(e.id) && (!e.when || e.when(story)) && (!e.area || covers(e.area, player.x, player.y));
   return map.events?.find(ready) ?? null;
 }

@@ -3,6 +3,7 @@ import { createChanneling, cursorOf, GOAL, isDone, press, tick, zoneOf } from '.
 import { shake } from './aftermathFx.js';
 import { PAL, panel } from './uiKit.js';
 import { FONT } from './UIScene.js';
+import { audio } from '../audio/index.js';
 
 // O painel fica acima do corredor, sem cobrir o grupo nem o monstro.
 const PANEL = { x: 100, y: 52, w: 440, h: 140 };
@@ -21,6 +22,7 @@ export class ChannelingScene extends Phaser.Scene {
     this.onDone = onDone;
     this.wait = READY_MS;
     this.finished = false;
+    audio.play('charge');
 
     this.add.rectangle(0, 0, 640, 480, 0x0b0612, 0.35).setOrigin(0);
     this.aura = this.add.graphics();
@@ -52,6 +54,7 @@ export class ChannelingScene extends Phaser.Scene {
     const { state, hit } = press(this.state);
     this.state = state;
     this.wait = PAUSE_MS;
+    audio.play(hit ? 'channelHit' : 'channelMiss');
     this.message.setText(hit ? 'Firme!' : 'A energia escapou. Tente de novo.');
     this.message.setColor(hit ? '#e7ccff' : '#ff9db0');
     if (!hit) {
@@ -60,6 +63,7 @@ export class ChannelingScene extends Phaser.Scene {
     }
     if (!isDone(state)) return;
     this.finished = true;
+    audio.play('channelDone');
     this.message.setText('Estável!');
     this.time.delayedCall(500, () => {
       const done = this.onDone;

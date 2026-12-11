@@ -4,6 +4,7 @@ import { AFTER_RIFT_SPOT } from '../data/aftermath.js';
 import { cutsceneArt } from '../graphics/cutsceneArt.js';
 import { generateCrack, visibleSegments } from '../logic/crack.js';
 import { openRift } from '../logic/StoryState.js';
+import { audio } from '../audio/index.js';
 
 const snap = (v) => Math.round(v / 2) * 2; // mantém a fenda na grade de pixel art
 
@@ -18,6 +19,9 @@ export class CutsceneScene extends Phaser.Scene {
     this.calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.crack = generateCrack({ seed: 11, start: [372, 0], end: [304, 318] });
     this.state = { grow: 0, open: 0 };
+    audio.ambience([]);
+    // o sinal da escola toca, e é depois dele que o céu se parte
+    this.time.delayedCall(700, () => audio.play('schoolBell'));
 
     this.add.image(0, 0, 'cs-sky').setOrigin(0);
     this.clouds = [
@@ -74,11 +78,13 @@ export class CutsceneScene extends Phaser.Scene {
     });
   }
 
-  jolt(duration, force) {
+  jolt(duration, force, silent = false) {
+    if (!silent) audio.play(duration > 1000 ? 'rumble' : 'crack', { volume: duration > 1000 ? 0.8 : Math.min(1, force * 140) });
     if (!this.calm) this.cameras.main.shake(duration, force);
   }
 
   scatter() {
+    audio.play('flutter');
     this.birds.forEach((bird, i) => {
       this.tweens.killTweensOf(bird);
       this.tweens.add({ targets: bird, x: i % 2 ? 700 : -60, y: bird.y - 60 - i * 20, duration: 1100, ease: 'Quad.easeIn' });
@@ -87,7 +93,9 @@ export class CutsceneScene extends Phaser.Scene {
   }
 
   openTheRift() {
-    this.jolt(2600, 0.011);
+    audio.play('riftOpen');
+    audio.ambience(['rift']);
+    this.jolt(2600, 0.011, true);
     this.tweens.add({ targets: this.state, open: 1, duration: 2600, ease: 'Cubic.easeOut' });
     this.tweens.add({ targets: this.gloom, alpha: 0.62, duration: 2600 });
     this.tweens.add({ targets: this.townShade, alpha: 0.7, duration: 2600 });
@@ -102,6 +110,7 @@ export class CutsceneScene extends Phaser.Scene {
   }
 
   dropShards() {
+    audio.play('shards');
     const trunk = this.crack.filter((s) => s.depth === 0);
     for (let i = 0; i < 16; i++) {
       const [x, y] = trunk[i % trunk.length].to;

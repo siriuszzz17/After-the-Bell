@@ -94,12 +94,23 @@ describe('the open fields', () => {
   });
 });
 
+describe('the early fields', () => {
+  it('are free of shadows until the farm opens', () => {
+    const early = mapFor('wilds', story);
+    expect(early.objects.some((o) => o.enemy)).toBe(false);
+    expect(early.objects.filter((o) => o.type === 'echo-stone').length).toBe(3);
+    const late = mapFor('wilds', { ...story, farmOpen: true });
+    expect(late.objects.filter((o) => o.enemy).length).toBe(spawns.length);
+  });
+});
+
 describe('defeated enemies', () => {
+  const open = { ...story, farmOpen: true };
   it('disappear from the map, and come back after leaving the city again', () => {
     const first = spawns[0];
-    const down = { ...story, defeated: [first.id] };
+    const down = { ...open, defeated: [first.id] };
     expect(mapFor('wilds', down).objects.some((o) => o.id === first.id)).toBe(false);
-    expect(mapFor('wilds', story).objects.some((o) => o.id === first.id)).toBe(true);
+    expect(mapFor('wilds', open).objects.some((o) => o.id === first.id)).toBe(true);
     const out = passThrough(down, 'street', entry);
     expect(out.defeated).toEqual([]);
     expect(passThrough(down, 'elderhouse', { targetMap: 'wilds' }).defeated).toEqual([first.id]);
@@ -107,7 +118,7 @@ describe('defeated enemies', () => {
 
   it('never bring the ancestral shadow back once it fell', () => {
     const elite = spawns.find((s) => s.enemy === 'sombra-ancestral');
-    const fallen = { ...story, seen: [`${elite.id}-down`] };
+    const fallen = { ...story, farmOpen: true, seen: [`${elite.id}-down`] };
     expect(mapFor('wilds', fallen).objects.some((o) => o.id === elite.id)).toBe(false);
     expect(mapFor('wilds', passThrough(fallen, 'street', entry)).objects.some((o) => o.id === elite.id)).toBe(false);
   });

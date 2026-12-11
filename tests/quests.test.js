@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { echoesFound, ECHOES, questsMissing } from '../src/logic/quests.js';
+import { echoesFound, ECHOES, LESSONS, nextLesson, questsMissing } from '../src/logic/quests.js';
 import { objectiveFor } from '../src/logic/StoryState.js';
 import { INTERACTIONS } from '../src/data/dialogues.js';
 
@@ -15,8 +15,9 @@ describe('the Echoes of the rift', () => {
     expect(echoesFound({ ...day, seen: ['eco-1', 'eco-3', 'x'] })).toBe(2);
   });
 
-  it('are not asked for in later refinements, which have their own items', () => {
-    expect(questsMissing(day, core(0, 'corrompido'))).toEqual([]);
+  it('are not asked for in later refinements, which have lessons or items', () => {
+    expect(questsMissing(day, core(0, 'corrompido'))).toEqual(LESSONS);
+    expect(questsMissing(day, core(0, 'neutro'))).toEqual([]);
   });
 
   it('are heard once, then the stone goes quiet', () => {
@@ -28,6 +29,17 @@ describe('the Echoes of the rift', () => {
   });
 });
 
+describe('the lessons of the corrupted core', () => {
+  it('come in order, with the affinity in the middle', () => {
+    expect(LESSONS).toEqual(['licao-respirar', 'licao-afinidade', 'licao-controle']);
+    const corrupted = core(0, 'corrompido');
+    expect(nextLesson(day, corrupted)).toBe('licao-respirar');
+    expect(nextLesson({ ...day, seen: ['licao-respirar'] }, corrupted)).toBe('licao-afinidade');
+    expect(nextLesson({ ...day, seen: LESSONS }, corrupted)).toBeNull();
+    expect(nextLesson(day, core(0))).toBeNull();
+  });
+});
+
 describe('the second day goals, story first', () => {
   it('sends the player to the old man before anything else', () => {
     expect(objectiveFor(day, 'street', core(0))).toMatch(/velho/);
@@ -36,13 +48,36 @@ describe('the second day goals, story first', () => {
 
   it('then asks for the Echoes, counting them', () => {
     const met = { ...day, metElder: true, seen: ['eco-1'] };
-    expect(objectiveFor(met, 'wilds', core(500))).toMatch(/Ecos/);
-    expect(objectiveFor(met, 'wilds', core(500))).toContain('1/3');
+    expect(objectiveFor(met, 'wilds', core(0))).toMatch(/Ecos/);
+    expect(objectiveFor(met, 'wilds', core(0))).toContain('1/3');
   });
 
-  it('then energy, with the count, and only then the way back', () => {
+  it('then goes back to the old man, with no farming, for the free refinement', () => {
     const met = { ...day, metElder: true, seen: ECHOES };
-    expect(objectiveFor(met, 'wilds', core(40))).toContain('40/300');
-    expect(objectiveFor(met, 'wilds', core(300))).toMatch(/Volte ao velho/);
+    expect(objectiveFor(met, 'wilds', core(0))).toMatch(/Volte ao velho/);
+  });
+
+  it('then follows the lessons, one at a time', () => {
+    const met = { ...day, metElder: true, seen: [] };
+    const corrupted = core(0, 'corrompido');
+    expect(objectiveFor(met, 'wilds', corrupted)).toMatch(/respirar/);
+    expect(objectiveFor({ ...met, seen: ['licao-respirar'] }, 'wilds', corrupted)).toMatch(/afinidade/);
+    expect(objectiveFor({ ...met, seen: LESSONS.slice(0, 2) }, 'wilds', corrupted)).toMatch(/controle/);
+    expect(objectiveFor({ ...met, seen: LESSONS }, 'wilds', corrupted)).toMatch(/Volte ao velho/);
+  });
+
+  it('asks for energy only from the third class on, once the farm is open', () => {
+    const met = { ...day, metElder: true, farmOpen: true };
+    expect(objectiveFor(met, 'wilds', core(40, 'neutro'))).toContain('40/1500');
+  });
+
+  it('sends the player home after the second refinement, then through the chapter', () => {
+    const home = { ...day, metElder: true, homeward: true };
+    const neutral = core(0, 'neutro');
+    expect(objectiveFor(home, 'wilds', neutral)).toMatch(/Zack e Emy/);
+    expect(objectiveFor({ ...home, reunited: true }, 'street', neutral)).toMatch(/casa do Zack/);
+    expect(objectiveFor({ ...home, reunited: true, zackVisited: true }, 'street', neutral)).toMatch(/casa da Emy/);
+    expect(objectiveFor({ ...home, reunited: true, plazaOpen: true }, 'street', neutral)).toMatch(/torre/);
+    expect(objectiveFor({ ...home, reunited: true, plazaOpen: true, towerDone: true }, 'square', neutral)).toMatch(/Tomás/);
   });
 });

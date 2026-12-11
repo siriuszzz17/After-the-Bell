@@ -7,6 +7,8 @@ import { objectiveFor } from '../logic/StoryState.js';
 import { calm } from './aftermathFx.js';
 import { meter, PAL, panel, tag, TEXT } from './uiKit.js';
 import { missingForRefinement, REFINEMENTS, STAGE_NAMES } from '../systems/CoreSystem.js';
+import { audio } from '../audio/index.js';
+import { voiceFor } from '../audio/recipes.js';
 
 export const FONT = 'VT323';
 const CHARS_PER_SECOND = 45;
@@ -52,6 +54,7 @@ export class UIScene extends Phaser.Scene {
     this.registry.events.on('changedata-mapId', this.showObjective, this);
     this.showCore();
     this.registry.events.on('changedata-core', this.showCore, this);
+    audio.onChange((muted) => this.toast(muted ? 'Som desligado' : 'Som ligado'));
   }
 
   // Canto superior direito: a classe do núcleo, a energia e o quanto falta para refinar.
@@ -88,11 +91,12 @@ export class UIScene extends Phaser.Scene {
     const plan = REFINEMENTS[core.stage];
     const missing = missingForRefinement(core);
     const ready = Boolean(missing) && !missing.energy && !missing.items.length;
-    const ratio = plan ? core.rawEnergy / plan.energy : 1;
+    const free = Boolean(plan?.free);
+    const ratio = plan && !free ? core.rawEnergy / plan.energy : 1;
     meter(this.coreBar.clear(), 476, 36, 142, 9, ratio, ready ? PAL.gold : look.border === 0x6b5a80 ? 0x8a6fb0 : look.border, ready ? 0xffe9a8 : 0xe7ccff);
-    this.energy.setText(plan ? `${core.rawEnergy} / ${plan.energy}` : `${core.rawEnergy}`).setColor(look.text);
+    this.energy.setText(plan && !free ? `${core.rawEnergy} / ${plan.energy}` : `${core.rawEnergy}`).setColor(look.text);
     const items = Object.keys(core.items ?? {}).length;
-    this.extra.setText(ready ? 'Pronto' : items ? `Itens ${items}` : '');
+    this.extra.setText(free ? 'Refino livre' : ready ? 'Pronto' : items ? `Itens ${items}` : '');
   }
 
   showObjective() {
@@ -110,6 +114,7 @@ export class UIScene extends Phaser.Scene {
 
   // Autosave: o sino rachado (símbolo do jogo) aparece no canto, brilha e some.
   saved() {
+    audio.play('save');
     this.saveBox?.destroy();
     const word = this.add.text(22, 0, 'Salvo', { fontFamily: FONT, fontSize: '22px', color: TEXT.gold }).setOrigin(0, 0.5);
     const w = word.width + 62;
@@ -164,6 +169,7 @@ export class UIScene extends Phaser.Scene {
     this.cardTop = atTop ? 216 : 172;
     this.cardRight = cardRight;
     this.cardKey = null;
+    audio.play('dialogueOpen');
     this.onClose = onClose;
     this.dialogue = createDialogue(lines);
     this.startLine();
@@ -174,10 +180,14 @@ export class UIScene extends Phaser.Scene {
     const line = this.dialogue.index;
     this.dialogue = advance(this.dialogue);
     if (this.dialogue) {
-      if (this.dialogue.index !== line) this.startLine();
+      if (this.dialogue.index !== line) {
+        audio.play('advance');
+        this.startLine();
+      }
       else this.render();
       return;
     }
+    audio.play('dialogueClose');
     this.window.setVisible(false);
     this.card.setVisible(false);
     const done = this.onClose;
@@ -190,6 +200,8 @@ export class UIScene extends Phaser.Scene {
     // Quebra as linhas antes de digitar, para a palavra não pular de linha no meio.
     this.wrapped = this.body.getWrappedText(text).map((l) => l.trimEnd()).join('\n');
     this.speaker.setText(speaker);
+    this.voice = voiceFor(speaker);
+    this.blipAt = 0;
     this.showBust(speaker);
     this.speakerTag.clear();
     if (speaker) tag(this.speakerTag, BOX.x + 18, BOX.y - 20, this.speaker.width + 32, 28);
@@ -227,5 +239,11 @@ export class UIScene extends Phaser.Scene {
     if (!this.dialogue || isComplete(this.dialogue)) return;
     this.dialogue = type(this.dialogue, (delta / 1000) * CHARS_PER_SECOND);
     this.render();
+    // um tique de voz a cada poucas letras, no tom de quem fala
+    const shown = visibleText(this.dialogue).length;
+    if (shown - this.blipAt >= 3) {
+      this.blipAt = shown;
+      if (!/\s/.test(this.wrapped[shown - 1] ?? ' ')) audio.play(this.voice.name, { pitch: this.voice.pitch });
+    }
   }
 }

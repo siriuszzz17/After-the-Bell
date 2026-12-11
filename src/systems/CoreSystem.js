@@ -1,7 +1,8 @@
 // Sistema de Núcleo. Só estado e regras, sem Phaser.
 // O núcleo nasce Quebrado e sobe de classe pelo refino, que fica cada vez mais caro.
 export const CORE_STAGES = ['quebrado', 'corrompido', 'neutro', 'energizado', 'puro', 'supremo'];
-export const AFFINITIES = ['sombras', 'chamas', 'relampago', 'gelo'];
+// As afinidades que o velho oferece no meio do Núcleo Corrompido.
+export const AFFINITIES = ['sombras', 'luz', 'chamas', 'gelo', 'relampago', 'vento'];
 
 export const STAGE_NAMES = {
   quebrado: 'Núcleo Quebrado',
@@ -24,15 +25,30 @@ export const EFFICIENCY = { quebrado: 1, corrompido: 0.8, neutro: 0.6, energizad
 
 // O que o velho exige para refinar o núcleo de cada classe. Os itens vêm da história
 // e de missões difíceis.
+// Os dois primeiros refinos são de graça (`free`): o velho cobra lições e missões, não farm.
+// A partir do Neutro, é preciso energia, e a energia só vem das sombras (que voltam mais tarde).
 export const REFINEMENTS = {
-  quebrado: { energy: 300, items: {} },
-  corrompido: { energy: 700, items: { 'selo-cinza': 1 } },
+  quebrado: { energy: 0, free: true, items: {} },
+  corrompido: { energy: 0, free: true, items: {} },
   neutro: { energy: 1500, items: { 'cristal-ciano': 1 } },
   energizado: { energy: 3500, items: { 'essencia-branca': 1 } },
   puro: { energy: 8000, items: { 'coracao-supremo': 1 } },
 };
 
 export const stageIndex = (core) => CORE_STAGES.indexOf(core.stage);
+
+// O refino desta classe não cobra energia nem item?
+export const isFreeRefinement = (core) => Boolean(REFINEMENTS[core.stage]?.free);
+
+// Quanto do poder o protagonista consegue controlar: cresce a cada classe do núcleo (0 a 1).
+export const CONTROL = { quebrado: 0.25, corrompido: 0.5, neutro: 0.65, energizado: 0.8, puro: 0.9, supremo: 1 };
+export const controlOf = (core) => CONTROL[core.stage] ?? 0;
+
+// Escolhe a afinidade (uma vez só, a partir do Corrompido).
+export function chooseAffinity(core, id) {
+  if (!AFFINITIES.includes(id) || core.affinity || stageIndex(core) < 1) return core;
+  return { ...core, affinity: id };
+}
 
 export function createCore() {
   return { stage: CORE_STAGES[0], rawEnergy: 0, refinedEnergy: 0, affinity: null, items: {} };

@@ -10,7 +10,9 @@ import { mapFor } from '../logic/world.js';
 import { atmosphere } from './aftermathFx.js';
 import { COMPANIONS, escapeScript } from './escapeScript.js';
 import { feet, STEP_MS, TILE } from './grid.js';
+import { chapterScript } from './chapterScript.js';
 import { homeScript } from './homeScript.js';
+import { lifeScript } from './lifeScript.js';
 import { wildsScript } from './wildsScript.js';
 import { scatterGround } from '../graphics/ambientTextures.js';
 import { covers } from '../logic/map.js';
@@ -18,6 +20,8 @@ import { snapshot } from '../logic/saveGame.js';
 import { saves } from './saveStore.js';
 import { PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
+import { audio } from '../audio/index.js';
+import { ambienceFor, interactSound, stepFor } from '../audio/recipes.js';
 
 const FADE_MS = 180;
 // Enfeites pendurados na parede do fundo.
@@ -63,10 +67,11 @@ export class MapScene extends Phaser.Scene {
       const lights = lamps.map((o) => ({ x: (o.x + 0.5) * TILE, y: (o.y + 0.5) * TILE }));
       atmosphere(this, this.story.night ? 'night' : 'rift', lights);
     }
-    // De noite e depois dela, os colegas ficam em casa.
-    if (this.story.seen.includes('regroup') && !this.story.night && !this.story.dayTwo) {
+    // Na fuga e depois do reencontro, Zack e Emy seguem o herói (na torre, esperam lá embaixo).
+    if (this.partyFollows() && mapId !== 'clocktower') {
       this.gatherParty(placeBehind(this.map, this.player, COMPANIONS.length));
     }
+    this.startLife();
 
     this.keys = this.input.keyboard.addKeys({
       up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT',
@@ -79,10 +84,17 @@ export class MapScene extends Phaser.Scene {
     this.input.keyboard.on('keydown-SPACE', onAction);
     this.input.keyboard.addCapture('SPACE');
 
+    audio.ambience(ambienceFor(mapId, this.story));
     this.cameras.main.fadeIn(waking ? 900 : FADE_MS);
     if (waking) this.wakeUp();
     else this.autosave();
     this.checkEvents();
+  }
+
+  partyFollows() {
+    const story = this.story;
+    const escaping = story.seen.includes('regroup') && !story.night && !story.dayTwo;
+    return escaping || (story.reunited && !story.farmOpen);
   }
 
   // Salva o jogo no aparelho. Só em momentos calmos: sem cena, conversa ou passo em andamento.
@@ -242,6 +254,7 @@ export class MapScene extends Phaser.Scene {
     }
     const school = map.objects.find((o) => o.type === 'school');
     if (school) this.label((school.x + school.w / 2) * TILE, 50, 'ESCOLA', (school.y + school.h) * TILE + 1);
+    for (const { text, x, y } of map.labels ?? []) this.label(x * TILE, y * TILE, text, (y + 1) * TILE + 1);
   }
 
   label(x, y, text, depth) {
@@ -293,6 +306,7 @@ export class MapScene extends Phaser.Scene {
 
   drawNpc(npc) {
     const sprite = this.add.image(...feet(npc.x, npc.y), `${npc.id}-${npc.facing}-0`).setOrigin(0.5, 1);
+    sprite.setScale(npc.scale ?? 1);
     return sprite.setDepth((npc.y + 1) * TILE);
   }
 
@@ -310,6 +324,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   heroTexture(step = 0) {
+    if (step === 0 && this.time.now < (this.blinkUntil ?? 0)) step = 3;
     return `${heroLook(this.story, this.registry.get('core'))}-${this.player.facing}-${step}`;
   }
 
@@ -328,6 +343,8 @@ export class MapScene extends Phaser.Scene {
 
     const result = interact(this.map, this.player, this.story);
     if (!result) return;
+    const eats = !this.story.hasAteBreakfast && result.story.hasAteBreakfast;
+    audio.play(eats ? 'eat' : interactSound(result.target.interact));
     this.faceNpc(result.target);
     if (result.effect === 'sit') {
       this.seated = true;
@@ -344,6 +361,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   sitDown({ target, story }) {
+    audio.play('sit');
     this.registry.set('story', story);
     this.player = { x: target.x, y: target.y + 1, facing: 'up' };
     this.sprite.setTexture(this.heroTexture());
@@ -395,6 +413,7 @@ export class MapScene extends Phaser.Scene {
     const before = this.player;
     this.player = result.player;
     if (result.lines) {
+      audio.play('locked');
       this.blocked = direction;
       this.sprite.setTexture(this.heroTexture());
       this.say(result.lines);
@@ -411,6 +430,7 @@ export class MapScene extends Phaser.Scene {
   walkTo({ player, door }) {
     this.moving = true;
     this.stride = this.stride === 1 ? 2 : 1;
+    audio.play(stepFor(this.mapId), { pitch: this.stride === 1 ? 0.96 : 1.04 });
     this.sprite.setTexture(this.heroTexture(this.stride));
     const [x, y] = feet(player.x, player.y);
     this.tweens.add({
@@ -434,6 +454,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   enter(door) {
+    audio.play('door');
     this.leaving = true;
     this.registry.set('story', passThrough(this.story, this.mapId, door));
     this.cameras.main.fadeOut(FADE_MS);
@@ -460,4 +481,4 @@ export class MapScene extends Phaser.Scene {
   }
 }
 
-Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript);
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, lifeScript);
