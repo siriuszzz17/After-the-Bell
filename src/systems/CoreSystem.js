@@ -30,9 +30,9 @@ export const EFFICIENCY = { quebrado: 1, corrompido: 0.8, neutro: 0.6, energizad
 export const REFINEMENTS = {
   quebrado: { energy: 0, free: true, items: {} },
   corrompido: { energy: 0, free: true, items: {} },
-  neutro: { energy: 1500, items: { 'cristal-ciano': 1 } },
-  energizado: { energy: 3500, items: { 'essencia-branca': 1 } },
-  puro: { energy: 8000, items: { 'coracao-supremo': 1 } },
+  neutro: { energy: 3000, items: { 'cristal-ciano': 1 } },
+  energizado: { energy: 8000, items: { 'essencia-branca': 1 } },
+  puro: { energy: 20000, items: { 'coracao-supremo': 1 } },
 };
 
 export const stageIndex = (core) => CORE_STAGES.indexOf(core.stage);

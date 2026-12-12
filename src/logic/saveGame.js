@@ -1,5 +1,6 @@
 import { MAPS } from '../data/maps.js';
 import { CORE_STAGES, createCore, STAGE_NAMES } from '../systems/CoreSystem.js';
+import { estimateStrikes } from './limbo.js';
 import { createStoryState } from './StoryState.js';
 
 // Salvamento: só dados e validação, sem Phaser. O armazenamento entra por parâmetro
@@ -37,6 +38,7 @@ export function restore(save) {
     if (typeof core !== 'object' || !CORE_STAGES.includes(core.stage)) return null;
   }
   const loaded = { ...createStoryState(), ...copy(story) };
+  if (typeof story.strikes !== 'number') loaded.strikes = estimateStrikes(loaded, core);
   // Saves de antes do capítulo 2: quem já passou do Corrompido não pode ficar sem sombras para caçar.
   if (core && CORE_STAGES.indexOf(core.stage) >= CORE_STAGES.indexOf('neutro') && !loaded.homeward) loaded.farmOpen = true;
   return {

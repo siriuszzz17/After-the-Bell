@@ -1,5 +1,5 @@
 import { ITEM_NAMES, missingForRefinement, REFINEMENTS } from '../systems/CoreSystem.js';
-import { ECHOES, echoesFound, nextLesson, questsMissing } from './quests.js';
+import { ECHOES, echoesFound, nextLesson, questLabel, questsMissing } from './quests.js';
 
 export function createStoryState() {
   return {
@@ -29,6 +29,8 @@ export function createStoryState() {
     roofDone: false, // o cristal foi pego no telhado
     plazaDefended: false, // a praça resistiu à horda
     defeated: [], // sombras derrubadas nesta visita aos Campos
+    kills: {}, // sombras derrubadas desde que a farm abriu, por tipo (missões de caça)
+    strikes: 0, // golpes dados em todas as lutas; no 15º o herói cai no limbo
     seen: [], // acontecimentos que já dispararam
   };
 }
@@ -95,6 +97,8 @@ function dayTwoObjective(story, core, mapId) {
   const lesson = nextLesson(story, core);
   if (lesson) return LESSON_GOALS[lesson];
   if (plan.free) return 'Volte ao velho para refinar o núcleo';
+  const pending = questsMissing(story, core);
+  if (pending.length) return `Missão: ${questLabel(story, pending[0])}`;
   if (missing.energy > 0) return `Derrote sombras (energia ${core.rawEnergy}/${plan.energy})`;
   if (missing.items.length) return `Consiga ${missing.items.map((id) => ITEM_NAMES[id]).join(' e ')}`;
   return 'Volte ao velho para refinar o núcleo';

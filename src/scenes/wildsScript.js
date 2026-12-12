@@ -1,13 +1,13 @@
 import {
   CORE_UP, DROP_LINES, ELDER_CRYSTAL, ELDER_FIRST, ELDER_LESSONS, ELDER_LOST, ELDER_READY, ELDER_SEND_HOME, elderGoHome, elderIdle,
-  elderWaitEcho, elderWaitEnergy, elderWaitItem, ITEM_HINTS, LESSON_BREATH, LESSON_BREATH_DONE, LESSON_CHOICE,
+  elderWaitEcho, elderWaitEnergy, elderWaitQuest, elderWaitItem, ITEM_HINTS, LESSON_BREATH, LESSON_BREATH_DONE, LESSON_CHOICE,
   LESSON_CONTROL, LESSON_CONTROL_DONE, LESSON_CONTROL_LOST, lessonChosen, LOST_BATTLE, PURE_CHANGE, RITUAL_SHADOW, victoryLines,
 } from '../data/dialogues.js';
 import { enemyById, innerShadow } from '../data/enemies.js';
 import { isPure, heroLook } from '../logic/appearance.js';
 import { rewardFor } from '../logic/battle.js';
 import { nearbyEnemy, revealedEnemies } from '../logic/encounter.js';
-import { echoesFound } from '../logic/quests.js';
+import { echoesFound, questLabel, questsMissing } from '../logic/quests.js';
 import { elderStep } from '../logic/elderFlow.js';
 import { completeEvent } from '../logic/StoryState.js';
 import {
@@ -87,7 +87,9 @@ export const wildsScript = {
     let next = absorbEnergy(core, reward.energy);
     for (const item of reward.items) next = addItem(next, item);
     this.registry.set('core', next);
-    const story = spot.once ? completeEvent(this.story, `${spot.id}-down`) : { ...this.story, defeated: [...this.story.defeated, spot.id] };
+    const down = spot.once ? completeEvent(this.story, `${spot.id}-down`) : { ...this.story, defeated: [...this.story.defeated, spot.id] };
+    // As caçadas das missões contam as sombras derrubadas depois que a farm abriu.
+    const story = this.story.farmOpen ? { ...down, kills: { ...down.kills, [spot.enemy]: (down.kills?.[spot.enemy] ?? 0) + 1 } } : down;
     this.setStory(story);
     audio.play('icor', { delay: 0.4 });
     const monster = this.monsters.get(spot.monster);
@@ -138,6 +140,8 @@ export const wildsScript = {
         return this.say(LESSON_CONTROL, () => this.training());
       case 'goHome':
         return this.say(elderGoHome);
+      case 'waitQuest':
+        return this.say(elderWaitQuest(questsMissing(this.story, core).map((id) => questLabel(this.story, id)).join('; ')));
       case 'waitEnergy':
         return this.say(elderWaitEnergy(core, REFINEMENTS[core.stage].energy));
       case 'waitItem': {

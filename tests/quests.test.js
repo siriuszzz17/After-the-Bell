@@ -17,7 +17,9 @@ describe('the Echoes of the rift', () => {
 
   it('are not asked for in later refinements, which have lessons or items', () => {
     expect(questsMissing(day, core(0, 'corrompido'))).toEqual(LESSONS);
-    expect(questsMissing(day, core(0, 'neutro'))).toEqual([]);
+    // do Neutro em diante o refino é uma missão constante: caçadas e recados
+    expect(questsMissing(day, core(0, 'neutro'))).toEqual(['cacada-errantes', 'cacada-densas', 'recado-orlando']);
+    expect(questsMissing(day, core(0, 'supremo'))).toEqual([]);
   });
 
   it('are heard once, then the stone goes quiet', () => {
@@ -68,7 +70,9 @@ describe('the second day goals, story first', () => {
 
   it('asks for energy only from the third class on, once the farm is open', () => {
     const met = { ...day, metElder: true, farmOpen: true, plazaDefended: true };
-    expect(objectiveFor(met, 'wilds', core(40, 'neutro'))).toContain('40/1500');
+    expect(objectiveFor(met, 'wilds', core(40, 'neutro'))).toMatch(/Missão: Caçar Sombras Errantes 0\/10/);
+    const done = { ...met, ...{ kills: { 'sombra-fraca': 99, 'sombra-densa': 99, 'sombra-ancestral': 1 }, seen: ['recado-orlando', 'recado-bia', 'recado-helena'] } };
+    expect(objectiveFor(done, 'wilds', core(40, 'neutro'))).toContain('40/3000');
   });
 
   it('sends the player home after the second refinement, then through the chapter', () => {

@@ -172,7 +172,8 @@ export const escapeScript = {
           this.registry.set('core', core ? absorbEnergy(core, energy) : awakenCore(energy));
           audio.play(id === 'boss' ? 'coreAwaken' : 'icor');
           // O primeiro monstro desperta o núcleo; os outros só caem.
-          this.setStory(id === 'boss' ? { ...this.story, coreAwakened: true } : completeEvent(this.story, `${id}-down`));
+          // Cada sombra do tutorial também conta como um golpe para o limbo.
+          this.setStory({ ...(id === 'boss' ? { ...this.story, coreAwakened: true } : completeEvent(this.story, `${id}-down`)), strikes: (this.story.strikes ?? 0) + 1 });
           this.time.delayedCall(900, () => this.say(TALKS[after], () => this.resume()));
         });
       });

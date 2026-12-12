@@ -9,6 +9,7 @@ import { mapFor, pendingEvent } from '../src/logic/world.js';
 import { restore, snapshot } from '../src/logic/saveGame.js';
 import { createCore } from '../src/systems/CoreSystem.js';
 
+const QUESTS_DONE = { kills: { 'sombra-fraca': 99, 'sombra-densa': 99, 'sombra-ancestral': 1 }, seen: ['recado-orlando', 'recado-bia', 'recado-helena'] };
 const farm = { ...createStoryState(), riftOpened: true, dayTwo: true, metElder: true, homeward: true, reunited: true, plazaOpen: true, towerDone: true, farmOpen: true };
 const at = (x, y) => ({ x, y, facing: 'down' });
 const neutral = { ...createCore(), stage: 'neutro' };
@@ -57,7 +58,7 @@ describe('chapter 3: the roof', () => {
     expect(objectiveFor(farm, 'street', neutral)).toMatch(/praça/i);
     expect(objectiveFor({ ...farm, schoolOpen: true }, 'street', neutral)).toMatch(/telhado/);
     expect(objectiveFor({ ...farm, schoolOpen: true, roofDone: true }, 'square', neutral)).toMatch(/Defenda/);
-    expect(objectiveFor({ ...farm, schoolOpen: true, roofDone: true, plazaDefended: true }, 'wilds', neutral)).toMatch(/energia/);
+    expect(objectiveFor({ ...farm, schoolOpen: true, roofDone: true, plazaDefended: true, ...QUESTS_DONE }, 'wilds', neutral)).toMatch(/energia/);
   });
 
   it('adds arcs that autosave, and old saves load without the new fields', () => {

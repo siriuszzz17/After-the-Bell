@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { POWERS } from '../data/powers.js';
+import { LIMBO_BACK, LIMBO_BEAT } from '../data/dialogues.js';
+import { addStrike } from '../logic/limbo.js';
 import { castPower } from './powerFx.js';
 import { createBattle, enemyAct, playerAct, timingMultiplier } from '../logic/battle.js';
 import { stageIndexOf } from '../systems/CoreSystem.js';
@@ -224,6 +226,10 @@ export class BattleScene extends Phaser.Scene {
         this.floatNumber(FOE.x, FOE.y - 190, `-${damage}`, crit ? '#f2e6a0' : '#e7ccff');
         this.drawBars();
         if (this.logic.player.hp > hpBefore) this.floatNumber(HERO.x, HERO.y - 190, `+${this.logic.player.hp - hpBefore}`, '#86e6c0');
+        // Cada golpe conta para o limbo: no 15º, somando todas as lutas, o herói cai de joelhos.
+        const struck = addStrike(this.registry.get('story'));
+        this.registry.set('story', struck.story);
+        if (struck.limbo) return this.limbo(next);
         next();
       };
       // O poder de afinidade tem animação própria (scenes/powerFx.js); a Onda é energia solta, só pontos que voam.
@@ -242,6 +248,34 @@ export class BattleScene extends Phaser.Scene {
       this.drawBars();
       next();
     }
+  }
+
+  // O 15º golpe: o coração bate na cabeça, o herói cai de joelhos e a tela escurece até o limbo.
+  // Quando o reflexo termina, a luta continua de onde parou.
+  limbo(done) {
+    this.say(LIMBO_BEAT);
+    [0, 0.65, 1.3].forEach((at) => audio.play('heartbeat', { delay: at }));
+    const stand = this.hero.scaleY;
+    this.tweens.add({ targets: this.hero, scaleY: stand * 0.78, duration: 700, ease: 'Quad.easeIn' });
+    // o escuro se fecha nas bordas a cada batida, sem clarão
+    const veil = this.add.graphics().setDepth(30).setAlpha(0);
+    veil.fillStyle(0x07030d, 1).fillRect(0, 0, 640, 480);
+    this.tweens.add({ targets: veil, alpha: this.reduced ? 0.6 : 0.8, duration: 260, yoyo: true, repeat: this.reduced ? 0 : 2, hold: 120, delay: 100 });
+    if (!this.reduced) this.cameras.main.shake(900, 0.004);
+    this.time.delayedCall(1900, () => {
+      this.cameras.main.fadeOut(600, 3, 2, 8);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        veil.destroy();
+        this.scene.launch('limbo', {
+          onDone: () => {
+            this.hero.setScale(this.hero.scaleX, stand);
+            this.say(LIMBO_BACK);
+            this.cameras.main.fadeIn(700, 3, 2, 8);
+            this.time.delayedCall(1100, done);
+          },
+        });
+      });
+    });
   }
 
   shield() {

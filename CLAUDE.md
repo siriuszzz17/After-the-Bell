@@ -172,7 +172,7 @@ Vale a regra visual: poucas partículas, nada que ofusque.
 `src/logic/StoryState.js` guarda `isDressed`, `talkedToMom`, `hasAteBreakfast`, `isSeated`, `riftOpened`, `coreAwakened`,
 `escapedSchool`, `foundMom`, `carriedMom`, `night`, `talkedZack`, `talkedEmy`, `meditated`, `dayTwo`, `metElder`,
 `homeward` (o velho mandou voltar), `reunited`, `zackVisited`, `emyVisited`, `plazaOpen`, `towerDone`, `farmOpen`, `schoolOpen`, `roofDone`, `plazaDefended`,
-`defeated` (sombras derrubadas na visita atual aos Campos) e `seen` (acontecimentos já disparados, inclusive `eco-1..3`).
+`kills` (sombras derrubadas por tipo desde que a farm abriu), `strikes` (golpes dados em todas as lutas), `defeated` (sombras derrubadas na visita atual aos Campos) e `seen` (acontecimentos já disparados, inclusive `eco-1..3`).
 `passThrough` muda a história ao cruzar uma porta (sair da escola marca `escapedSchool`; ir da rua aos Campos zera `defeated`).
 O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 
@@ -190,7 +190,7 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
   Cada uma dá um **poder** na batalha (`data/powers.js`, ação "Poder"; gasta foco, Defender devolve). `CONTROL` por classe
   (`controlOf`) dosa o dano e a duração dos efeitos; `maxFocusOf` sobe com a classe.
 - O núcleo aproveita só uma fração de cada sombra (`EFFICIENCY`: 1, .8, .6, .45, .3, .2): quanto mais refinado, mais difícil.
-- `REFINEMENTS`: Ícor exigido (0, 0, 1500, 3500, 8000) e, do Neutro em diante, um item de história
+- `REFINEMENTS`: Ícor exigido (0, 0, 3000, 8000, 20000) e, do Neutro em diante, um item de história
   (Cristal Ciano, Essência Branca, Coração Supremo). O **Selo Cinza** (Sombra Ancestral) ficou sem uso por ora.
 - O primeiro refino exige as **três missões dos Ecos** (`src/logic/quests.js`), agora sem guardas; o segundo exige as **três lições** (`LESSONS`).
   `logic/elderFlow.js` (`elderStep`) decide o que o velho faz; `wildsScript.elder` executa.
@@ -200,13 +200,29 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
   `relampago` Faísca Seca (paralisa), `vento` Corte de Vento (esquiva). `AFFINITY_INFO` traz o texto da escolha.
 - Menu de pausa (`PauseScene`) e inventário (`InventoryScene`) abrem por cima do mapa, que fica parado e volta de onde parou.
 
+## Missões do refino (do Neutro em diante)
+
+O refino é uma **missão secundária constante**: antes de Ícor e item, o velho cobra missões (`src/data/sideQuests.js`, `logic/quests.js`: `questDone`, `questLabel`, `sideQuestsOf`).
+- **Caçadas** (`kind: 'hunt'`) contam `story.kills[tipo]`, incrementado em `wildsScript.winAgainst` depois que `farmOpen`. Ex.: 10 Sombras Errantes e 4 Densas no Neutro.
+- **Recados** (`kind: 'seen'`) são conversas na praça (`RECADOS` e `recadoTalk` em `data/chapter.js`): Orlando→Helena, Bia→Seu Tomás, Helena→Orlando. Um libera o seguinte.
+- `elderStep` devolve `waitQuest` antes de `waitEnergy`; o objetivo mostra "Missão: ..." e o inventário lista cada missão com o progresso.
+- Ícor exigido: Neutro 3000, Energizado 8000, Puro 20000. Saves antigos começam com `kills: {}` e refazem as caçadas.
+
+## Limbo (15º golpe)
+
+`logic/limbo.js`: `addStrike` conta cada golpe (`BattleScene` no impacto, e cada sombra do tutorial em `escapeScript.awaken`). No 15º, somando todas as lutas, o herói cai de joelhos
+(batidas do coração, escuro nas bordas, tremor), a tela escurece e abre a `LimboScene`: cristais sombrios, um cristal enorme e o **reflexo** (`portrait-reflex` em `portraitArt.js`:
+cabelo branco, olhos vermelhos, cicatrizes, roupa em farrapos, boca séria) que o manda tomar cuidado. Falas em `LIMBO_LINES` (`dialogues.js`). Uma vez só (`seen: 'limbo'`);
+depois a luta continua. `estimateStrikes`: save sem contador vale 15 do Corrompido em diante (vê a cena no próximo golpe), 4 se só passou o tutorial.
+O reflexo é o próprio herói; não é um vilão e não revela nada da trama (isso é do autor).
+
 ## Batalha e inimigos
 
 `src/logic/battle.js` (turnos, sem Phaser) e `BattleScene`. Ataque com cursor de timing, Defender (reduz o golpe e cura um pouco),
 Fugir (não vale contra a Sombra Ancestral nem a Sombra Interior). Perder custa 20% do Ícor e volta à entrada dos Campos.
 Inimigos em `src/data/enemies.js` (chaves `sombra-fraca`, `sombra-densa`, `sombra-treino`, `sombra-ancestral`; `innerShadow(stage)`): Sombra Amarrada (lição 3, quase inofensiva), Sombra Errante, Sombra Densa, Sombra Ancestral (guarda o Selo Cinza, nunca volta) e Sombra Interior.
 Arte da batalha em `src/graphics/battleArt.js`.
-**Animação:** a Onda de Energia é Ícor solto (pontos que voam tortos, `BattleScene.fly`). Cada poder de afinidade tem animação e som próprios em `src/scenes/powerFx.js` (`castPower`): sombras = tentáculos e anel, o Ícor volta ao herói; luz = lâmina e corte diagonal; chamas = bola de fogo e língua que fica queimando; gelo = leque de estilhaços e cristais; relâmpago = raio em zigue-zague que estala três vezes; vento = três lâminas de ar e redemoinho de folhas. Sem clarão nem modo de mistura; com "reduzir movimento" há menos partículas.
+**Animação:** a Onda de Energia é Ícor solto (pontos que voam tortos, `BattleScene.fly`). O poder de afinidade bate de 1,7 a 2,0 vezes a Onda (`POWER_EDGE` em `logic/battle.js`), fora o efeito. Cada poder tem animação e som próprios em `src/scenes/powerFx.js` (`castPower`): sombras = tentáculos e anel, o Ícor volta ao herói; luz = lâmina e corte diagonal; chamas = bola de fogo e língua que fica queimando; gelo = leque de estilhaços e cristais; relâmpago = raio em zigue-zague que estala três vezes; vento = três lâminas de ar e redemoinho de folhas. Sem clarão nem modo de mistura; com "reduzir movimento" há menos partículas.
 
 ## Campos da Fenda
 

@@ -305,6 +305,55 @@ export const AWAKE_TALK = {
   ],
 };
 
+// ---- recados da praça: missões secundárias que o velho cobra antes de cada refino ----
+// Cada recado tem duas conversas: quem pede e quem recebe. Um só libera o seguinte, para não virem todos de uma vez.
+export const RECADOS = [
+  {
+    id: 'recado-orlando', from: 'orlando', to: 'helena', after: null,
+    ask: [
+      orlando('Ei, você que anda por aí. Leva um pão de sal para a Dra. Helena? Ela esquece de comer quando anota.'),
+      orlando('E diz que a massa levantou de novo sozinha. Ela vai querer registrar.'),
+    ],
+    deliver: [
+      helena('Pão de sal. Quentinho, ainda. Obrigada. E diga ao Orlando que a massa não é um sintoma. É um sinal.'),
+      helena('Eu juro que entendo mais do que consigo explicar.'),
+    ],
+  },
+  {
+    id: 'recado-bia', from: 'bia', to: 'tomas', after: 'recado-orlando',
+    ask: [
+      bia('Pode avisar o Seu Tomás que eu varri o lado de cá? Ele vai reclamar do lado de lá, mas pelo menos eu tentei.'),
+      bia('E que não encostei em nada quente. Quase.'),
+    ],
+    deliver: [
+      tomas('A Bia varreu? Do lado de cá, tudo bem. Do lado de lá, nunca varre ninguém. Fica de olho, você, que o pó é teimoso.'),
+      tomas('Obrigado pelo recado. Faz tempo que ninguém me traz notícia que não seja ruim.'),
+    ],
+  },
+  {
+    id: 'recado-helena', from: 'helena', to: 'orlando', after: 'recado-bia',
+    ask: [
+      helena('Tenho uma anotação para o Orlando: a massa dele levanta com o compasso do relógio. Pode levar?'),
+      helena('Se eu estiver certa, a padaria é o lugar mais seguro da praça. O que é irônico, tratando-se de pão.'),
+    ],
+    deliver: [
+      orlando('A massa levanta no compasso do relógio? Então não sou eu que sou ruim com a receita. Era o relógio!'),
+      orlando('Diga à doutora que o pão de hoje é por conta da casa.'),
+    ],
+  },
+];
+
+// A fala de quem está na praça: o recado (pedir ou entregar) quando há um, senão a conversa de sempre.
+export function recadoTalk(story, npc, fallback) {
+  if (!story.farmOpen) return { lines: fallback };
+  const done = (id) => story.seen.includes(id);
+  const delivering = RECADOS.find((r) => r.to === npc && done(`${r.id}-1`) && !done(r.id));
+  if (delivering) return { lines: delivering.deliver, set: { seen: [...story.seen, delivering.id] } };
+  const asking = RECADOS.find((r) => r.from === npc && !done(`${r.id}-1`) && !done(r.id) && (!r.after || done(r.after)));
+  if (asking) return { lines: asking.ask, set: { seen: [...story.seen, `${asking.id}-1`] } };
+  return { lines: fallback };
+}
+
 // ---- interações dos mapas novos ----
 const say = (...lines) => ({ lines });
 export const CHAPTER_INTERACTIONS = {
@@ -359,11 +408,11 @@ export const CHAPTER_INTERACTIONS = {
   daviTalk: () => ({ lines: DAVI_AFTER }),
   // A primeira conversa com o Seu Tomás só acontece quando o jogador fala com ele.
   tomasTalk: (story) => (story.seen.includes('square-arrive')
-    ? { lines: AWAKE_TALK.tomas(story) }
+    ? recadoTalk(story, 'tomas', AWAKE_TALK.tomas(story))
     : { lines: SQUARE_ARRIVE, set: { seen: [...story.seen, 'square-arrive'] } }),
-  helenaTalk: (story) => ({ lines: AWAKE_TALK.helena(story) }),
-  orlandoTalk: (story) => ({ lines: AWAKE_TALK.orlando(story) }),
-  biaTalk: (story) => ({ lines: AWAKE_TALK.bia(story) }),
+  helenaTalk: (story) => recadoTalk(story, 'helena', AWAKE_TALK.helena(story)),
+  orlandoTalk: (story) => recadoTalk(story, 'orlando', AWAKE_TALK.orlando(story)),
+  biaTalk: (story) => recadoTalk(story, 'bia', AWAKE_TALK.bia(story)),
 
   // telhado da escola
   roofScorch: () => say(narra('Uma marca queimada, em forma de sino. O concreto em volta está frio demais para um fogo recente.')),

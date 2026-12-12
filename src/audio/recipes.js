@@ -94,6 +94,9 @@ export const SOUNDS = {
   powerGelo: { layers: [...[0, 0.04, 0.08, 0.12, 0.16].map((at, i) => tone('triangle', 1800 + i * 260, 0.12, 0.04, { to: 3200, at })), ...bell(2093, 0.9, 0.04, 0.4)] },
   powerRelampago: { layers: [noise(0.06, 0.12, { type: 'highpass', freq: 3000 }, { at: 0.22 }), tone('sawtooth', 900, 0.07, 0.07, { to: 120, at: 0.22 }), noise(0.05, 0.09, { type: 'highpass', freq: 3500 }, { at: 0.29 }), noise(0.05, 0.08, { type: 'highpass', freq: 3500 }, { at: 0.36 }), tone('sine', 70, 0.3, 0.14, { to: 40, at: 0.24 }), tone('square', 2400, 0.18, 0.02, { to: 1500 })] },
   powerVento: { layers: [noise(0.4, 0.13, { type: 'bandpass', freq: 600, to: 3000, q: 3 }, { attack: 0.06 }), noise(0.35, 0.08, { type: 'bandpass', freq: 1200, to: 4000, q: 4 }, { at: 0.08 })] },
+  // ---- limbo: o coração batendo na cabeça (dois baques) e a voz do reflexo ----
+  heartbeat: { layers: [tone('sine', 62, 0.18, 0.4, { to: 38 }), noise(0.08, 0.1, { type: 'lowpass', freq: 200 }), tone('sine', 55, 0.2, 0.32, { to: 34, at: 0.2 }), noise(0.07, 0.08, { type: 'lowpass', freq: 180 }, { at: 0.2 })] },
+  limboVoice: { vary: 0.04, layers: [tone('sine', 150, 0.12, 0.07), tone('triangle', 225, 0.1, 0.03), tone('sine', 75, 0.14, 0.05)] },
   waveCrit: { layers: [...bell(1568, 0.8, 0.06, 0.05), ...arp('sine', [1568, 2093, 2637, 3136], 0.05, 0.2, 0.03, { at: 0.05 })] },
   hitFoe: {
     layers: [

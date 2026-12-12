@@ -7,6 +7,10 @@ export const maxHpOf = (stage) => 45 + CORE_STAGES.indexOf(stage) * 20;
 
 const FLEE_CHANCE = 0.55;
 
+// Energia concentrada vale bem mais que energia solta: um poder de afinidade bate de 1,7 a 2,0 vezes a Onda
+// (antes de `mult`, que vai de 1,2 a 1,4), e o controle do núcleo ainda soma.
+const POWER_EDGE = (control) => 1.4 + control * 0.6;
+
 // O cursor vai de 0 a 1; quanto mais perto do meio, mais forte o golpe.
 export function timingMultiplier(cursor) {
   const away = Math.abs(cursor - 0.5);
@@ -68,7 +72,7 @@ function usePower(state, { rng, timing }) {
   const power = POWERS[affinity];
   if (!power || player.focus < 1) return { state, lines: ['O poder ainda não responde. Respire (Defender) e tente de novo.'] };
   const control = controlOf({ stage: state.stage });
-  const damage = Math.max(1, Math.round(powerOf(state.stage) * power.mult * (0.6 + control * 0.8) * timing * jitter(rng, 0.1)));
+  const damage = Math.max(1, Math.round(powerOf(state.stage) * power.mult * POWER_EDGE(control) * timing * jitter(rng, 0.1)));
   const hp = Math.max(0, enemy.hp - damage);
   let me = { ...player, guard: false, focus: player.focus - 1 };
   let foe = { ...enemy, hp };

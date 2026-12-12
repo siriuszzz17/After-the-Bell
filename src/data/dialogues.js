@@ -435,6 +435,12 @@ export const elderWaitEnergy = (core, need) => [
   velho('Elas cansam mais quem mais se aproxima da fenda. Vá com calma, e volte inteiro.'),
 ];
 
+// O refino é uma missão constante: antes da energia e do item, o velho cobra tarefas.
+export const elderWaitQuest = (labels) => [
+  velho('Ainda não. O refino não é só força, é caminho. Falta cumprir: ' + labels + '.'),
+  velho('Caçar sombras ensina o corpo a segurar o que o núcleo guarda. Os recados da praça ensinam a lembrar por quem se segura.'),
+];
+
 export const elderWaitItem = (names, hint) => [
   velho(`A energia já basta. Mas o ritual pede mais: ${names}.`),
   velho(hint),
@@ -595,3 +601,20 @@ export const TALKS = {
   FIRST_AMBUSH, CORNERED, AWAKENED, FINALE, STREET_LOOK, STREET_SENTINEL, STREET_CROSS,
   GUARDIAN_CORNERED, AFTER_GUARDIAN, HOME_ARRIVE, NIGHT_START, ...CHAPTER_TALKS,
 };
+
+// O limbo, no 15º golpe: o coração bate na cabeça e o protagonista cai diante do próprio reflexo.
+// O reflexo não é um vilão: é ele mesmo, e só avisa.
+export const LIMBO_BEAT = 'Tum... tum... tum...';
+export const LIMBO_LINES = [
+  { text: 'O peito martela. O som sobe até a cabeça e o chão some debaixo dos joelhos.' },
+  { text: 'Não há chão, nem ar. Só cristais escuros, de todos os lados, e uma luz que não vem de lugar nenhum.' },
+  { text: 'No meio de tudo, um cristal enorme. Dentro dele, alguém olha de volta.' },
+  { speaker: 'Reflexo', text: 'Cabelo branco. Olhos vermelhos. Cicatrizes que você ainda não ganhou.' },
+  { speaker: 'Você', text: 'Esse... sou eu?' },
+  { speaker: 'Reflexo', text: 'Um você que seguiu em frente. Mais forte, e bem mais cansado.' },
+  { speaker: 'Reflexo', text: 'Quinze golpes. A energia já responde, e é isso que me preocupa.' },
+  { speaker: 'Reflexo', text: 'Toma cuidado. Quanto mais você puxa, mais ela puxa de volta.' },
+  { speaker: 'Você', text: 'Cuidado com o quê?' },
+  { speaker: 'Reflexo', text: 'Com o que você vai precisar ser para continuar de pé. Volta. Eles precisam de você inteiro.' },
+];
+export const LIMBO_BACK = 'O ar volta de uma vez. O coração aos poucos desacelera.';
