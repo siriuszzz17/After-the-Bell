@@ -2,6 +2,7 @@ import { AFTERMATH } from '../data/aftermath.js';
 import { MAPS } from '../data/maps.js';
 import { VILLAINS } from '../data/villains.js';
 import { covers } from './map.js';
+import { applySpots } from './spellSpots.js';
 
 // Vilões que já entraram na história e moram neste mapa.
 export function villainObjects(villains, mapId, story) {
@@ -42,8 +43,8 @@ function withPatrols(map, story) {
 
 // O mapa como ele está agora, de acordo com a história.
 export function mapFor(mapId, story) {
-  if (mapId === 'wilds') return wildsFor(MAPS.wilds, story);
-  if (mapId === 'forest') return forestFor(MAPS.forest, story);
+  if (mapId === 'wilds') return applySpots(mapId, wildsFor(MAPS.wilds, story), story);
+  if (mapId === 'forest') return applySpots(mapId, forestFor(MAPS.forest, story), story);
   const change = story.riftOpened && AFTERMATH[mapId];
   const map = withPatrols(change ? change(MAPS[mapId], story) : MAPS[mapId], story);
   // Quem não passou da noite não está mais lá.

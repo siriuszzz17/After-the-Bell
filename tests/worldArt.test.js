@@ -22,7 +22,7 @@ describe('arte dos mapas em resolução cheia', () => {
         if (o.monster || /^(mate-|fallen-|sunbeam)/.test(o.type)) continue; // gente e luz são pintadas em outro lugar
         expect(ART[o.type], `${id}: ${o.type}`).toBeDefined();
       }
-      if (map.outdoor) for (const t of new Set(map.rows.join(''))) if (t !== 'd') expect(ART[`ground-${t}`], `${id}: chão ${t}`).toBeDefined();
+      if (map.outdoor) for (const t of new Set(map.rows.join(''))) if (t !== 'd' && t !== 'c') expect(ART[`ground-${t}`], `${id}: chão ${t}`).toBeDefined();
     }
   });
   it('cada pintura tem volume: não é chapada', () => {

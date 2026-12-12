@@ -19,8 +19,8 @@ describe('the old man', () => {
   });
 
   it('teaches the three lessons in order, then does the second free ritual', () => {
-    expect(elderStep(story(), core('corrompido'))).toBe('lesson-licao-respirar');
-    expect(elderStep(story({ seen: [LESSONS[0]] }), core('corrompido'))).toBe('lesson-licao-afinidade');
+    expect(elderStep(story(), core('corrompido'))).toBe('lesson-licao-afinidade');
+    expect(elderStep(story({ seen: [LESSONS[0]] }), core('corrompido'))).toBe('lesson-licao-espada');
     expect(elderStep(story({ seen: LESSONS.slice(0, 2) }), core('corrompido'))).toBe('lesson-licao-controle');
     expect(elderStep(story({ seen: LESSONS }), core('corrompido'))).toBe('ritual');
   });

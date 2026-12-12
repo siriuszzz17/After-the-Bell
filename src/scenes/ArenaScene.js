@@ -6,6 +6,7 @@ import { addStrike } from '../logic/limbo.js';
 import { drawHero } from '../graphics/arenaArt.js';
 import { arenaTextures } from '../graphics/arenaBackdrop.js';
 import { createBossRig } from './bossRig.js';
+import { playSummon } from './summonFx.js';
 import { drawBeam, drawNova, drawShot } from '../graphics/skillArt.js';
 import { calm } from './aftermathFx.js';
 import { PAL, panel, TEXT } from './uiKit.js';
@@ -81,8 +82,30 @@ export class ArenaScene extends Phaser.Scene {
     this.input.on('pointerdown', () => { this.pressed.click = true; });
     if (window.matchMedia('(pointer: coarse)').matches) this.touchButtons();
     audio.play('battleStart');
+    this.intro = false;
+    if (foe) this.summon();
     title.setScale(2);
     this.tweens.add({ targets: title, scale: 1, duration: 600, ease: 'Cubic.easeOut' });
+  }
+
+  // A sombra se monta antes de a luta começar: o corpo só aparece do chão até onde já se formou.
+  summon() {
+    this.intro = true;
+    const { x, r } = this.logic.boss;
+    const big = r >= 44;
+    const [feet, h] = [408, big ? 270 : 160];
+    const window = this.make.graphics({ add: false });
+    this.rig.root.setMask(window.createGeometryMask());
+    const show = ({ reveal, alpha }) => {
+      this.rig.root.setAlpha(alpha ?? 1);
+      window.clear().fillRect(0, feet - h * reveal - (reveal >= 1 ? 200 : 0), 640, h * reveal + (reveal >= 1 ? 200 : 0));
+    };
+    const done = () => {
+      this.intro = false;
+      this.rig.root.clearMask(true);
+      window.destroy();
+    };
+    playSummon(this, { x, feet, w: r * 3.6, h, depth: 2.5, show }, { big, onDone: done });
   }
 
   touchButtons() {
@@ -123,6 +146,11 @@ export class ArenaScene extends Phaser.Scene {
 
   update(_, delta) {
     if (this.ended) return;
+    if (this.intro) {
+      this.pressed = {};
+      this.draw(delta / 1000);
+      return;
+    }
     const speed = this.registry.get('cheats')?.speed ?? 1;
     this.acc = Math.min(0.1, this.acc + (delta / 1000) * Math.min(2, speed));
     while (this.acc >= STEP && !this.logic.over) {

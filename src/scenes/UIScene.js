@@ -129,7 +129,8 @@ export class UIScene extends Phaser.Scene {
     this.cardKey = null;
     audio.play('dialogueOpen');
     this.onClose = onClose;
-    this.dialogue = createDialogue(lines);
+    // Quebra antes de digitar, para a palavra não pular de linha no meio.
+    this.dialogue = createDialogue(lines, (text) => this.body.getWrappedText(text));
     this.calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.startLine();
     this.window.setVisible(true);
@@ -156,9 +157,7 @@ export class UIScene extends Phaser.Scene {
   }
 
   startLine() {
-    const { speaker = '', text } = currentLine(this.dialogue);
-    // Quebra as linhas antes de digitar, para a palavra não pular de linha no meio.
-    this.wrapped = this.body.getWrappedText(text).map((l) => l.trimEnd()).join('\n');
+    const { speaker = '' } = currentLine(this.dialogue);
     this.speaker.setText(speaker);
     this.voice = voiceFor(speaker);
     this.blipAt = 0;
@@ -207,7 +206,7 @@ export class UIScene extends Phaser.Scene {
   }
 
   render() {
-    this.body.setText(this.wrapped.slice(0, visibleText(this.dialogue).length));
+    this.body.setText(visibleText(this.dialogue));
     this.more.setVisible(isComplete(this.dialogue));
   }
 
@@ -218,10 +217,11 @@ export class UIScene extends Phaser.Scene {
     this.dialogue = type(this.dialogue, (delta / 1000) * CHARS_PER_SECOND);
     this.render();
     // um tique de voz a cada poucas letras, no tom de quem fala
-    const shown = visibleText(this.dialogue).length;
+    const text = visibleText(this.dialogue);
+    const shown = text.length;
     if (shown - this.blipAt >= 3) {
       this.blipAt = shown;
-      if (!/\s/.test(this.wrapped[shown - 1] ?? ' ')) audio.play(this.voice.name, { pitch: this.voice.pitch });
+      if (!/\s/.test(text[shown - 1] ?? ' ')) audio.play(this.voice.name, { pitch: this.voice.pitch });
     }
   }
 }

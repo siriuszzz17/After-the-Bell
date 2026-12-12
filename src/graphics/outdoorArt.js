@@ -1,4 +1,6 @@
 // O lado de fora: chão, casas, escola, árvores, a praça e a Avenida. Cada chave é [largura, altura, pintura].
+import { WILDS_ART } from './wildsArt.js';
+import { SPELL_ART } from './spellArt.js';
 import { block, door, dot, ellipse, fill, form, glass, ground, hash, INK, line, mat, mix, paintAll, poly, rect, shade, TEX, tube, vnoise } from './artKit.js';
 
 const WOOD = mat(0x9a6238, TEX.grain);
@@ -484,28 +486,6 @@ const campfire = [32, 32, (s) => {
   flame(s, 16, 23, 15);
 }];
 
-const bellArch = [128, 128, (s) => {
-  ground(s, 66, 122, 62, 6);
-  const rock = mat(0x524a66, TEX.stone);
-  for (const x of [4, 98]) {
-    for (let y = 40; y < 120; y += 16) block(s, x + (y % 32 ? 2 : 0), y, 26, 15, rock, { bevel: 5, seed: y });
-    block(s, x - 2, 114, 32, 12, DARKSTONE);
-  }
-  for (let i = 0; i <= 8; i++) {
-    const a = Math.PI + (i / 8) * Math.PI;
-    form(s, ellipse(64 + Math.cos(a) * 46, 46 + Math.sin(a) * 36, 13, 12), rock, { bevel: 6, seed: i });
-  }
-  form(s, poly([[30, 120], [30, 52], [44, 30], [64, 22], [84, 30], [98, 52], [98, 120]]), mat(0x1a0e2e), { bevel: 14, shadow: false });
-  form(s, tube([[64, 8], [64, 30]], [2, 2]), GOLD, { bevel: 2 });
-  form(s, poly([[56, 30], [72, 30], [76, 48], [84, 58], [44, 58], [52, 48]]), GOLD, { bevel: 9 });
-  line(s, [[66, 32], [61, 42], [68, 48], [63, 58]], 0xb47aff, 2);
-  for (let i = 0; i < 14; i++) {
-    const [x, y] = [36 + hash(i, 2) * 56, 66 + hash(i, 6) * 48];
-    line(s, [[x, y], [x, y - 3 - (i % 3)]], 0x7a4ac0);
-  }
-  for (const x of [17, 111]) for (const y of [56, 88]) line(s, [[x, y], [x, y + 8], [x + 3, y + 4]], 0xb47aff, 2, true);
-}];
-
 export const OUTDOOR_ART = {
   ...GROUND,
   ...NATURE,
@@ -535,5 +515,6 @@ export const OUTDOOR_ART = {
   clinic: clinicBuilding,
   tent,
   campfire,
-  'bell-arch': bellArch,
+  ...WILDS_ART,
+  ...SPELL_ART,
 };

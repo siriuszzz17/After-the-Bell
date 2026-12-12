@@ -3,10 +3,10 @@ import { SIDE_QUESTS, SIDE_QUESTS_FOR } from '../data/sideQuests.js';
 // As missões de história que o refino exige, além de energia e itens.
 export const ECHOES = ['eco-1', 'eco-2', 'eco-3'];
 
-// O Núcleo Corrompido tem três lições com o velho, nesta ordem. A escolha da afinidade fica no meio.
-export const LESSONS = ['licao-respirar', 'licao-afinidade', 'licao-controle'];
+// O Núcleo Corrompido tem três lições com o velho, nesta ordem. A espada depende da afinidade, então a escolha vem antes.
+export const LESSONS = ['licao-afinidade', 'licao-espada', 'licao-controle'];
 
-export const LESSON_NAMES = { 'licao-respirar': 'Lição: respirar', 'licao-afinidade': 'Lição: escolher a afinidade', 'licao-controle': 'Lição: controlar' };
+export const LESSON_NAMES = { 'licao-afinidade': 'Lição: escolher a afinidade', 'licao-espada': 'Lição: forjar a espada', 'licao-controle': 'Lição: controlar' };
 
 // Missões que cada refino pede (pela classe atual do núcleo).
 const REQUIRED = { quebrado: ECHOES, corrompido: LESSONS, ...SIDE_QUESTS_FOR };

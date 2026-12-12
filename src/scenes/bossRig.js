@@ -26,6 +26,8 @@ export function createBossRig(scene, id, depth) {
   let face = 1;
 
   return {
+    root,
+
     update(boss, hero, time, dt) {
       // vira para o herói só quando ele passa de verdade para o outro lado
       if (hero.x > boss.x + 40) face = -1;

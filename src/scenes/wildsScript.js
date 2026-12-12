@@ -1,6 +1,6 @@
 import {
   CORE_UP, DROP_LINES, ELDER_CRYSTAL, ELDER_FIRST, ELDER_LESSONS, ELDER_LOST, ELDER_READY, ELDER_SEND_HOME, elderGoHome, elderIdle,
-  elderWaitEcho, elderWaitEnergy, elderWaitQuest, elderWaitItem, ITEM_HINTS, LESSON_BREATH, LESSON_BREATH_DONE, LESSON_CHOICE,
+  elderWaitEcho, elderWaitEnergy, elderWaitQuest, elderWaitItem, ITEM_HINTS, LESSON_CHOICE, LESSON_SWORD, LESSON_SWORD_DONE,
   FIRST_TRAINING, FIRST_TRAINING_DONE, FIRST_TRAINING_DUMMY, FIRST_TRAINING_LOST, LESSON_CONTROL, LESSON_CONTROL_DONE, LESSON_CONTROL_LOST, lessonChosen, LOST_BATTLE, PURE_CHANGE, RITUAL_SHADOW, victoryLines,
 } from '../data/dialogues.js';
 import { enemyById, innerShadow } from '../data/enemies.js';
@@ -8,6 +8,7 @@ import { isPure } from '../logic/appearance.js';
 import { rewardFor } from '../logic/battle.js';
 import { foeFor } from '../data/foes.js';
 import { nearbyEnemy, revealedEnemies } from '../logic/encounter.js';
+import { isBasic } from '../logic/skirmish.js';
 import { echoesFound, questLabel, questsMissing, refinementPlan } from '../logic/quests.js';
 import { elderStep } from '../logic/elderFlow.js';
 import { completeEvent } from '../logic/StoryState.js';
@@ -38,30 +39,35 @@ export const wildsScript = {
     if (!this.shown) return;
     for (const spot of revealedEnemies(this.map, this.player, this.shown)) {
       this.shown.add(spot.id);
-      const monster = this.monsters.get(spot.monster);
-      if (!monster) continue;
-      this.tweens.add({ targets: monster.sprite, alpha: 1, duration: 450 });
+      if (!this.monsters.has(spot.monster)) continue;
+      this.summonShadow(spot.monster);
       alert(this, this.sprite);
     }
   },
 
   // Uma sombra percebeu o jogador? Devolve true se a batalha começou.
   checkEncounter() {
-    const spot = nearbyEnemy(this.map, this.player, this.spared);
+    const spot = nearbyEnemy(this.map, this.player, new Set([...this.spared, ...this.engaged]));
     if (!spot) return false;
+    const enemy = enemyById(spot.enemy);
+    // sombra básica: ela vem atrás, o herói segue livre
+    if (isBasic(enemy)) {
+      this.engage(spot, enemy);
+      return false;
+    }
     this.scripted = true;
     this.sprite.setTexture(this.heroTexture());
     this.faceMonster(spot.monster);
-    const enemy = enemyById(spot.enemy);
-    this.time.delayedCall(350, () => {
+    this.time.delayedCall(Math.max(350, this.unborn(spot.monster) + 150), () => {
       if (!enemy.intro) return this.fight(enemy, (over) => this.afterBattle(spot, enemy, over));
       this.say(enemy.intro, () => this.fight(enemy, (over) => this.afterBattle(spot, enemy, over)));
     });
     return true;
   },
 
-  // Toda luta é em tempo real, na arena.
+  // Toda luta é em tempo real: sombra básica no próprio mapa, o resto na arena.
   fight(enemy, onDone) {
+    if (isBasic(enemy)) return this.skirmishFight(enemy, onDone);
     const core = this.registry.get('core');
     this.scene.setVisible(false, 'ui');
     this.scene.launch('arena', {
@@ -85,7 +91,8 @@ export const wildsScript = {
     this.winAgainst(spot, enemy);
   },
 
-  winAgainst(spot, enemy) {
+  // `quiet`: luta no mapa, sem caixa de conversa no meio.
+  winAgainst(spot, enemy, quiet = false) {
     const core = this.registry.get('core');
     const reward = rewardFor(enemy, core);
     let next = absorbEnergy(core, reward.energy);
@@ -102,6 +109,11 @@ export const wildsScript = {
       this.monsters.delete(spot.monster);
       burst(this, monster.sprite.x, monster.sprite.y - 20, 30);
       this.tweens.add({ targets: monster.sprite, alpha: 0, duration: 400, onComplete: () => monster.sprite.destroy() });
+    }
+    if (quiet) {
+      const found = reward.items.map((id) => ` · ${ITEM_NAMES[id]}`).join('');
+      this.ui.toast(`+${reward.energy} de Ícor${found}`);
+      return this.autosave();
     }
     const drops = reward.items.flatMap((id) => DROP_LINES(ITEM_NAMES[id]));
     this.time.delayedCall(450, () => this.say([...victoryLines(enemy, reward), ...drops], () => this.resume()));
@@ -145,8 +157,11 @@ export const wildsScript = {
         return this.say(elderIdle(STAGE_NAMES[core.stage]));
       case 'waitEcho':
         return this.say(elderWaitEcho(echoesFound(this.story)), () => this.refineTable());
-      case 'lesson-licao-respirar':
-        return this.say(LESSON_BREATH, () => this.practice(() => this.say(LESSON_BREATH_DONE, () => done('licao-respirar'))));
+      case 'lesson-licao-espada':
+        return this.say(LESSON_SWORD, () => this.practice(() => this.forge(() => this.say(LESSON_SWORD_DONE, () => {
+          done('licao-espada');
+          this.resume();
+        }))));
       case 'lesson-licao-afinidade':
         return this.say(LESSON_CHOICE, () => this.chooseAffinity());
       case 'lesson-licao-controle':
@@ -196,7 +211,19 @@ export const wildsScript = {
     })));
   },
 
-  // Primeira lição: uma canalização calma, sem sombra no fim.
+  // A espada da afinidade nasce na mão dele, em cena.
+  forge(then) {
+    this.scripted = true;
+    this.scene.launch('forge', {
+      affinity: this.registry.get('core').affinity,
+      onDone: () => {
+        this.scripted = false;
+        then();
+      },
+    });
+  },
+
+  // Canalização calma, sem sombra no fim.
   practice(then) {
     this.scripted = true;
     const core = this.registry.get('core');

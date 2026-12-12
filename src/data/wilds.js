@@ -63,6 +63,9 @@ function carveTrail(grid) {
 function buildWilds() {
   const grid = Array.from({ length: HEIGHT }, () => Array(WIDTH).fill('g'));
   const path = carveTrail(grid);
+  // o caminho até o arco, que sai da porta do velho
+  for (let y = 5; y <= 10; y++) for (const x of [2, 3]) grid[y][x] = 'd';
+  for (let x = 4; x <= 7; x++) for (const y of [9, 10]) grid[y][x] = 'd';
 
   // Terra rachada ao redor da fenda, a oeste.
   for (let y = 0; y < HEIGHT; y++) {
@@ -129,8 +132,7 @@ function buildWilds() {
       { type: 'fissure', x: 1, y: 1, w: 8, h: 3, solid: false },
       { type: 'house-elder', x: 6, y: 4, w: 5, h: 4 },
       // A entrada do Salão do Sino, sob a fenda: abre depois que Nobilis volta (Parte 2).
-      { type: 'bell-arch', x: 2, y: 3, w: 2, h: 2 },
-      ...[2, 3].flatMap((x) => [5, 6, 7, 8, 9].map((y) => ({ type: 'path', x, y, solid: false }))),
+      { type: 'bell-arch', x: 1, y: 3, w: 4, h: 2 },
       ...signs,
       ...ECHO_STONES,
       ...objects,

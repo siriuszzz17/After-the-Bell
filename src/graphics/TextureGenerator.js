@@ -4,7 +4,6 @@ import { aftermathTextures } from './aftermathTextures.js';
 import { battleTextures } from './battleArt.js';
 import { bustTextures } from './bustArt.js';
 import { portraitTextures } from './portraitArt.js';
-import { wildsTextures } from './wildsTextures.js';
 import { canvas, INK, paintGrid } from './pixels.js';
 import { worldTextures } from './worldTextures.js';
 import { drawSprite } from './charArt.js';
@@ -68,7 +67,6 @@ export function generateTextures(scene) {
   worldTextures(scene);
   extras(scene);
   aftermathTextures(scene, CHARACTERS);
-  wildsTextures(scene);
   portraitTextures(scene);
   bustTextures(scene);
   battleTextures(scene);

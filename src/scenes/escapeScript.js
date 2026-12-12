@@ -2,12 +2,26 @@ import { REGROUP, TALKS } from '../data/dialogues.js';
 import { stepParty } from '../logic/followers.js';
 import { completeEvent } from '../logic/StoryState.js';
 import { pendingEvent } from '../logic/world.js';
+import { enemyById } from '../data/enemies.js';
+import { foeFor } from '../data/foes.js';
+import { shadowFrames } from '../graphics/foeSprite.js';
+import { upload } from '../graphics/upload.js';
 import { createCore } from '../systems/CoreSystem.js';
 import { alert, burst, shake } from './aftermathFx.js';
 import { feet, STEP_MS, TILE } from './grid.js';
+import { playSummon, spriteBody } from './summonFx.js';
 import { audio } from '../audio/index.js';
 
 export const COMPANIONS = ['zack', 'emy'];
+
+// Sem inimigo definido (os Distorcidos da fuga): o grande é uma sombra densa, o resto é errante.
+const artOf = (type, enemy) => (enemy ? foeFor(enemyById(enemy)).art : type === 'distorted-big' ? 'densa' : 'errante');
+
+// Os quadros de cada espécie são pintados na primeira vez que ela aparece.
+function shadowTextures(scene, art) {
+  if (!scene.textures.exists(`shadow-${art}-0`)) shadowFrames(art).forEach((s, i) => upload(scene, `shadow-${art}-${i}`, s));
+  return [0, 1, 2, 3].map((i) => `shadow-${art}-${i}`);
+}
 
 // Depois da fenda: grupo, Distorcidos e despertar. São métodos do MapScene.
 export const escapeScript = {
@@ -40,26 +54,38 @@ export const escapeScript = {
     });
   },
 
-  addMonster({ type, monster, x, y, w = 1, frames = [`${type}-0`, `${type}-1`] }) {
+  addMonster({ type, enemy, monster, x, y, w = 1, art = artOf(type, enemy) }) {
+    const frames = shadowTextures(this, art);
     const sprite = this.add.image((x + w / 2) * TILE, (y + 1) * TILE, frames[0]).setOrigin(0.5, 1);
     sprite.setDepth((y + 1) * TILE);
     let frame = 0;
     const twitch = this.time.addEvent({
-      delay: 230,
+      delay: 190,
       loop: true,
-      callback: () => sprite.setTexture(frames[(frame ^= 1)]),
+      callback: () => sprite.setTexture(frames[(frame = (frame + 1) % frames.length)]),
     });
-    this.monsters.set(monster, { sprite, twitch });
+    this.monsters.set(monster, { sprite, twitch, bornAt: 0 });
     return sprite;
   },
 
+  // A sombra se monta no lugar onde está. Devolve a duração, em ms.
+  summonShadow(id) {
+    const monster = this.monsters.get(id);
+    const ms = playSummon(this, spriteBody(monster.sprite), { big: monster.sprite.height > 80 });
+    monster.bornAt = this.time.now + ms;
+    return ms;
+  },
+
+  // Quanto ainda falta para ela terminar de se montar, em ms.
+  unborn(id) {
+    return Math.max(0, (this.monsters.get(id)?.bornAt ?? 0) - this.time.now);
+  },
+
   emerge(id) {
-    const sprite = this.addMonster(this.map.objects.find((o) => o.monster === id));
-    audio.play('shadowRise');
-    sprite.setScale(1, 0.05).setAlpha(0);
-    this.tweens.add({ targets: sprite, scaleY: 1, alpha: 1, duration: 420, ease: 'Back.easeOut' });
-    burst(this, sprite.x, sprite.y - 8, 14);
+    this.addMonster(this.map.objects.find((o) => o.monster === id));
+    const ms = this.summonShadow(id);
     alert(this, this.sprite);
+    return ms;
   },
 
   // Dispara o próximo acontecimento do lugar. Devolve true se o jogador deve parar.
@@ -132,9 +158,9 @@ export const escapeScript = {
 
   ambush({ id, lines }) {
     this.setStory(completeEvent(this.story, id));
-    this.emerge(id);
+    const ms = this.emerge(id);
     shake(this, 260, 0.008);
-    this.time.delayedCall(650, () => {
+    this.time.delayedCall(ms + 150, () => {
       if (!lines) return this.resume();
       this.say(TALKS[lines], () => this.resume());
     });
@@ -147,7 +173,7 @@ export const escapeScript = {
       shake(this, 700, 0.014);
       this.faceMonster(event.id);
     });
-    this.time.delayedCall(1200, () => this.say(TALKS[event.cornered], () => this.channel(event)));
+    this.time.delayedCall(2200, () => this.say(TALKS[event.cornered], () => this.channel(event)));
   },
 
   faceMonster(id) {

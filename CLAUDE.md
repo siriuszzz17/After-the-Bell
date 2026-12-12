@@ -39,7 +39,7 @@ Todo o texto do jogo é em português do Brasil.
 12b. **O velho e o primeiro treino:** ele dá o nome ao núcleo e ao Ícor, ensina a soltar (canalização) e solta a Sombra Amarrada (`treino-onda`, `elderStep` → `firstTraining`). **Só depois disso há combate e poder.**
 13. **Campos:** mapa aberto, poucas sombras escondidas, três **Ecos da Fenda** e a casa do velho.
 14. **Refino grátis (Quebrado e Corrompido):** sem farm. Quebrado→Corrompido pede só os 3 Ecos; o Corrompido tem **três lições** do velho
-    (respirar, **escolher a afinidade** no meio, controlar numa sombra amarrada) e o ritual que fecha a classe. Os Campos não têm sombras até a farm abrir.
+    (**escolher a afinidade**, **forjar a espada** dela numa cutscene, controlar numa sombra amarrada) e o ritual que fecha a classe. Os Campos não têm sombras até a farm abrir.
 15. **A volta (capítulo 2):** o velho manda o herói para casa (passaram 3 dias). Reencontro com Zack e Emy na sala, casa do Zack (Davi e o
     homem do telhado), casa da Emy (caderno da Vó Nina), **Praça do Relógio** (Seu Tomás), torre do relógio (o pêndulo preso; cada afinidade
     o solta de um jeito), visão do sino e o homem sem rosto no telhado da escola (gancho, sem nome). A praça acorda (Dra. Helena, Orlando, Bia)
@@ -253,7 +253,7 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 
 - O núcleo nasce **Quebrado** (primeiro monstro da escola) e só sobe de classe pelo **refino**, feito com o velho.
 - **Os dois primeiros refinos são grátis** (`REFINEMENTS[...].free`: sem energia nem item). A farm só existe do Neutro em diante.
-- **Afinidade:** escolhida uma vez, na lição 2 do Corrompido (`AffinityScene`): `sombras`, `luz`, `chamas`, `gelo`, `relampago`, `vento`.
+- **Afinidade:** escolhida uma vez, na lição 1 do Corrompido (`AffinityScene`): `sombras`, `luz`, `chamas`, `gelo`, `relampago`, `vento`.
   Cada uma dá um **poder** na batalha (`data/powers.js`, ação "Poder"; gasta foco, Defender devolve). `CONTROL` por classe
   (`controlOf`) dosa o dano e a duração dos efeitos; `maxFocusOf` sobe com a classe.
 - O núcleo aproveita só uma fração de cada sombra (`EFFICIENCY`: 1, .8, .6, .45, .3, .2): quanto mais refinado, mais difícil.
@@ -266,7 +266,7 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 - Poderes (`data/powers.js`): `sombras` Dreno Sombrio (drena), `luz` Lâmina de Luz (cura), `chamas` Brasa Viva (queima), `gelo` Geada (trava),
   `relampago` Faísca Seca (paralisa), `vento` Corte de Vento (esquiva). `AFFINITY_INFO` traz o texto da escolha.
 - Menu de pausa (`PauseScene`) e inventário (`InventoryScene`) abrem por cima do mapa, que fica parado e volta de onde parou.
-- **Mesa do refino** (`RefineScene`, `refinementPlan` em `logic/quests.js`): a escada das seis classes, o núcleo de agora, o próximo e a lista do que falta. O velho a abre depois de falar; o ritual só começa se o jogador confirmar. Na canalização do ritual o núcleo aparece e vira o próximo a cada acerto. Arte em `graphics/coreArt.js`.
+- **Mesa do refino** (`RefineScene`, `refinementPlan` em `logic/quests.js`): a escada das seis classes, o núcleo de agora, o próximo e a lista do que falta. O velho a abre depois de falar; o ritual só começa se o jogador confirmar. Na canalização do ritual o núcleo aparece e vira o próximo conforme a esfera fecha. Arte em `graphics/coreArt.js`.
 - **Afinidade:** `AffinityScene` tem seis cartas com símbolo próprio (`graphics/affinityArt.js`), setas ou toque, com as três técnicas de cada uma.
 
 ## Cheats (só para testar)
@@ -295,10 +295,16 @@ O reflexo é o próprio herói; não é um vilão e não revela nada da trama (i
 
 ## Batalha e inimigos
 
-**Toda luta é em tempo real, na arena** (`ArenaScene`, `logic/arena.js`); não há mais luta por turnos. `wildsScript.fight(enemy, onDone)` devolve `won`, `lost` ou `fled` (tecla `F`, só com `canFlee`).
+Toda luta é em tempo real; não há mais luta por turnos. **Sombras básicas** (Errante, Densa, Espreitadora, Carapaça; `isBasic`) lutam **no próprio mapa** (`logic/skirmish.js`, puro, testado em `tests/skirmish.test.js`; `scenes/skirmishScript.js`): notam o herói, saem do lugar e perseguem contornando obstáculos, avisam antes do bote e desistem a mais de 9 tiles (as de cena da história não desistem, e portas e menu ficam travados). `E`, `J` ou clique golpeia; `1/2/3` soltam técnicas, também fora de luta; o HUD só aparece durante a luta. **Chefes, treino, Sombra Interior, Ancestral e Sentinela** vão para a arena (`ArenaScene`, `logic/arena.js`). `wildsScript.fight(enemy, onDone)` escolhe sozinho e devolve `won`, `lost` ou `fled` (na arena, tecla `F`, só com `canFlee`).
 `data/foes.js` transforma cada inimigo de `data/enemies.js` em corpo, vida, golpes e cenário; `graphics/foeArt.js` pinta as sombras em partes (Nobilis usa o corpo de chefe). Sem afinidade não há técnica: só o golpe.
 **Carapaça** corta o golpe comum pela metade. Perder contra sombra comum chama a consequência de quem iniciou (perde Ícor, volta); contra chefe, "Levante." e repete. O limbo (15º golpe) acontece dentro da arena.
 `logic/battle.js` ainda tem a regra antiga por turnos, usada só por `rewardFor` e por testes: pode ser removida numa limpeza.
+
+**Sombras, desenho e surgimento:** cada espécie tem anatomia própria em `graphics/foeArt.js` (desenhada em coordenadas do bicho: núcleo em 0,0, chão em y=16). O sprite do mapa sai do mesmo corpo (`graphics/foeSprite.js`), então não há segundo desenho para manter. Nenhuma sombra aparece pronta: fica escondida até o herói chegar a 4 tiles e se monta (`logic/summon.js` + `scenes/summonFx.js`: poça, tendões trançados, massa, corpo de baixo para cima), no mapa e na arena. Enquanto se forma (`born`) não anda, não ataca e não apanha. Com "reduzir movimento" o corpo ainda se forma, sem massa voando nem fios tremendo.
+
+## Lugares de afinidade
+
+`data/spellSpots.js` e `logic/spellSpots.js` (testado em `tests/spellSpots.test.js`): cada afinidade tem um lugar nos Campos e outro na Floresta, injetados por `mapFor`. Gelo congela um rio (tile `w` bloqueia, `i` anda) e libera uma caixa; luz desfaz um breu (e alumia o herói por uns segundos); sombras bebem um nódulo de Ícor; chamas queimam espinhos; relâmpago abre um armário; vento leva a cinza. Qualquer técnica perto abre, ou `E` diante do lugar. Nada disso trava a história.
 
 ## Campos da Fenda
 
@@ -333,7 +339,17 @@ As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite nã
 - `docs/superpowers/plans/`: planos das etapas.
 - `.github/workflows/pages.yml`: publicação.
 
+## Canalização e cutscenes de Ícor
+
+`logic/channeling.js` (puro, testado): segurar `E` empurra o Ícor, soltar alivia; a pressão tem inércia, a faixa se move, há trancos com aviso e excesso estoura. Três fases; fase vencida não se perde. `ChannelingScene` faz abertura, jogo e desfecho (mãos, vazamento, esfera). Com `trick` é o mesmo jogo **sem magia**: só o rosto e a firmeza.
+`ForgeScene` é a lição da espada (`licao-espada`): a esfera vira a arma da afinidade e o elemento sobe pela mão. A espada é narrativa: não muda o combate.
+Os quadros são pintados em 320x240 por código puro: `graphics/cinemaArt.js` (mãos, rosto, esfera), `elementArt.js` (lâmina e pele por afinidade) e `shots.js` (planos e legendas); `scenes/cinemaStage.js` leva o quadro à tela a 30 fps. Atalho de teste: `?cena=espada`.
+
 ## Expressões dos retratos
 
 `logic/faces.js`: marcas como `{triste}` ou `{medo}` dentro do texto da fala trocam o rosto dali em diante, enquanto o texto é digitado; a marca não aparece. Sem marca, o rosto é **neutro** (ninguém sorri sem a fala pedir). Toda fala nova deve ser marcada; `tests/faces.test.js` recusa nome que não existe.
 Rostos: `neutro`, `sorriso`, `feliz`, `triste`, `choro`, `preocupado`, `medo`, `susto`, `serio`, `raiva`, `dor` (desenho em `EXPRESSIONS`, `charArt.js`). O retrato pisca e mexe a boca (`UIScene.animateFace`). Limbo e quadros da `StoryScene` não usam marcas.
+
+## Terreno dos Campos
+
+`graphics/wildsArt.js` (trilha, corrupção, casa do velho, pedra, fenda, Eco, Arco do Sino). Os tiles `d` e `c` não têm imagem própria: a grama vai por baixo e `MapScene.drawTerrain` pinta o contorno suave em blocos de 8x8 (`logic/terrain.js`), em todo mapa que usar esses tiles.

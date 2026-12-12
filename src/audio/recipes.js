@@ -162,6 +162,17 @@ export const SOUNDS = {
     ],
   },
 
+  leak: { layers: [noise(0.22, 0.035, { type: 'highpass', freq: 3200, to: 1400 }, { attack: 0.06 })] },
+  surge: { layers: [tone('sawtooth', 110, 0.5, 0.05, { to: 330, attack: 0.3, filter: { type: 'lowpass', freq: 800 } })] },
+  forge: {
+    verb: 0.3,
+    layers: [
+      noise(1.6, 0.07, { type: 'bandpass', freq: 600, to: 4200, q: 3 }, { attack: 0.8 }),
+      tone('triangle', 196, 1.8, 0.07, { to: 392, attack: 0.9 }),
+      ...bell(1175, 1.4, 0.05),
+    ],
+  },
+
   // ---- a fenda e o núcleo ----
   crack: {
     verb: 0.35,

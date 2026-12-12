@@ -6,8 +6,31 @@ const withFaces = (line) => {
   return faces.length ? { ...line, text, faces } : line;
 };
 
-export function createDialogue(lines) {
-  return { lines: lines.map(withFaces), index: 0, shown: 0 };
+export const PAGE_LINES = 3; // linhas que cabem na caixa
+
+// Fala maior que a caixa vira páginas. `wrap` devolve as linhas já medidas na fonte do jogo.
+function paginate(line, wrap) {
+  const rows = wrap(line.text).map((row) => row.trimEnd());
+  const pages = [];
+  let start = 0;
+  for (let i = 0; i < rows.length; i += PAGE_LINES) {
+    const text = rows.slice(i, i + PAGE_LINES).join('\n');
+    const page = { ...line, text };
+    if (line.faces) {
+      // a página herda o rosto em que a anterior parou e ganha as marcas que caem nela
+      const carried = line.faces.findLast((f) => f.at <= start);
+      const inside = line.faces.filter((f) => f.at > start && f.at <= start + text.length);
+      page.faces = [...(carried ? [{ ...carried, at: 0 }] : []), ...inside.map((f) => ({ ...f, at: f.at - start }))];
+    }
+    pages.push(page);
+    start += text.length + 1;
+  }
+  return pages;
+}
+
+export function createDialogue(lines, wrap) {
+  const parsed = lines.map(withFaces);
+  return { lines: wrap ? parsed.flatMap((line) => paginate(line, wrap)) : parsed, index: 0, shown: 0 };
 }
 
 export const currentLine = (state) => state.lines[state.index];

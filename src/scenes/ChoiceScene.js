@@ -19,18 +19,21 @@ export class ChoiceScene extends Phaser.Scene {
     this.at = 0;
     this.armedAt = this.time.now + ARM_MS;
     this.done = false;
-    const h = 84 + options.length * ROW;
+    // a pergunta pode ter mais de uma linha: a caixa cresce com ela
+    const question = this.add.text(40, 0, prompt, {
+      fontFamily: FONT, fontSize: '27px', color: TEXT.cream, wordWrap: { width: 546 },
+    }).setDepth(1);
+    const top = 16 + question.height + 8; // onde começam as respostas
+    const h = top + 22 + options.length * ROW;
     const y = 468 - h;
     const box = { x: 12, y, w: 616, h };
     this.add.rectangle(0, 0, 640, 480, 0x0b0612, 0.35).setOrigin(0);
     panel(this.add.graphics(), box.x, box.y, box.w, box.h);
-    this.add.text(box.x + 28, box.y + 16, prompt, {
-      fontFamily: FONT, fontSize: '27px', color: TEXT.cream, wordWrap: { width: box.w - 70 },
-    });
+    question.setY(box.y + 16);
+    this.top = box.y + top;
     this.rows = options.map((option, i) =>
-      this.add.text(box.x + 62, box.y + 62 + i * ROW, option.label, { fontFamily: FONT, fontSize: '27px', color: TEXT.cream }));
-    this.pointer = this.add.triangle(box.x + 36, box.y + 70, 0, 0, 12, 7, 0, 14, PAL.gold).setOrigin(0);
-    this.box = box;
+      this.add.text(box.x + 62, this.top + i * ROW, option.label, { fontFamily: FONT, fontSize: '27px', color: TEXT.cream }));
+    this.pointer = this.add.triangle(box.x + 36, this.top + 8, 0, 0, 12, 7, 0, 14, PAL.gold).setOrigin(0);
     this.paint();
 
     const key = (name, fn) => this.input.keyboard.on(`keydown-${name}`, (e) => !e.repeat && fn());
@@ -41,7 +44,7 @@ export class ChoiceScene extends Phaser.Scene {
 
   paint() {
     this.rows.forEach((row, i) => row.setColor(i === this.at ? TEXT.gold : TEXT.cream));
-    this.pointer.setY(this.box.y + 62 + this.at * ROW + 9);
+    this.pointer.setY(this.top + this.at * ROW + 9);
   }
 
   move(step) {

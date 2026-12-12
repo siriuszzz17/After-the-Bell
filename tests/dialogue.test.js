@@ -26,3 +26,20 @@ describe('dialogue', () => {
     expect(state).toBeNull();
   });
 });
+
+describe('fala maior que a caixa', () => {
+  // quebra falsa: uma palavra por linha
+  const wrap = (text) => text.split(' ');
+
+  it('vira páginas de até 3 linhas, sem perder texto nem quem fala', () => {
+    const { lines: pages } = createDialogue([{ speaker: 'Zack', text: 'a b c d e f g' }], wrap);
+    expect(pages.map((p) => p.text)).toEqual(['a\nb\nc', 'd\ne\nf', 'g']);
+    expect(pages.every((p) => p.speaker === 'Zack')).toBe(true);
+  });
+
+  it('a expressão continua na página seguinte e troca no lugar certo', () => {
+    const { lines: pages } = createDialogue([{ text: '{medo}a b c d {triste}e' }], wrap);
+    expect(pages[0].faces).toEqual([{ at: 0, face: 'medo' }]);
+    expect(pages[1].faces).toEqual([{ at: 0, face: 'medo' }, { at: 2, face: 'triste' }]);
+  });
+});

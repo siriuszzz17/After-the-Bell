@@ -56,7 +56,7 @@ const AMBUSHES = [
 const BOSS = {
   id: 'boss', type: 'boss', area: westOf(7), monster: { x: 3, y: 7, w: 2, big: true },
   level: 0, cornered: 'CORNERED', after: 'ESCAPED', energy: 0,
-  trick: { title: 'Segure o extintor', hint: 'Espaço ou Enter quando a mira estiver na zona', fail: 'O jato passou longe. De novo.' },
+  trick: { title: 'Segure o extintor', hint: 'Segure E para firmar a mira. Solte antes de passar.', fail: 'O jato passou longe. De novo.' },
 };
 
 // A rua: conversas pelo caminho, um vigia e o guardião parado diante da porta de casa.
@@ -64,7 +64,7 @@ const SENTINEL = { id: 'street-sentinel', type: 'ambush', area: area(24), monste
 const GUARDIAN = {
   id: 'guardian', type: 'boss', area: area(12), monster: { x: 4, y: 6, w: 2, big: true },
   level: 1, cornered: 'GUARDIAN_CORNERED', after: 'GUARDIAN_GONE', energy: 0,
-  trick: { title: 'Espere a hora de correr', hint: 'Espaço ou Enter quando ela estiver longe da porta', fail: 'Cedo demais! Volte para trás do carro.', walksAway: true },
+  trick: { title: 'Espere a hora de correr', hint: 'Segure E para aguentar firme. Solte antes de se mexer.', fail: 'Cedo demais! Volte para trás do carro.', walksAway: true },
 };
 const STREET_EVENTS = [
   { id: 'finale', type: 'chat', lines: 'FINALE' },

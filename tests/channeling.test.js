@@ -1,78 +1,66 @@
 import { describe, expect, it } from 'vitest';
-import { createChanneling, cursorOf, isDone, press, tick, zoneOf } from '../src/logic/channeling.js';
+import { createChanneling, isDone, leakOf, phaseOf, surgeWarning, tick, zoneOf } from '../src/logic/channeling.js';
 
-// Coloca o cursor num ponto do percurso de ida.
-const at = (state, position) => ({ ...state, phase: position });
-const middle = (state) => zoneOf(state).start + zoneOf(state).width / 2;
-const hit = (state) => press(at(state, middle(state)));
-const miss = (state) => {
-  const { start } = zoneOf(state);
-  return press(at(state, start > 0.5 ? 0 : 1));
-};
+// Joga por `seconds`, decidindo a cada quadro se segura.
+function play(level, decide, seconds = 90) {
+  let state = createChanneling(level);
+  const events = [];
+  let time = 0;
+  for (; time < seconds && !isDone(state); time += 1 / 60) {
+    state = tick(state, 1 / 60, decide(state));
+    if (state.event) events.push(state.event);
+  }
+  return { state, events, time };
+}
+const skilled = (s) => s.pressure + s.velocity * 0.22 < zoneOf(s).start + zoneOf(s).width / 2;
 
-describe('channeling', () => {
-  it('moves the cursor back and forth inside the bar, even after a long frame', () => {
-    let state = createChanneling();
-    const seen = [];
-    for (let i = 0; i < 40; i++) {
-      state = tick(state, 0.1);
-      seen.push(cursorOf(state));
+describe('canalização', () => {
+  it('quem controla bem fecha a esfera em todos os níveis, passando pelas três fases', () => {
+    for (let level = 0; level <= 4; level++) {
+      const { state, events, time } = play(level, skilled);
+      expect(isDone(state)).toBe(true);
+      expect(time).toBeGreaterThan(11);
+      expect(time).toBeLessThan(45);
+      expect(events.filter((e) => e === 'phase')).toHaveLength(2);
+      expect(events).toContain('surge');
     }
-    expect(Math.min(...seen)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...seen)).toBeLessThanOrEqual(1);
-    expect(seen.some((v, i) => i && v < seen[i - 1])).toBe(true);
-    expect(cursorOf(tick(state, 37))).toBeLessThanOrEqual(1);
   });
 
-  it('is complete after three hits in the zone', () => {
-    let state = createChanneling();
-    for (let i = 0; i < 3; i++) {
-      expect(isDone(state)).toBe(false);
-      const result = hit(state);
-      expect(result.hit).toBe(true);
-      state = result.state;
+  it('segurar sem parar estoura e não vence', () => {
+    const { state, events } = play(0, () => true, 30);
+    expect(isDone(state)).toBe(false);
+    expect(events).toContain('burst');
+    expect(state.progress).toBeLessThan(0.34);
+  });
+
+  it('não fazer nada não vence', () => {
+    expect(play(0, () => false, 30).state.progress).toBeLessThan(0.2);
+  });
+
+  it('um estouro não apaga fase já vencida, e a faixa alarga um pouco', () => {
+    let state = { ...createChanneling(), progress: 0.4, pressure: 1, strain: 0.89 };
+    const width = zoneOf(state).width;
+    state = tick(state, 1 / 60, true);
+    expect(state.event).toBe('burst');
+    expect(state.progress).toBeCloseTo(1 / 3);
+    expect(zoneOf(state).width).toBeGreaterThan(width);
+    expect(phaseOf(state)).toBe(1);
+  });
+
+  it('a faixa fica dentro da barra e o vazamento vai de 0 a 1', () => {
+    let state = createChanneling(4);
+    for (let i = 0; i < 1200; i++) {
+      state = tick({ ...state, progress: 0.7 }, 1 / 30, i % 50 < 25);
+      const { start, width } = zoneOf(state);
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(start + width).toBeLessThanOrEqual(1);
+      expect(leakOf(state)).toBeGreaterThanOrEqual(0);
+      expect(leakOf(state)).toBeLessThanOrEqual(1);
     }
-    expect(isDone(state)).toBe(true);
   });
 
-  it('recoils a little on a miss, never below zero, and can still be completed', () => {
-    const first = miss(createChanneling());
-    expect(first.hit).toBe(false);
-    expect(first.state.charge).toBe(0);
-
-    const one = hit(createChanneling()).state;
-    const recoiled = miss(one).state;
-    expect(recoiled.charge).toBeLessThan(one.charge);
-    expect(recoiled.charge).toBeGreaterThan(0);
-
-    let state = recoiled;
-    for (let i = 0; i < 3 && !isDone(state); i++) state = hit(state).state;
-    expect(isDone(state)).toBe(true);
-  });
-
-  it('widens the zone a little after misses, up to a limit', () => {
-    let state = createChanneling();
-    const narrow = zoneOf(state).width;
-    for (let i = 0; i < 4; i++) state = miss(state).state;
-    const wide = zoneOf(state).width;
-    expect(wide).toBeGreaterThan(narrow);
-    for (let i = 0; i < 10; i++) state = miss(state).state;
-    expect(zoneOf(state).width).toBe(wide);
-    expect(zoneOf(state).start + wide).toBeLessThanOrEqual(1);
-  });
-});
-
-describe('harder channeling', () => {
-  it('narrows the zone and speeds the cursor up with the level', () => {
-    const easy = createChanneling();
-    const hard = createChanneling(1);
-    expect(zoneOf(hard).width).toBeLessThan(zoneOf(easy).width);
-    expect(tick(hard, 0.1).phase).toBeGreaterThan(tick(easy, 0.1).phase);
-  });
-
-  it('still gets completed with three clean hits', () => {
-    let state = createChanneling(1);
-    for (let i = 0; i < 3; i++) state = press(at(state, zoneOf(state).start + zoneOf(state).width / 2)).state;
-    expect(isDone(state)).toBe(true);
+  it('o pico é avisado antes, e só a partir da segunda fase', () => {
+    expect(surgeWarning({ ...createChanneling(), surge: 0.2 })).toBe(false);
+    expect(surgeWarning({ ...createChanneling(), progress: 0.5, surge: 0.2 })).toBe(true);
   });
 });

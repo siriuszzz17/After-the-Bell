@@ -33,10 +33,10 @@ describe('the Echoes of the rift', () => {
 
 describe('the lessons of the corrupted core', () => {
   it('come in order, with the affinity in the middle', () => {
-    expect(LESSONS).toEqual(['licao-respirar', 'licao-afinidade', 'licao-controle']);
+    expect(LESSONS).toEqual(['licao-afinidade', 'licao-espada', 'licao-controle']);
     const corrupted = core(0, 'corrompido');
-    expect(nextLesson(day, corrupted)).toBe('licao-respirar');
-    expect(nextLesson({ ...day, seen: ['licao-respirar'] }, corrupted)).toBe('licao-afinidade');
+    expect(nextLesson(day, corrupted)).toBe('licao-afinidade');
+    expect(nextLesson({ ...day, seen: ['licao-afinidade'] }, corrupted)).toBe('licao-espada');
     expect(nextLesson({ ...day, seen: LESSONS }, corrupted)).toBeNull();
     expect(nextLesson(day, core(0))).toBeNull();
   });
@@ -62,8 +62,8 @@ describe('the second day goals, story first', () => {
   it('then follows the lessons, one at a time', () => {
     const met = { ...day, metElder: true, seen: [] };
     const corrupted = core(0, 'corrompido');
-    expect(objectiveFor(met, 'wilds', corrupted)).toMatch(/respirar/);
-    expect(objectiveFor({ ...met, seen: ['licao-respirar'] }, 'wilds', corrupted)).toMatch(/afinidade/);
+    expect(objectiveFor(met, 'wilds', corrupted)).toMatch(/afinidade/);
+    expect(objectiveFor({ ...met, seen: ['licao-afinidade'] }, 'wilds', corrupted)).toMatch(/espada/);
     expect(objectiveFor({ ...met, seen: LESSONS.slice(0, 2) }, 'wilds', corrupted)).toMatch(/controle/);
     expect(objectiveFor({ ...met, seen: LESSONS }, 'wilds', corrupted)).toMatch(/Volte ao velho/);
   });

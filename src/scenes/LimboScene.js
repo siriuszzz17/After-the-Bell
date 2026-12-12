@@ -6,7 +6,7 @@ import { PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
 
 const CX = 320;
-const BOX = { x: 40, y: 366, w: 560, h: 96 };
+const BOX = { x: 40, y: 342, w: 560, h: 128 }; // cabem 3 linhas de fala
 const rand = (seed) => {
   let state = seed;
   return () => ((state = (state * 1664525 + 1013904223) >>> 0) / 2 ** 32);

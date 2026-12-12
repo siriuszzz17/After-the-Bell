@@ -1,3 +1,4 @@
+import { SPOT_INTERACTIONS } from './spellSpots.js';
 import { CHAPTER_INTERACTIONS, CHAPTER_TALKS } from './chapter.js';
 import { FINALE_TALKS, MOM_ENDING } from './finale.js';
 import { SHELTER_INTERACTIONS } from './shelter.js';
@@ -45,6 +46,7 @@ const echo = (n, lines) => (story) =>
     : { lines, set: { seen: [...story.seen, `eco-${n}`] } };
 
 export const INTERACTIONS = {
+  ...SPOT_INTERACTIONS,
   ...CHAPTER_INTERACTIONS,
   ...CITY_INTERACTIONS,
   wardrobe: (story) =>
@@ -494,7 +496,7 @@ export const ELDER_LESSONS = {
   corrompido: [
     velho('{neutro}Agora ele é corrompido: tudo preto, sem rachaduras. {sorriso}Parece pior, mas não vaza mais.'),
     velho('{serio}Corrupção não é fraqueza. É Ícor que ainda não sabe para onde ir. {neutro}Nesta classe você aprende a dar um destino a ela.'),
-    velho('{neutro}São três lições. Respirar. Escolher o que você é. E controlar. {sorriso}Volte quando quiser começar, sem pressa e sem caça.'),
+    velho('{neutro}São três lições. Escolher o que você é. Dar forma a isso. E controlar. {sorriso}Volte quando quiser começar, sem pressa e sem caça.'),
   ],
   neutro: [
     velho('{neutro}Cinza. O meio do caminho. Nem escuridão, nem luz. {sorriso}Você já escolheu o que é, e agora a escolha te obedece.'),
@@ -529,22 +531,8 @@ export const elderGoHome = [
 ];
 
 // ---- as três lições do Núcleo Corrompido ----
-export const LESSON_BREATH = [
-  velho('{neutro}Primeira lição: respirar. O núcleo bate no ritmo de quem o carrega. {sorriso}Quando você se acalma, ele obedece.'),
-  velho('{serio}Não é uma onda para jogar fora. É uma maré que você deixa subir e descer. {sorriso}Feche os olhos.'),
-  eu('{preocupado}Estou tentando. {medo}Toda vez que penso no céu rachado, {dor}o peito dispara.'),
-  velho('{neutro}Então não pense no céu. {sorriso}Pense em algo pequeno que você quer proteger.'),
-  eu('{triste}...A cozinha de casa. {sorriso}O café esfriando na mesa.'),
-  eu('{preocupado}Estou ouvindo meu peito. Está... {sorriso}mais devagar.'),
-  velho('{sorriso}Bom. {serio}Agora segure. Sem forçar.'),
-];
-export const LESSON_BREATH_DONE = [
-  velho('{feliz}Viu? Nenhum estouro. Nenhuma dor. {sorriso}É assim que se segura uma coisa quente sem se queimar.'),
-  velho('{sorriso}Na próxima, você escolhe o que essa coisa quente vai ser.'),
-];
-
 export const LESSON_CHOICE = [
-  velho('{serio}Segunda lição. A metade do Corrompido é onde o núcleo pergunta o que você é.'),
+  velho('{serio}Primeira lição. É no Corrompido que o núcleo pergunta o que você é.'),
   velho('{neutro}Ele pode ser muitas coisas. Sombras, luz, chamas, gelo, relâmpago, vento. {sorriso}Cada uma responde melhor a um tipo de gente.'),
   velho('{serio}Eu não vou escolher por você. A fenda também não. {preocupado}Se alguém escolher por você, o núcleo sente e se fecha.'),
   eu('{serio}Eu só queria ter força para proteger quem eu amo. {preocupado}Isso conta como escolha?'),
@@ -556,6 +544,18 @@ export const lessonChosen = (name) => [
   narra(`O núcleo aquece e se acomoda, como se tivesse achado o lugar dele. Afinidade: ${name}.`),
   velho('{sorriso}Pronto. Agora ele tem um nome, e você também tem uma direção.'),
   velho('{neutro}Na batalha, o poder gasta foco. Respirar (Defender) devolve o fôlego. {sorriso}Quanto mais refinado o núcleo, mais foco ele aguenta, e melhor você controla.'),
+];
+
+export const LESSON_SWORD = [
+  velho('{serio}Segunda lição: dar forma. Ícor solto vaza. {neutro}Ícor com forma obedece.'),
+  velho('{serio}Primeiro junte tudo entre as mãos, até parar de fugir. {neutro}Depois puxe, como quem tira uma lâmina da bainha.'),
+  eu('{preocupado}Uma lâmina? {medo}Eu nunca segurei uma.'),
+  velho('{sorriso}Ela também nunca foi segurada. {serio}Pense no que você quer proteger e não solte.'),
+];
+export const LESSON_SWORD_DONE = [
+  velho('{susto}...Na primeira vez.'),
+  eu('{sorriso}Subiu pela minha mão. {preocupado}E não dói.'),
+  velho('{triste}Dói quando você esquece que ela também é você. {sorriso}Deixe ir. Ela volta quando chamar.'),
 ];
 
 export const LESSON_CONTROL = [

@@ -78,7 +78,7 @@ export function passThrough(story, mapId, door) {
 }
 
 const LESSON_GOALS = {
-  'licao-respirar': 'Aprenda a respirar com o velho',
+  'licao-espada': 'Forje a sua espada com o velho',
   'licao-afinidade': 'Escolha a sua afinidade com o velho',
   'licao-controle': 'Treine o controle com o velho',
 };

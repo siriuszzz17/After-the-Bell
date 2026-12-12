@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import { INTRO, LESSON } from '../data/dialogues.js';
 import { heroLook } from '../logic/appearance.js';
 import { placeBehind } from '../logic/followers.js';
+import { terrainField, touches } from '../logic/terrain.js';
+import { paintTerrain } from '../graphics/wildsArt.js';
+import { surface } from '../graphics/sculpt.js';
+import { upload } from '../graphics/upload.js';
 import { interact, targetOf, tryStep } from '../logic/interaction.js';
 import { WALL } from '../logic/map.js';
 import { createPlayer, DIRECTIONS } from '../logic/player.js';
@@ -26,6 +30,7 @@ import { arcOf, shouldAutosave } from '../logic/arcs.js';
 import { snapshot } from '../logic/saveGame.js';
 import { saves } from './saveStore.js';
 import { PAL, panel, TEXT } from './uiKit.js';
+import { skirmishScript } from './skirmishScript.js';
 import { FONT } from './UIScene.js';
 import { audio } from '../audio/index.js';
 import { ambienceFor, interactSound, stepFor } from '../audio/recipes.js';
@@ -42,7 +47,7 @@ export class MapScene extends Phaser.Scene {
     super('map');
   }
 
-  create({ mapId, x, y, facing, waking = false }) {
+  create({ mapId, x, y, facing, waking = false, said = null }) {
     this.mapId = mapId;
     this.map = mapFor(mapId, this.story);
     this.player = { ...createPlayer(x, y), facing };
@@ -69,8 +74,9 @@ export class MapScene extends Phaser.Scene {
     this.shown = null;
     this.sprite = this.add.image(...feet(x, y), this.heroTexture()).setOrigin(0.5, 1);
     this.placeDepth();
-    if (this.mapId === 'wilds' || this.mapId === 'forest') this.hideShadows();
+    this.hideShadows(); // toda sombra fica escondida até se montar diante do herói
     this.drawPrompt();
+    this.setupSkirmish();
     this.frameCamera();
     this.followLight = applyMood(this, this.mapId, this.story);
     // Na fuga e depois do reencontro, Zack e Emy seguem o herói (na torre, esperam lá embaixo).
@@ -100,6 +106,7 @@ export class MapScene extends Phaser.Scene {
     if (waking) this.wakeUp();
     else this.autosave();
     this.checkEvents();
+    if (said) this.say(said);
   }
 
   partyFollows() {
@@ -123,7 +130,7 @@ export class MapScene extends Phaser.Scene {
   // Salva sozinho só quando um arco novo começa (ver logic/arcs.js), e só em momentos calmos.
   // No resto do tempo, o jogador salva pelo menu (Esc).
   autosave() {
-    if (this.registry.get('nosave') || this.scripted || this.seated || this.leaving || this.moving || this.ui.isOpen) return;
+    if (this.registry.get('nosave') || this.chased() || this.scripted || this.seated || this.leaving || this.moving || this.ui.isOpen) return;
     const core = this.registry.get('core');
     if (!shouldAutosave(this.registry.get('savedArc'), this.story, core)) return;
     if (this.saveNow()) this.ui.saved();
@@ -131,7 +138,7 @@ export class MapScene extends Phaser.Scene {
 
   // O menu de pausa (Esc). Não abre no meio de conversa, cena ou troca de mapa.
   openPause(tab = null) {
-    if (this.ui.isOpen || this.scripted || this.leaving || this.seated) return;
+    if (this.ui.isOpen || this.scripted || this.leaving || this.seated || this.cornered()) return;
     audio.play('menuSelect');
     this.scene.setVisible(false, 'ui');
     this.scene.launch('pause', { from: this, tab });
@@ -146,6 +153,7 @@ export class MapScene extends Phaser.Scene {
   setStory(story) {
     this.registry.set('story', story);
     this.map = mapFor(this.mapId, story);
+    this.liftSpots();
   }
 
   // Mapas menores que a tela ficam centralizados; os maiores seguem o jogador.
@@ -257,7 +265,9 @@ export class MapScene extends Phaser.Scene {
     map.rows.forEach((row, y) => {
       [...row].forEach((tile, x) => {
         // metade dos tiles espelhada, para o chão não repetir em grade
-        this.add.image(x * TILE, y * TILE, `ground-${tile}`).setOrigin(0).setDepth(-3).setFlipX((tile === 'g' || tile === 'p') && (x * 7 + y * 13) % 5 < 2);
+        // trilha e corrupção vão por cima da grama, com contorno suave (drawTerrain)
+        const under = 'dcwi'.includes(tile) ? 'g' : tile;
+        this.add.image(x * TILE, y * TILE, `ground-${under}`).setOrigin(0).setDepth(-3).setFlipX((under === 'g' || under === 'p') && (x * 7 + y * 13) % 5 < 2);
         if (!isRoad(tile)) return;
         // fora do mapa conta como estrada: ela continua no vizinho
         const at = (dx, dy) => isRoad(map.rows[y + dy]?.[x + dx] ?? 'r');
@@ -279,23 +289,10 @@ export class MapScene extends Phaser.Scene {
         if (at(0, -1) && at(0, 1) && !at(0, -2) && !at(0, 2) && at(-1, 0) && at(1, 0)) lines.fillRect(px + 6, py + TILE / 2 - 2, 18, 4);
       });
     });
-    // a trilha ganha borda de terra escura, para não parecer colada na grama
-    if (map.rows.some((row) => row.includes('d'))) {
-      const edge = this.add.graphics().setDepth(-2.6);
-      map.rows.forEach((row, y) => {
-        [...row].forEach((tile, x) => {
-          if (tile !== 'd') return;
-          const rim = (dx, dy) => (map.rows[y + dy]?.[x + dx] ?? 'd') !== 'd';
-          edge.fillStyle(0x6a4f36);
-          if (rim(0, -1)) edge.fillRect(x * TILE, y * TILE, TILE, 3);
-          if (rim(0, 1)) edge.fillRect(x * TILE, (y + 1) * TILE - 4, TILE, 4);
-          if (rim(-1, 0)) edge.fillRect(x * TILE, y * TILE, 3, TILE);
-          if (rim(1, 0)) edge.fillRect((x + 1) * TILE - 3, y * TILE, 3, TILE);
-          edge.fillStyle(0xb89468, 0.55);
-          if (rim(0, 1)) edge.fillRect(x * TILE, (y + 1) * TILE - 6, TILE, 2);
-        });
-      });
-    }
+    this.drawTerrain(map, 'c', -2.7);
+    this.drawTerrain(map, 'w', -2.65);
+    this.drawTerrain(map, 'i', -2.64);
+    this.drawTerrain(map, 'd', -2.6);
     // tufos, trevos e pedrinhas pelo chão, fora de onde há objetos
     const under = (x, y) => map.objects.some((o) => covers(o, x, y));
     const dry = this.mapId === 'wilds';
@@ -305,6 +302,27 @@ export class MapScene extends Phaser.Scene {
     const school = map.objects.find((o) => o.type === 'school');
     if (school) this.label((school.x + school.w / 2) * TILE, 50, 'ESCOLA', (school.y + school.h) * TILE + 1);
     for (const { text, x, y } of map.labels ?? []) this.label(x * TILE, y * TILE, text, (y + 1) * TILE + 1);
+  }
+
+  // Pintado em blocos de 8x8 tiles, uma vez por mapa; as visitas seguintes reaproveitam as texturas.
+  drawTerrain(map, tile, depth) {
+    if (!map.rows.some((row) => row.includes(tile))) return;
+    const side = 8;
+    const field = terrainField(map.rows, tile, TILE);
+    for (let y = 0; y < map.height; y += side) {
+      for (let x = 0; x < map.width; x += side) {
+        if (!touches(map.rows, tile, x, y, side)) continue;
+        // o gelo muda o mapa: cada abertura pede textura nova
+        const version = this.story.seen.filter((id) => id.startsWith('spell-')).length;
+        const key = `terrain-${this.mapId}-${tile}-${x}-${y}-${version}`;
+        if (!this.textures.exists(key)) {
+          const s = surface(Math.min(side, map.width - x) * TILE, Math.min(side, map.height - y) * TILE);
+          paintTerrain(s, tile, field, x * TILE, y * TILE);
+          upload(this, key, s);
+        }
+        this.add.image(x * TILE, y * TILE, key).setOrigin(0).setDepth(depth);
+      }
+    }
   }
 
   label(x, y, text, depth) {
@@ -389,6 +407,8 @@ export class MapScene extends Phaser.Scene {
   action() {
     if (this.leaving) return;
     if (this.ui.isOpen) return this.ui.next();
+    // com uma sombra atrás, a tecla de ação é golpe
+    if (this.chased()) return this.queueStrike();
     if (this.moving || this.seated || this.scripted) return;
 
     const result = interact(this.map, this.player, this.story);
@@ -445,8 +465,9 @@ export class MapScene extends Phaser.Scene {
     return null;
   }
 
-  update() {
+  update(_, delta) {
     if (!this.busy) this.step();
+    this.tickSkirmish(delta);
     this.updatePrompt();
     this.followLight();
   }
@@ -472,6 +493,12 @@ export class MapScene extends Phaser.Scene {
     }
     if (!result.moved) {
       this.sprite.setTexture(this.heroTexture());
+      return;
+    }
+    if (result.door && this.cornered()) {
+      this.player = before;
+      this.blocked = direction;
+      this.ui.toast('A sombra está em cima de você.');
       return;
     }
     this.moveParty(before);
@@ -535,7 +562,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   updatePrompt() {
-    const target = !this.busy && targetOf(this.map, this.player);
+    const target = !this.busy && !this.chased() && targetOf(this.map, this.player);
     this.prompt.setVisible(Boolean(target));
     if (!target) return;
     const { dx, dy } = DIRECTIONS[this.player.facing];
@@ -547,4 +574,4 @@ export class MapScene extends Phaser.Scene {
   }
 }
 
-Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript);
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript);
