@@ -68,6 +68,11 @@ export const escapeScript = {
     return sprite;
   },
 
+  // Pintar um corpo custa dezenas de ms: faz tudo na carga do mapa, não quando a sombra aparece.
+  warmShadows() {
+    for (const o of this.map.objects) if (o.monster) shadowTextures(this, artOf(o.type, o.enemy));
+  },
+
   // A sombra se monta no lugar onde está. Devolve a duração, em ms.
   summonShadow(id) {
     const monster = this.monsters.get(id);

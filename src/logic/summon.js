@@ -24,7 +24,7 @@ const noise = (i, seed) => {
 
 // Pontos relativos aos pés da sombra (x para os lados, y negativo para cima), para um corpo w x h.
 export function summonPlan(seed, w, h) {
-  const count = Math.min(13, Math.round(7 + w / 16));
+  const count = Math.min(9, Math.round(6 + w / 24));
   const tendrils = Array.from({ length: count }, (_, i) => {
     const side = i % 2 ? 1 : -1;
     const spread = (0.25 + noise(i, seed) * 0.55) * w * side;
@@ -40,7 +40,7 @@ export function summonPlan(seed, w, h) {
   const lumps = Array.from({ length: count + 6 }, (_, i) => ({
     from: [(noise(i + 3, seed) - 0.5) * w * 2.2, -noise(i + 13, seed) * h * 0.35],
     to: [(noise(i + 31, seed) - 0.5) * w * 0.75, -h * noise(i + 47, seed) * 0.9],
-    r: 2 + noise(i + 61, seed) * (w / 14),
+    r: 2 + noise(i + 61, seed) * Math.min(3.5, w / 14),
     delay: noise(i + 79, seed) * 0.4,
   }));
   return { tendrils, lumps };

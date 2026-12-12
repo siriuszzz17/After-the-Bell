@@ -19,9 +19,13 @@ const mixTint = (heat) => {
   return (c(70) << 16) | (c(24) << 8) | c(96);
 };
 
+// Nada de fillCircle aqui: o Phaser triangula cada círculo de novo a cada quadro, e isso travava o jogo.
+// Um quadrado custa quase nada e combina com a pixel art.
+const blot = (g, x, y, r) => g.fillRect(x - r, y - r, r * 2, r * 2);
+
 // Cada fio é um tendão torto, grosso no chão e fino na ponta; vizinhos se costuram no meio.
 function drawThreads(g, plan, x, y, state, time, still) {
-  const steps = 16;
+  const steps = 9;
   const stitches = [];
   for (const [i, t] of plan.tendrils.entries()) {
     const reach = Math.max(0, (state.reach - t.delay) / (1 - t.delay));
@@ -38,11 +42,10 @@ function drawThreads(g, plan, x, y, state, time, still) {
       for (let k = 1; k < path.length; k++) {
         const width = Math.max(0.8, (t.width * (1.25 - k / steps) * state.fade + 0.5) * scale) + extra;
         g.lineStyle(width, color, state.fade).lineBetween(...path[k - 1], ...path[k]);
-        g.fillStyle(color, state.fade).fillCircle(...path[k], width / 2);
       }
     }
-    if (path.length > 9) stitches.push(path[9]);
-    if (reach < 1) g.fillStyle(SPARK, 0.9).fillCircle(...path[path.length - 1], 1.5);
+    if (path.length > 5) stitches.push(path[5]);
+    if (reach < 1) blot(g.fillStyle(SPARK, 0.9), ...path[path.length - 1], 1.5);
   }
   for (let i = 1; i < stitches.length; i++) {
     g.lineStyle(2.5, DARK, state.fade * 0.9).lineBetween(...stitches[i - 1], ...stitches[i]);
@@ -58,21 +61,21 @@ function drawMass(g, plan, x, y, state, t, time) {
     const px = x + lerp(l.from[0], l.to[0], eased);
     const py = y + lerp(l.from[1], l.to[1], eased);
     const r = l.r * (1 + 0.35 * Math.sin(time * 18 + i)) * (1 - p * p * 0.7);
-    g.fillStyle(DARK).fillCircle(px, py, r + 1.5);
-    g.fillStyle(MEAT).fillCircle(px, py, r);
-    g.fillStyle(VEIN, 0.8).fillCircle(px - r * 0.3, py - r * 0.3, r * 0.35);
+    blot(g.fillStyle(DARK), px, py, r + 1);
+    blot(g.fillStyle(MEAT), px, py, r - 0.5);
+    blot(g.fillStyle(VEIN, 0.8), px - r * 0.3, py - r * 0.3, r * 0.3);
   }
 }
 
 function drawPool(g, x, y, w, state, time) {
   if (state.pool <= 0) return;
   const rx = w * 0.62 * state.pool;
-  g.fillStyle(VEIN, 0.3 * state.pool).fillEllipse(x, y, rx * 2.3, rx * 0.66);
-  g.fillStyle(DARK, 0.95).fillEllipse(x, y, rx * 2, rx * 0.52);
+  g.fillStyle(VEIN, 0.3 * state.pool).fillEllipse(x, y, rx * 2.3, rx * 0.66, 16);
+  g.fillStyle(DARK, 0.95).fillEllipse(x, y, rx * 2, rx * 0.52, 16);
   for (let i = 0; i < 6; i++) {
     const swell = (time * 2 + i * 0.37) % 1;
     const bx = x + Math.sin(i * 2.4) * rx * 0.8;
-    g.fillStyle(MEAT, 1 - swell).fillCircle(bx, y - swell * 3, 1 + swell * 3.5 * state.pool);
+    blot(g.fillStyle(MEAT, 1 - swell), bx, y - swell * 3, 1 + swell * 2.5 * state.pool);
   }
 }
 
@@ -88,6 +91,7 @@ export function playSummon(scene, body, { big = false, sound = true, onDone } = 
   body.show(summonAt(0));
   if (sound) audio.play('shadowRise');
   const clock = { t: 0 };
+  let drawn = -1;
   scene.tweens.add({
     targets: clock,
     t: 1,
@@ -95,6 +99,10 @@ export function playSummon(scene, body, { big = false, sound = true, onDone } = 
     onUpdate: () => {
       const state = summonAt(clock.t);
       const time = (clock.t * ms) / 1000;
+      // os fios são redesenhados a 30 por segundo; o resto do tempo o desenho anterior fica
+      const tick = Math.floor(time * 30);
+      if (tick === drawn) return body.show(state);
+      drawn = tick;
       under.clear();
       over.clear();
       drawPool(under, x, feet - 2, w, state, time);
@@ -104,7 +112,7 @@ export function playSummon(scene, body, { big = false, sound = true, onDone } = 
       if (!still && state.reveal > 0 && state.reveal < 1) {
         const edge = feet - h * state.reveal;
         for (let i = -4; i <= 4; i++) {
-          over.fillStyle(MEAT).fillCircle(x + (i * w) / 10, edge + Math.sin(time * 16 + i * 2) * 3, 2.5 + Math.abs(Math.sin(i + time * 9)) * 2.5);
+          blot(over.fillStyle(MEAT), x + (i * w) / 10, edge + Math.sin(time * 16 + i * 2) * 3, 2 + Math.abs(Math.sin(i + time * 9)) * 2);
         }
       }
       body.show(state);

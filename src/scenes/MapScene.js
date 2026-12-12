@@ -74,6 +74,7 @@ export class MapScene extends Phaser.Scene {
     this.shown = null;
     this.sprite = this.add.image(...feet(x, y), this.heroTexture()).setOrigin(0.5, 1);
     this.placeDepth();
+    this.warmShadows();
     this.hideShadows(); // toda sombra fica escondida até se montar diante do herói
     this.drawPrompt();
     this.setupSkirmish();
