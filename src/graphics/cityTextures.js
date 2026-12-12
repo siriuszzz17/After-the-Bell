@@ -156,6 +156,7 @@ export function cityTextures(scene) {
   insideThings(scene);
   camp(scene);
   bellArchTexture(scene);
+  ruinTextures(scene);
 }
 
 // A entrada do Salão do Sino, no extremo oeste dos Campos: arco de pedra preta com um sino rachado no topo (2x2 tiles).
@@ -173,5 +174,47 @@ export function bellArchTexture(scene) {
     r(31, 14, 1, 14, '#8a4fd0');
     for (const x of [6, 52]) r(x, 14, 6, 44, '#3a3548');
     r(20, 56, 24, 4, '#8a4fd0');
+  });
+}
+
+// Marcas do fim do mundo: barricada de tábuas e lata, entulho e um tambor com fogo.
+export function ruinTextures(scene) {
+  canvas(scene, 'barricade', 32, 16, (r) => {
+    r(1, 14, 31, 2, SHADOW);
+    r(2, 3, 2, 12, INK);
+    r(28, 3, 2, 12, INK);
+    for (const [y, tone] of [[4, '#7c4c33'], [8, '#6a4529'], [11, '#8a5a3a']]) {
+      r(1, y, 30, 3, INK);
+      r(2, y, 28, 2, tone);
+      r(2, y, 28, 1, '#a86f45');
+    }
+    r(9, 1, 12, 13, INK);
+    r(10, 2, 10, 11, '#8f949d'); // chapa de metal
+    r(10, 2, 10, 1, '#c3c7cf');
+    for (const [x, y] of [[11, 3], [18, 3], [11, 11], [18, 11]]) r(x, y, 1, 1, INK);
+    r(14, 5, 3, 1, '#8a2a3a');
+    r(13, 7, 5, 1, '#8a2a3a'); // marca de garra
+    r(15, 9, 3, 1, '#8a2a3a');
+  });
+  canvas(scene, 'rubble', 16, 16, (r) => {
+    r(1, 14, 15, 2, SHADOW);
+    for (const [x, y, w, h, c] of [[2, 9, 6, 5, '#7a7488'], [7, 6, 7, 8, '#8f8a9c'], [10, 10, 5, 4, '#6a6478'], [4, 5, 4, 4, '#9a95a8']]) {
+      r(x - 1, y - 1, w + 2, h + 2, INK);
+      r(x, y, w, h, c);
+      r(x, y, w, 1, '#b7b2c4');
+    }
+    r(11, 3, 1, 6, '#8a2a3a');
+  });
+  canvas(scene, 'fire-barrel', 16, 16, (r) => {
+    r(2, 14, 13, 2, SHADOW);
+    r(3, 6, 10, 9, INK);
+    r(4, 7, 8, 7, '#4a4458');
+    r(4, 9, 8, 1, '#2a2638');
+    r(4, 12, 8, 1, '#2a2638');
+    for (let y = 0; y < 7; y++) {
+      const half = Math.round(3 - y * 0.35);
+      r(8 - half, 1 + y, half * 2, 1, y < 2 ? '#f2c14e' : y < 5 ? '#f2994a' : '#c8504a');
+    }
+    r(7, 3, 2, 3, '#fff1b8');
   });
 }

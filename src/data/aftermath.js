@@ -3,7 +3,7 @@ import { FOOD_NEEDED, foodCount, MEDICINE_NEEDED, medicineCount, RESCUE_NEEDED, 
 import { nightsLeft } from '../logic/moons.js';
 
 // Nobilis espera na praça, de pé diante do relógio, antes de o herói chegar a falar.
-const NOBILIS_NPC = { id: 'nobilis', x: 17, y: 7, facing: 'left' };
+const NOBILIS_NPC = { id: 'nobilis', x: 17, y: 7, facing: 'left', interact: 'nobilisSquare' };
 
 // Quem a praça acolhe depois do resgate. A Lia só vem se o herói passou pelo Posto.
 function squareSurvivors(story) {
@@ -105,12 +105,18 @@ const monsterObject = ({ id, monster: { big, ...spot } }) => ({
   ...spot,
 });
 
+// Quem mora na praça: vem até o herói quando há conversa de grupo.
+const CROWD = ['tomas', 'helena', 'orlando', 'bia'];
+
+// No final bom, a mãe está de pé na sala.
+const MOM_AWAKE = { id: 'mom', x: 3, y: 4, facing: 'down', interact: 'momEnding' };
+
 const seenAll = (story, ...ids) => ids.every((id) => story.seen.includes(id));
 
 export const AFTERMATH = {
   zackhouse: (base) => ({
     ...base,
-    events: [{ id: 'davi-meet', type: 'chat', lines: 'DAVI_MEET', set: { zackVisited: true }, then: 'visitDone' }],
+    events: [{ id: 'davi-meet', type: 'chat', gather: ['davi'], lines: 'DAVI_MEET', set: { zackVisited: true }, then: 'visitDone' }],
   }),
 
   emyhouse: (base) => ({
@@ -131,16 +137,11 @@ export const AFTERMATH = {
     ...base,
     npcs: [...(story.towerDone ? SQUARE_NPCS.awake : SQUARE_NPCS.asleep), ...squareSurvivors(story), ...(nobilisHere(story) ? [NOBILIS_NPC] : [])],
     events: [
-      { id: 'square-awake', type: 'chat', lines: 'SQUARE_AWAKE', then: 'squarePlan', when: (s) => s.towerDone },
-      { id: 'school-call', type: 'chat', lines: 'SCHOOL_CALL', set: { schoolOpen: true }, when: (s) => s.farmOpen && !s.schoolOpen },
-      { id: 'square-defend', type: 'chat', lines: 'DEFEND_START', then: 'defendSquare', when: (s) => s.roofDone && !s.plazaDefended },
-      // Capítulo 4: o pedido da praça, as três entregas e a chegada de Nobilis.
-      { id: 'ch4-call', type: 'chat', lines: 'CH4_CALL', set: { ch4Open: true }, when: (s) => s.plazaDefended && !s.ch4Open },
-      { id: 'ch4-food', type: 'chat', lines: 'FOOD_DELIVERED', set: { ch4Food: true }, then: 'dayFood', when: (s) => s.ch4Open && !s.ch4Food && foodCount(s) >= FOOD_NEEDED },
-      { id: 'ch4-med', type: 'chat', lines: 'MED_DELIVERED', set: { ch4Med: true }, then: 'dayMed', when: (s) => s.ch4Food && !s.ch4Med && medicineCount(s) >= MEDICINE_NEEDED },
-      { id: 'ch4-rescue', type: 'chat', lines: 'RESCUE_DELIVERED', set: { ch4Rescued: true }, then: 'dayRescue', when: (s) => s.ch4Med && !s.ch4Rescued && rescuedCount(s) >= RESCUE_NEEDED },
-      { id: 'ch4-nobilis', type: 'chat', lines: 'NOBILIS_ARRIVE', set: { ch4Done: true }, then: 'chapter4End', when: (s) => s.ch4Rescued && !s.ch4Done },
-      { id: 'nobilis-back', type: 'chat', lines: 'NOBILIS_BACK', set: { nobilisBack: true }, then: 'chapter4Return', when: (s) => s.ch4Done && !s.nobilisBack && nightsLeft(s) === 0 },
+      { id: 'square-awake', type: 'chat', gather: CROWD, lines: 'SQUARE_AWAKE', then: 'squarePlan', when: (s) => s.towerDone },
+      { id: 'school-call', type: 'chat', gather: CROWD, lines: 'SCHOOL_CALL', set: { schoolOpen: true }, when: (s) => s.farmOpen && !s.schoolOpen },
+      { id: 'nobilis-sight', type: 'chat', lines: 'NOBILIS_SIGHT', when: (s) => s.ch4Rescued && !s.ch4Done },
+      { id: 'nobilis-back-sight', type: 'chat', lines: 'NOBILIS_BACK_SIGHT', when: (s) => s.ch4Done && !s.nobilisBack && nightsLeft(s) === 0 },
+      { id: 'square-defend', type: 'chat', gather: CROWD, lines: 'DEFEND_START', then: 'defendSquare', when: (s) => s.roofDone && !s.plazaDefended },
     ],
   }),
 
@@ -226,11 +227,9 @@ export const AFTERMATH = {
     return {
       ...base,
       objects: story.night ? [...objects, ...SLEEPING_BAGS] : objects,
-      npcs: story.night ? NIGHT_FRIENDS : story.homeward && !story.reunited ? REUNION_FRIENDS : [],
+      npcs: story.night ? NIGHT_FRIENDS : story.homeward && !story.reunited ? REUNION_FRIENDS : ['selar', 'lacos'].includes(story.ending) ? [MOM_AWAKE] : [],
       events: [
-        { id: 'reunion', type: 'chat', lines: 'REUNION', then: 'reunite', when: (s) => s.homeward && !s.reunited },
-        { id: 'ending-mom', type: 'chat', lines: 'MOM_ENDING', when: (s) => Boolean(s.ending) },
-        { id: 'mom-wake', type: 'chat', lines: 'MOM_WAKE', set: { momWoke: true }, when: (s) => s.ch4Done && !s.momWoke },
+        { id: 'reunion', type: 'chat', gather: ['zack', 'emy'], lines: 'REUNION', then: 'reunite', when: (s) => s.homeward && !s.reunited },
         ...(lying ? [{ id: 'settle', type: 'settle' }] : []),
         ...(story.night ? [{ id: 'night-start', type: 'chat', lines: 'NIGHT_START' }] : []),
       ],

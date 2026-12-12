@@ -296,12 +296,12 @@ export const AWAKE_TALK = {
     helena('Eu vou anotar tudo. Alguém vai precisar um dia.'),
   ],
   orlando: () => [
-    orlando('Pão de sal, pão doce, pão de fenda. Brincadeira, não faço pão de fenda.'),
-    orlando('A massa levanta sozinha, sabe? Desde o dia do sino. Eu preferia que não levantasse.'),
+    orlando('Sobrou farinha para mais dois dias. Depois disso, eu não sei o que a gente come.'),
+    orlando('A massa levanta sozinha desde o dia do sino. Eu preferia que não levantasse.'),
   ],
   bia: () => [
-    bia('Eu quero aprender a segurar essa coisa quente que tenho aqui. Zack, você me ensina?'),
-    bia('Eu prometo não queimar a praça. Mais ou menos.'),
+    bia('Eu quero aprender a segurar essa coisa quente que tenho no peito. Se eles chegarem à barricada, eu não quero só olhar.'),
+    bia('Zack, você me ensina? Rápido. Eu não tenho muito tempo.'),
   ],
 };
 

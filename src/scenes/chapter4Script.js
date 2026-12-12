@@ -1,5 +1,5 @@
 import {
-  BOLINHA_PROMISE, BOLINHA_TRUTH, CARD_KEEP, CARD_PROMPT, CARD_SHOW, CHAPTER4_END, CRATE_FOUND, DAY_CARDS, GUARDS, LIA_GIVE, LIA_KEEP,
+  AMBUSH, BOLINHA_PROMISE, BOLINHA_TRUTH, CARD_KEEP, CARD_PROMPT, CARD_SHOW, CHAPTER4_END, DAY_CARDS, foodCount, medicineCount, GUARDS, LIA_GIVE, LIA_KEEP,
   LIA_PROMPT, PART1_END, SAVED_LINES,
 } from '../data/chapter4.js';
 import { enemyById } from '../data/enemies.js';
@@ -45,12 +45,13 @@ export const chapter4Script = {
     });
   },
 
-  // Mercado: a caixa esconde uma Sombra Errante.
-  crateAmbush() {
-    this.fightThen('sombra-fraca', () => {
-      this.setStory({ ...this.story, seen: [...this.story.seen, 'food-crate'] });
-      const left = this.story.seen.filter((id) => id.startsWith('food-')).length;
-      this.say([...CRATE_FOUND, { text: `Comida para a praça: ${Math.min(5, left)}/5.` }], () => this.resume());
+  // Saquear tem dono: prateleiras, geladeiras e armários guardados por sombras. A luta vem antes do achado.
+  lootAmbush(target) {
+    const loot = AMBUSH[target.interact];
+    this.fightThen(loot.enemy, () => {
+      this.setStory({ ...this.story, seen: [...this.story.seen, loot.id] });
+      const progress = loot.kind === 'food' ? `Comida para a praça: ${foodCount(this.story)}/5.` : `Remédio para a praça: ${medicineCount(this.story)}/3.`;
+      this.say([...loot.found, { text: progress }], () => this.resume());
     });
   },
 

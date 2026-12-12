@@ -33,12 +33,19 @@ function forestFor(base, story) {
   };
 }
 
+// As patrulhas da cidade: só existem quando a história pede (`needs`) e as que caíram nesta visita não voltam.
+function withPatrols(map, story) {
+  if (!map.objects.some((o) => o.patrol)) return map;
+  const gone = (o) => o.patrol && (!story[o.needs] || story.defeated?.includes(o.id));
+  return { ...map, objects: map.objects.filter((o) => !gone(o)) };
+}
+
 // O mapa como ele está agora, de acordo com a história.
 export function mapFor(mapId, story) {
   if (mapId === 'wilds') return wildsFor(MAPS.wilds, story);
   if (mapId === 'forest') return forestFor(MAPS.forest, story);
   const change = story.riftOpened && AFTERMATH[mapId];
-  return change ? change(MAPS[mapId], story) : MAPS[mapId];
+  return withPatrols(change ? change(MAPS[mapId], story) : MAPS[mapId], story);
 }
 
 // Próximo acontecimento que dispara onde o jogador está. Sem área, dispara ao entrar.

@@ -30,37 +30,39 @@ export const rescuedCount = (story) => Math.min(RESCUE_NEEDED, count(story, 'res
 
 // ---- o pedido da praça ----
 export const CH4_CALL = [
-  helena('Dez dias desde o sino. A despensa da praça já vê o fundo.'),
-  orlando('A farinha acabou ontem. Pão sem farinha é só esperança com cheiro bom.'),
-  tomas('A Avenida do Leste nunca fechou direito. O Mercado e o Posto de Saúde ficam lá. Se ainda há comida inteira, é lá.'),
-  helena('E remédio. Tenho gente na praça que depende de insulina e de gaze limpa.'),
-  zack('A gente vai. A gente sempre vai.'),
-  emy('E volta com sacola cheia.'),
-  helena('O portão do leste está aberto. O Seu Tomás tirou a corrente.'),
-  eu('Primeiro o Mercado.'),
+  narra('A praça mudou em dez dias. A barricada leste tem marcas de garra e um rombo remendado com porta de armário. Alguém lavou o chão, mas a mancha escura continua.'),
+  helena('Perdemos o Seu Chico ontem à noite. Levaram ele pelo portão leste. A barricada não segurou.'),
+  orlando('A farinha acabou. A gente comeu o que tinha e dividiu o que não tinha.'),
+  helena('Tenho três feridos com febre e uma senhora diabética sem insulina. Sem antibiótico, o Seu Mário não passa de amanhã.'),
+  tomas('A Avenida do Leste tem o Mercado e o Posto de Saúde. E a rua está cheia deles. Não saem de lá desde que o sino bateu.'),
+  bia('O rádio pegou uma voz ontem: "Mata Velha. Acampamento. Precisamos de ajuda." Três vezes, e parou.'),
+  zack('Eu vou. Mas ninguém vai sozinho.'),
+  emy('E ninguém volta sem avisar.'),
+  helena('Voltem inteiros. Eu não tenho cama para mais ninguém.'),
+  eu('Eu volto.'),
 ];
 
 // ---- chegadas: Zack e Emy seguem o herói e comentam cada lugar ----
 export const AVENUE_ARRIVE = [
-  narra('A Avenida do Leste. Toldos rasgados, vitrines cheias de poeira roxa, gente caída na calçada com um fio de Ícor sobre a cabeça.'),
-  zack('Você viu isso? Todo mundo está deitado do mesmo lado. Virados para o sino.'),
-  emy('Ou para o que o sino chama. Fica perto, Zack.'),
+  narra('A Avenida do Leste. Carros atravessados, vitrines estouradas, marcas de garra no asfalto. O chão preto onde as sombras pousaram ainda cheira a queimado.'),
+  zack('Tem gente caída por todo lado. E eu juro que as sombras estão só esperando a gente passar.'),
+  emy('Não passem juntos de uma esquina. Um olha, um anda.'),
 ];
 export const MARKET_ARRIVE = [
-  narra('O Mercado está de pé, mas ninguém o atende. A luz fria das geladeiras apagadas deixa tudo azulado.'),
-  zack('Eu juro que ouvi uma coisa se mexer lá no fundo.'),
-  emy('Você ouve coisas desde o primeiro dia.'),
-  zack('E estive certo em metade delas!'),
+  narra('O Mercado foi saqueado antes: por gente com pressa e por coisa pior. A porta de vidro explodiu para dentro. Nas prateleiras, o que sobrou está coberto de fumaça roxa.'),
+  zack('Tem cheiro de podre. E de outra coisa. De bicho.'),
+  emy('Fiquem juntos e não abram nada sem olhar antes.'),
 ];
 export const CLINIC_ARRIVE = [
-  narra('O Posto de Saúde cheira a álcool e a poeira. As macas estão feitas. Falta quem as use.'),
-  emy('Procure o que a Dra. Helena descreveu. Gaze, antibiótico, insulina. Eu fico de olho na porta.'),
+  narra('O Posto de Saúde. Sangue seco na recepção, cadeira virada, marcas de arrasto até os fundos.'),
+  emy('Procura o que a Dra. Helena descreveu: antibiótico, insulina, gaze. Eu fico na porta, de olho.'),
+  zack('Se eu gritar, não vem me salvar. Corre.'),
 ];
 export const FOREST_ARRIVE = [
-  narra('A Floresta. A luz entra em fatias entre os troncos. Há pegadas pequenas e outras maiores, todas indo para o leste.'),
-  zack('Não gosto de mata. Mata tem pouco lugar para correr.'),
-  emy('Mata tem lugar para se esconder. É o que eles estão fazendo.'),
-  eu('Três sobreviventes, a Dra. Helena disse. Vamos achá-los antes que as sombras achem.'),
+  narra('A Floresta. A luz entra em fatias entre os troncos e o silêncio é pesado demais. Há pegadas pequenas e outras maiores, todas indo para o leste.'),
+  zack('Mata não tem muro. Se eles vierem, vêm de todo lado.'),
+  emy('Quem anda aqui sabe disso. Quem ainda está vivo sabe se esconder.'),
+  eu('Três sobreviventes, segundo o rádio. Vamos achá-los antes que as sombras achem.'),
 ];
 
 // ---- a Avenida ----
@@ -78,9 +80,36 @@ const search = (id, found, progress) => (story) => {
 const food = (story) => `Comida para a praça: ${foodCount(story)}/${FOOD_NEEDED}.`;
 const medicine = (story) => `Remédio para a praça: ${medicineCount(story)}/${MEDICINE_NEEDED}.`;
 
-// A caixa do Mercado esconde uma sombra: a luta vem antes do achado (scenes/chapter4Script.js, `crateAmbush`).
-export const CRATE_WARN = [narra('Você levanta a tampa da caixa. Debaixo das batatas, a fumaça roxa se enrola... e abre dois olhos.')];
-export const CRATE_FOUND = [narra('Com a sombra no chão, a caixa mostra o que guardava: batata e cebola, já com broto, mas dá para cozinhar.')];
+// Saquear não é passear: os melhores achados têm dono. A luta vem antes do achado (scenes/chapter4Script.js, `lootAmbush`).
+const warn = (text) => [narra(text)];
+export const AMBUSH = {
+  marketCrate: { id: 'food-crate', enemy: 'sombra-fraca', kind: 'food',
+    warn: warn('Você levanta a tampa da caixa. Debaixo das batatas, a fumaça roxa se enrola... e abre dois olhos.'),
+    found: [narra('Com a sombra no chão, a caixa mostra o que guardava: batata e cebola, já com broto, mas dá para cozinhar.')] },
+  marketShelf2: { id: 'food-shelf2', enemy: 'sombra-espreitadora', kind: 'food',
+    warn: warn('A farinha está no fundo da prateleira. Quando você estica a mão, a sombra que dormia ali se desenrola, devagar, juntando Ícor num ponto só.'),
+    found: [narra('Macarrão, farinha, açúcar. O que ela guardava, o Orlando vai transformar em três dias de pão.')] },
+  marketFridge: { id: 'food-fridge', enemy: 'sombra-carapaca', kind: 'food',
+    warn: warn('A geladeira está entreaberta. Atrás dela, uma coisa dura como casco se ergue e bloqueia a porta.'),
+    found: [narra('Queijo curado, ovos e conservas. Alguém os escondeu aqui no primeiro dia, e a sombra ficou de guarda.')] },
+  clinicCabinet2: { id: 'med-cabinet2', enemy: 'sombra-espreitadora', kind: 'med',
+    warn: warn('O armário dos fundos está arranhado por dentro. Quando você gira a chave, a porta bate de volta, e a sombra sai junto.'),
+    found: [narra('Analgésicos, antitérmicos e um estojo de primeiros socorros lacrado. O suficiente para trocar a febre do Seu Mário por sono.')] },
+  clinicFridge: { id: 'med-fridge', enemy: 'sombra-carapaca', kind: 'med',
+    warn: warn('A geladeira de vacinas. Uma carapaça de sombra cobre a porta, como se protegesse o que está dentro.'),
+    found: [narra('A geladeira, desligada, ainda fria por dentro. Quatro frascos de insulina, intactos.')] },
+};
+
+// Um homem de máscara na praça: o herói vê antes de falar.
+export const NOBILIS_SIGHT = [
+  narra('A praça está em silêncio. Ninguém respira alto.'),
+  narra('Diante da torre do relógio, de costas, um homem de casaco vinho e ouro espera. Todas as sombras da praça estão ajoelhadas.'),
+  eu('Isso é ele.'),
+];
+export const NOBILIS_BACK_SIGHT = [
+  narra('Três noites. O relógio marca meia-noite no meio da tarde.'),
+  narra('Ele voltou. De pé, sem sujar o sapato, diante da torre.'),
+];
 
 // ---- sobreviventes: o primeiro encontro, a luta de guarda e o resgate ----
 export const MARTA_MEET = [
@@ -160,17 +189,17 @@ export const LIA_KEEP = [
 
 // ---- as entregas à praça ----
 export const FOOD_DELIVERED = [
-  narra('A praça cheira a sopa pela primeira vez em uma semana. O Orlando mexe a panela com os olhos molhados.'),
-  orlando('Farinha! Vocês não sabem o que fizeram. Amanhã tem pão, e eu vou chorar na massa, e vai ficar melhor por isso.'),
-  helena('Dividi tudo por pessoa. Dá para três dias com folga. Obrigada, de verdade.'),
-  tomas('Menino, a chave do Posto de Saúde estava no meu molho. Eu tinha esquecido. Tome.'),
-  eu('Amanhã eu vou ao Posto.'),
+  narra('Latas, arroz, um saco de farinha: pouca coisa. A praça inteira se aproxima para olhar, calada.'),
+  helena('Dá cinco dias, se a gente racionar. Obrigada.'),
+  orlando('Eu asso o que der. Pão faz as pessoas lembrarem que ainda são pessoas.'),
+  tomas('Menino. A chave do Posto estava no meu molho. Tome. E volte.'),
+  eu('O Posto é o próximo.'),
 ];
 
 export function medDelivered(story) {
   const base = [
-    helena('Insulina, gaze, soro. Meu Deus. Eu achei que ia ter que escolher quem tratar.'),
-    narra('Ela aplica a primeira dose numa senhora deitada num banco, com mãos que tremiam e agora não tremem mais.'),
+    helena('Antibiótico, insulina, gaze. Meu Deus. Eu achei que ia ter que escolher quem deixar morrer.'),
+    narra('O Seu Mário engole o primeiro comprimido às duas da tarde. Às quatro, a febre cede. A Dra. Helena senta no chão e fica um minuto sem falar.'),
     emy('A Vó Nina também melhorou. Abriu o olho e pediu chá.'),
   ];
   const lia = choiceOf(story, 'insulina');
@@ -182,7 +211,7 @@ export function medDelivered(story) {
   return [
     ...base, ...middle,
     tomas('Uma coisa me incomoda, menino. Ontem os ponteiros do relógio andaram duas horas para trás. Do nada.'),
-    helena('E tem gente na mata, ao leste, que a gente nunca viu. Se estão vivos, estão sozinhos.'),
+    helena('E o rádio voltou, mais fraco. Alguém na Mata Velha está morrendo ou desistindo.'),
     eu('Eu vou. A trilha começa no fim da Avenida.'),
   ];
 }
@@ -194,9 +223,9 @@ export function rescueDelivered(story) {
     marta('Ele é pesado demais para carregar, mas eu não solto.'),
     caio(bolinha === 'prometer' ? 'Você prometeu! Mão no peito, lembra?' : 'Mãe, a senhora está me apertando.'),
     alvaro('A mata aguentou dez dias. A praça aguenta mais. Obrigado, garoto.'),
-    orlando('Mais bocas! Bia, a panela grande!'),
-    bia('Já estou com ela! Não estou queimando nada! Ainda!'),
-    helena('Vinte e três na praça agora. E o relógio... parou de andar para trás.'),
+    orlando('Mais bocas. Mais braços para a barricada. Bia, a panela grande.'),
+    bia('Já estou com ela.'),
+    helena('Vinte e três na praça agora. E o relógio parou de andar para trás.'),
     tomas('Hoje faz dez dias. Esse silêncio... eu não gosto.'),
   ];
 }
@@ -281,6 +310,11 @@ const survivor = (id, meet, retry, done) => (story) => {
   return { lines: meet, set: { seen: [...story.seen, `met-${id}`] }, effect: 'guardFight' };
 };
 
+// Achados com guarda: a primeira vez vira luta; depois de vasculhado, só poeira.
+const ambushed = (name) => (story) => (story.seen.includes(AMBUSH[name].id)
+  ? say(narra('Já vasculhado. Só sobrou poeira e o eco dos próprios passos.'))
+  : { lines: AMBUSH[name].warn, effect: 'lootAmbush' });
+
 export const CITY_INTERACTIONS = {
   avenueSign: () => say(narra('Uma placa de rua, torta: "AVENIDA DO LESTE". Embaixo, alguém escreveu a tinta: "SEGUE ATÉ A MATA. NÃO SEGUE SOZINHO."')),
   avenueGateSign: () => say(narra('"AVENIDA DO LESTE: Mercado, Posto de Saúde e a trilha da mata". A corrente do portão está no chão.')),
@@ -289,22 +323,24 @@ export const CITY_INTERACTIONS = {
   avenueFallen: () => ({ lines: FALLEN }),
   bellBig: () => say(narra('O sino do Salão: bronze escuro, rachado de cima a baixo, com um fio vermelho que corre dentro da rachadura. Ele não toca, mas o chão treme como se tivesse acabado de tocar.')),
   bellCrystal: () => say(narra('Um cristal ciano, igual ao do telhado da escola. Frio por dentro, e vivo.')),
+  // Nobilis na praça: a conversa só começa quando o herói fala com ele (as entregas, com a Dra. Helena).
+  nobilisSquare: (story) => (story.ch4Done
+    ? { lines: NOBILIS_BACK, set: { nobilisBack: true, seen: [...story.seen, 'nobilis-back'] }, effect: 'chapter4Return' }
+    : { lines: nobilisArrive(story), set: { ch4Done: true, seen: [...story.seen, 'ch4-nobilis'] }, effect: 'chapter4End' }),
   nobilisTrial: () => ({ lines: [eu('Nobilis. Vamos terminar isso.')], effect: 'bellTrial' }),
   avenueCart: search('food-cart', [narra('Um carrinho largado no meio do caminho. Debaixo da lona, duas latas de feijão e um saco de arroz.')], food),
 
   marketShelf1: search('food-shelf1', [narra('Prateleira de enlatados: milho, ervilha, sardinha. Amassados, mas inteiros.')], food),
-  marketShelf2: search('food-shelf2', [narra('Macarrão, farinha, açúcar. A farinha está no fundo, atrás de uma caixa de sabão.'), eu('O Orlando vai chorar de felicidade.')], food),
+  marketShelf2: ambushed('marketShelf2'),
   marketShelf3: search('food-shelf3', [narra('Biscoito e barras de cereal. Alguém escondeu um pacote debaixo da prateleira e esqueceu.')], food),
-  marketFridge: search('food-fridge', [narra('A geladeira está morna. Dentro, só o que não estraga: queijo curado, ovos e conservas.')], food),
-  marketCrate: (story) => (story.seen.includes('food-crate')
-    ? say(narra('Já vasculhado. Só sobrou poeira.'))
-    : { lines: CRATE_WARN, effect: 'crateAmbush' }),
+  marketFridge: ambushed('marketFridge'),
+  marketCrate: ambushed('marketCrate'),
   marketCounter: () => say(narra('Na gaveta aberta do caixa, um bilhete: "Fui à praça levar o que deu. Quem precisar, pegue. Não deixem a luz acesa. Elas olham." Sem assinatura.')),
 
   clinicCabinet1: search('med-cabinet1', [narra('Armário de remédios. Gaze, atadura, soro e um único frasco de antibiótico.')], medicine),
-  clinicCabinet2: search('med-cabinet2', [narra('Analgésicos, antitérmicos e um estojo de primeiros socorros ainda lacrado.')], medicine),
+  clinicCabinet2: ambushed('clinicCabinet2'),
   clinicDesk: search('med-desk', [narra('Na gaveta da recepção, uma chave. Na etiqueta, a letra da Dra. Helena: "Insulina, geladeira dos fundos".')], medicine),
-  clinicFridge: search('med-fridge', [narra('A geladeira de vacinas, desligada, ainda fria por dentro. Quatro frascos de insulina, intactos.')], medicine),
+  clinicFridge: ambushed('clinicFridge'),
   clinicBed: () => say(narra('Uma maca com lençol branco. Alguém dormiu aqui e se levantou às pressas.')),
   clinicBedLia: (story) => {
     if (story.seen.includes('lia-met')) return say(lia('Vai com cuidado, tá? A vovó disse que você é de verdade.'));
@@ -333,7 +369,7 @@ export const CITY_INTERACTIONS = {
 };
 
 export const CHAPTER4_TALKS = {
-  CH4_CALL, AVENUE_ARRIVE, MARKET_ARRIVE, CLINIC_ARRIVE, FOREST_ARRIVE, FOOD_DELIVERED, NOBILIS_BACK, MOM_WAKE,
+  NOBILIS_SIGHT, NOBILIS_BACK_SIGHT, CH4_CALL, AVENUE_ARRIVE, MARKET_ARRIVE, CLINIC_ARRIVE, FOREST_ARRIVE, FOOD_DELIVERED, NOBILIS_BACK, MOM_WAKE,
   MED_DELIVERED: medDelivered, RESCUE_DELIVERED: rescueDelivered, NOBILIS_ARRIVE: nobilisArrive,
 };
 export const CHAPTER4_SPEAKERS = ['Marta', 'Caio', 'Seu Álvaro', 'Nobilis', 'Lia'];
@@ -349,3 +385,27 @@ export const AFTER_NOBILIS = {
   orlando: [orlando('Se vão me colher, que seja depois do pão de amanhã.')],
   bia: [bia('Eu não tenho medo. Tenho muita vontade de ter medo, mas de outro jeito.')],
 };
+
+// A Dra. Helena cuida da despensa da praça: o pedido e cada entrega acontecem conversando com ela, cara a cara.
+export function helenaStep(story) {
+  const mark = (id) => [...story.seen, id];
+  if (story.ch4Done) return null;
+  if (story.plazaDefended && !story.ch4Open) return { lines: CH4_CALL, set: { ch4Open: true, seen: mark('ch4-call') } };
+  if (!story.ch4Open) return null;
+  if (!story.ch4Food) {
+    return foodCount(story) >= FOOD_NEEDED
+      ? { lines: FOOD_DELIVERED, set: { ch4Food: true, seen: mark('ch4-food') }, effect: 'dayFood' }
+      : say(helena(`A despensa está vazia. Comida só no Mercado, na Avenida do Leste, e a rua é deles. Até agora: ${foodCount(story)}/${FOOD_NEEDED}.`));
+  }
+  if (!story.ch4Med) {
+    return medicineCount(story) >= MEDICINE_NEEDED
+      ? { lines: medDelivered(story), set: { ch4Med: true, seen: mark('ch4-med') }, effect: 'dayMed' }
+      : say(helena(`O Posto de Saúde. O Seu Mário não passa de amanhã sem antibiótico. Até agora: ${medicineCount(story)}/${MEDICINE_NEEDED}.`));
+  }
+  if (!story.ch4Rescued) {
+    return rescuedCount(story) >= RESCUE_NEEDED
+      ? { lines: rescueDelivered(story), set: { ch4Rescued: true, seen: mark('ch4-rescue') }, effect: 'dayRescue' }
+      : say(helena(`O rádio ainda chia, fraco. A Mata Velha, no fim da Avenida. Encontrados: ${rescuedCount(story)}/${RESCUE_NEEDED}.`));
+  }
+  return null;
+}

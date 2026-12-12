@@ -67,6 +67,15 @@ Todo o texto do jogo é em português do Brasil.
     **Selar** (o herói gasta o Ícor, núcleo volta a Quebrado, a mãe acorda), **Abrir** (final ruim: a fenda se escancara) e **Laços** (final verdadeiro, só com 2 ou mais decisões de confiança do capítulo 4:
     mostrar o cartão, dar a insulina à Lia, prometer o Bolinha). Depois do FIM o jogo volta à sala de casa (`ending`, evento `ending-mom`) e segue livre. Zack e Emy entram no Salão.
 
+## Tom: fim do mundo
+
+O mundo é pós-apocalíptico: as sombras dominam a cidade e a praça é o último abrigo. Nada de passeio. Regras que valem para texto e mapas:
+- **Rua e Avenida têm patrulhas** (`patrol` + `needs` em `maps.js`/`cityMaps.js`, filtradas por `withPatrols` em `logic/world.js`). Notam o herói a 2 tiles. Caem por visita (`defeated` zera ao sair da praça) e voltam. Perder uma luta na cidade leva à praça.
+- **Saque tem dono:** comida e remédio melhores ficam atrás de uma sombra (`AMBUSH` em `data/chapter4.js`, `chapter4Script.lootAmbush`): a luta vem antes do achado.
+- **Ninguém fala de longe:** a conversa de grupo (`chat` com `gather`) faz os NPCs andarem até os quatro lados do herói e voltarem (`escapeScript.gatherNpcs`). O pedido e as entregas do capítulo 4 são conversa direta com a Dra. Helena (`helenaStep`, interação `helenaTalk`), e Nobilis só fala quando o herói fala com ele (`nobilisSquare`); a mãe acorda ao falar com ela no sofá (`sofaMom`). No final bom ela fica de pé na sala (`momEnding`).
+- **Cenário:** barricadas, entulho e tambores de fogo (`ruinTextures` em `cityTextures.js`) na rua, na avenida e nos portões da praça.
+- Falas: sem piada, sem exclamação à toa. Escassez, medo e perda aparecem nas conversas.
+
 ## Etapas
 
 Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.

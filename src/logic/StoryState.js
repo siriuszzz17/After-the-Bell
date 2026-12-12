@@ -61,6 +61,8 @@ export function passThrough(story, mapId, door) {
   if (story.coreAwakened && mapId === 'hall' && door.targetMap === 'street') return { ...story, escapedSchool: true };
   // As sombras voltam quando o jogador sai da cidade para os Campos de novo.
   if (mapId === 'street' && door.targetMap === 'wilds') return { ...story, defeated: [] };
+  // A patrulha da cidade volta toda vez que o herói sai do abrigo da praça.
+  if (mapId === 'square' && ['avenue', 'street'].includes(door.targetMap)) return { ...story, defeated: [] };
   return story;
 }
 
@@ -100,28 +102,28 @@ function roofObjective(story, mapId) {
 // O capítulo 4: comida, remédio, sobreviventes e, no fim, Nobilis.
 function ch4Objective(story, mapId) {
   const where = (id, text) => (mapId === id ? text.here : text.go);
-  if (!story.ch4Open) return 'Volte à praça do relógio';
+  if (!story.ch4Open) return 'Fale com a Dra. Helena, na praça';
   if (!story.ch4Food) {
-    if (foodCount(story) >= FOOD_NEEDED) return 'Leve a comida à praça';
+    if (foodCount(story) >= FOOD_NEEDED) return 'Leve a comida à Dra. Helena, na praça';
     return where('market', { here: `Procure comida nas prateleiras (${foodCount(story)}/${FOOD_NEEDED})`, go: `Procure comida no Mercado, na Avenida do Leste (${foodCount(story)}/${FOOD_NEEDED})` });
   }
   if (!story.ch4Med) {
-    if (medicineCount(story) >= MEDICINE_NEEDED) return 'Leve o remédio à praça';
+    if (medicineCount(story) >= MEDICINE_NEEDED) return 'Leve o remédio à Dra. Helena, na praça';
     return `Procure remédio no Posto de Saúde (${medicineCount(story)}/${MEDICINE_NEEDED})`;
   }
   if (!story.ch4Rescued) {
-    if (rescuedCount(story) >= RESCUE_NEEDED) return 'Volte à praça com a boa notícia';
+    if (rescuedCount(story) >= RESCUE_NEEDED) return 'Conte à Dra. Helena, na praça';
     return `Ache os sobreviventes na Floresta (${rescuedCount(story)}/${RESCUE_NEEDED})`;
   }
-  return 'Volte à praça do relógio';
+  return 'Fale com o homem de máscara, diante do relógio';
 }
 
 // Depois de Nobilis: a mãe, o relógio e a conta das noites.
 function afterNobilisGoal(story, goal) {
-  if (!story.momWoke) return 'Veja a sua mãe, em casa';
+  if (!story.momWoke) return 'Veja a sua mãe, no sofá da sala de casa';
   if (story.nobilisBack) return goal;
   const nights = nightsLeft(story);
-  if (nights === 0) return 'Volte à praça do relógio: Nobilis espera';
+  if (nights === 0) return 'Fale com Nobilis, diante do relógio';
   const label = `Nobilis em ${nights} ${nights === 1 ? 'noite' : 'noites'}`;
   return goal ? `${goal} · ${label}` : label;
 }

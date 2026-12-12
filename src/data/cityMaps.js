@@ -18,6 +18,18 @@ function avenueRows() {
 
 const fallen = (type, x, y) => ({ type, x, y, w: 2, interact: 'avenueFallen' });
 
+// Sombras que patrulham a cidade: a rua não é segura. Voltam toda vez que o herói sai da praça.
+// `needs` é o que a história precisa ter para elas existirem (logic/world.js).
+const patrol = (id, enemy, x, y, needs) => ({ type: 'distorted', id, enemy, monster: id, x, y, patrol: true, needs });
+export const AVENUE_PATROL = [
+  patrol('av1', 'sombra-fraca', 6, 9, 'ch4Open'),
+  patrol('av2', 'sombra-espreitadora', 13, 8, 'ch4Open'),
+  patrol('av3', 'sombra-densa', 20, 9, 'ch4Open'),
+  patrol('av4', 'sombra-carapaca', 31, 8, 'ch4Open'),
+  patrol('av5', 'sombra-espreitadora', 42, 9, 'ch4Open'),
+  patrol('av6', 'sombra-carapaca', 51, 8, 'ch4Open'),
+];
+
 export const avenue = createMap({
   outdoor: true,
   rows: avenueRows(),
@@ -36,13 +48,18 @@ export const avenue = createMap({
     ...[[3, 11], [11, 11], [25, 11], [35, 11], [47, 11], [54, 11]].map(([x, y]) => ({ type: 'tree', x, y, w: 2 })),
     ...Array.from({ length: 6 }, (_, i) => ({ type: 'fence', x: 6 + i * 2, y: 13, w: 2 })),
     ...Array.from({ length: 6 }, (_, i) => ({ type: 'fence', x: 40 + i * 2, y: 13, w: 2 })),
-    { type: 'flowers', x: 9, y: 11, solid: false },
-    { type: 'flowers', x: 38, y: 12, solid: false },
+    // O fim do mundo: barricadas meio caídas, entulho e tambores com fogo
+    { type: 'barricade', x: 4, y: 7, w: 2 },
+    { type: 'barricade', x: 23, y: 9, w: 2 },
+    { type: 'barricade', x: 48, y: 7, w: 2 },
+    ...[[11, 9], [29, 8], [37, 9], [44, 7], [52, 9]].map(([x, y]) => ({ type: 'rubble', x, y })),
+    ...[[7, 7], [22, 7], [34, 7], [55, 7]].map(([x, y]) => ({ type: 'fire-barrel', x, y })),
     { type: 'bench', x: 24, y: 10, w: 2, interact: 'bench' },
     { type: 'cart', x: 28, y: 11, w: 2, interact: 'avenueCart' },
     { type: 'car-red', x: 13, y: 10, w: 2, h: 3 },
     { type: 'school-sign', x: 3, y: 10, w: 2, interact: 'avenueSign' },
     { type: 'school-sign', x: 52, y: 10, w: 2, interact: 'forestSign' },
+    ...AVENUE_PATROL,
     fallen('fallen-adult-a', 9, 8),
     fallen('fallen-adult-b', 26, 9),
     fallen('fallen-mate-b', 38, 8),

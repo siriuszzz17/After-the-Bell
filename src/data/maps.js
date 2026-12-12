@@ -137,6 +137,12 @@ export const MAPS = {
       ...Array.from({ length: 8 }, (_, i) => ({ type: 'fence', x: i * 2, y: 14, w: 2 })),
       ...Array.from({ length: 9 }, (_, i) => ({ type: 'fence', x: 22 + i * 2, y: 14, w: 2 })),
 
+      // Patrulha: depois que a farm abre, a rua da cidade também é deles.
+      ...[['st1', 'sombra-fraca', 10, 8], ['st2', 'sombra-densa', 27, 9], ['st3', 'sombra-fraca', 18, 12]].map(([id, enemy, x, y]) => ({
+        type: 'distorted', id, enemy, monster: id, x, y, patrol: true, needs: 'farmOpen',
+      })),
+      ...[[11, 10], [24, 12], [33, 10]].map(([x, y]) => ({ type: 'rubble', x, y })),
+      ...[[9, 10], [29, 10]].map(([x, y]) => ({ type: 'fire-barrel', x, y })),
       { type: 'car-red', x: 17, y: 1, w: 2, h: 3 },
       { type: 'car-white', x: 19, y: 4, w: 2, h: 3 },
       ...[10, 11, 12, 13, 14].flatMap((y) => [16, 21].map((x) => ({ type: 'bush', x, y }))),

@@ -107,6 +107,12 @@ export const square = createMap({
     ...FALLEN_IN_SQUARE.map(([who, x, y]) => ({ type: `fallen-${who}`, x, y, w: 2, interact: 'squareFallen' })),
     { type: 'cat', x: 11, y: 8, interact: 'cat' },
     { type: 'school-sign', x: 27, y: 6, w: 2, interact: 'avenueGateSign' },
+    // A barricada da praça: o último abrigo. Marcas de garra e tambores de fogo nos portões.
+    { type: 'barricade', x: 27, y: 12, w: 2 },
+    { type: 'barricade', x: 20, y: 1, w: 2 },
+    { type: 'barricade', x: 7, y: 2, w: 2 },
+    ...[[26, 7], [26, 11], [15, 2], [20, 3]].map(([x, y]) => ({ type: 'fire-barrel', x, y })),
+    ...[[4, 7], [3, 16]].map(([x, y]) => ({ type: 'rubble', x, y })),
   ],
   doors: [
     ...Array.from({ length: GATE.w }, (_, i) => ({ x: GATE.x + i, y: 0, targetMap: 'street', targetX: GATE.streetX + i, targetY: 13, facingDirection: 'up' })),

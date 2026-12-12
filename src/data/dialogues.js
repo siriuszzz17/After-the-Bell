@@ -1,6 +1,6 @@
 import { CHAPTER_INTERACTIONS, CHAPTER_TALKS } from './chapter.js';
 import { FINALE_TALKS, MOM_ENDING } from './finale.js';
-import { AFTER_NOBILIS, CHAPTER4_TALKS, CITY_INTERACTIONS } from './chapter4.js';
+import { helenaStep, MOM_WAKE, AFTER_NOBILIS, CHAPTER4_TALKS, CITY_INTERACTIONS } from './chapter4.js';
 const eu = (text) => ({ speaker: 'Você', text });
 const mae = (text) => ({ speaker: 'Mãe', text });
 const narra = (text) => ({ text });
@@ -625,6 +625,23 @@ export const LIMBO_LINES = [
   { speaker: 'Reflexo', text: 'Com o que você vai precisar ser para continuar de pé. Volta. Eles precisam de você inteiro.' },
 ];
 export const LIMBO_BACK = 'O ar volta de uma vez. O coração aos poucos desacelera.';
+
+// A Dra. Helena conduz o capítulo 4: o pedido e as entregas são conversa direta com ela.
+{
+  const before = INTERACTIONS.helenaTalk;
+  INTERACTIONS.helenaTalk = (story) => helenaStep(story) ?? before(story);
+}
+
+// A mãe: acorda por um instante depois de Nobilis, e no final bom está de pé na sala.
+{
+  const sofaBefore = INTERACTIONS.sofaMom;
+  INTERACTIONS.sofaMom = (story) => {
+    if (story.ending === 'abrir') return { lines: MOM_ENDING.abrir };
+    if (story.ch4Done && !story.momWoke) return { lines: MOM_WAKE, set: { momWoke: true } };
+    return sofaBefore(story);
+  };
+  INTERACTIONS.momEnding = (story) => ({ lines: MOM_ENDING[story.ending] ?? MOM_ENDING.selar });
+}
 
 // Depois de Nobilis, a praça só fala dele.
 for (const id of Object.keys(AFTER_NOBILIS)) {

@@ -111,7 +111,9 @@ export const wildsScript = {
     this.say(LOST_BATTLE, () => {
       this.cameras.main.fadeOut(400);
       this.cameras.main.once('camerafadeoutcomplete', () => {
-        const back = this.mapId === 'forest' ? { mapId: 'forest', ...FOREST_ENTRY, facing: 'right' } : { mapId: 'wilds', x: WILDS_ENTRY.x, y: WILDS_ENTRY.y, facing: 'left' };
+        const city = ['street', 'avenue', 'market', 'clinic'].includes(this.mapId);
+        const back = city ? { mapId: 'square', x: 14, y: 7, facing: 'down' }
+          : this.mapId === 'forest' ? { mapId: 'forest', ...FOREST_ENTRY, facing: 'right' } : { mapId: 'wilds', x: WILDS_ENTRY.x, y: WILDS_ENTRY.y, facing: 'left' };
         this.scene.restart(back);
       });
     });

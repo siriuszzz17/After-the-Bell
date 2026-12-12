@@ -99,14 +99,35 @@ export const escapeScript = {
 
   // Uma conversa do grupo, sem perigo.
   // `set` muda a história quando a conversa termina; `then` chama um método do MapScene em vez de retomar.
-  chat({ id, lines, set, then }) {
+  // `gather`: quem fala vem até o herói (ninguém conversa gritando do outro lado da praça) e volta ao lugar depois.
+  chat({ id, lines, set, then, gather = [] }) {
     this.setStory(completeEvent(this.story, id));
-    this.time.delayedCall(700, () =>
+    const back = this.gatherNpcs(gather);
+    this.time.delayedCall(back ? 1000 : 700, () =>
       this.say(typeof TALKS[lines] === 'function' ? TALKS[lines](this.story) : TALKS[lines], () => {
+        back?.();
         if (set) this.setStory({ ...this.story, ...set });
         if (then) this[then]();
         else this.resume();
       }));
+  },
+
+  // Os NPCs listados andam até os quatro lados do herói. Devolve a função que os manda de volta (ou null).
+  gatherNpcs(ids) {
+    const sides = [[1, 0, 'left'], [-1, 0, 'right'], [0, -1, 'down'], [0, 1, 'up']];
+    const homes = [];
+    ids.filter((id) => this.npcs.has(id)).forEach((id, i) => {
+      const sprite = this.npcs.get(id);
+      const [dx, dy, face] = sides[i % sides.length];
+      const [x, y] = feet(this.player.x + dx, this.player.y + dy);
+      homes.push({ sprite, x: sprite.x, y: sprite.y, depth: sprite.depth });
+      sprite.setTexture(`${id}-${face}-0`).setDepth((this.player.y + dy + 1) * TILE);
+      this.tweens.add({ targets: sprite, x, y, duration: 650, ease: 'Sine.easeInOut' });
+    });
+    if (!homes.length) return null;
+    return () => homes.forEach(({ sprite, x, y, depth }) => {
+      this.tweens.add({ targets: sprite, x, y, duration: 650, ease: 'Sine.easeInOut', onComplete: () => sprite.setDepth(depth) });
+    });
   },
 
   ambush({ id, lines }) {

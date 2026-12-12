@@ -43,7 +43,7 @@ describe('chapter 3: the roof', () => {
     const back = { ...farm, schoolOpen: true, roofDone: true, seen: ['square-arrive', 'square-awake', 'school-call'] };
     expect(pendingEvent(mapFor('square', back), at(14, 7), back)?.id).toBe('square-defend');
     const won = { ...back, plazaDefended: true };
-    expect(pendingEvent(mapFor('square', won), at(14, 7), won)?.id).toBe('ch4-call');
+    expect(pendingEvent(mapFor('square', won), at(14, 7), won)).toBeFalsy();
   });
 
   it('has every line and interaction the chapter calls by name', () => {
