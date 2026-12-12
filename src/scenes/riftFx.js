@@ -15,15 +15,30 @@ const PANE = [
 
 const xy = ([x, y]) => ({ x, y });
 
+// Vidro quebrado: raios que seguem além dos anéis, poucas pontes entre eles (teia fecha o círculo,
+// vidro não) e alguns cacos que já saíram do plano e pegam outra luz.
 function web(g, lines, width, color, alpha) {
+  const { rays, rings } = lines;
+  rings[0].forEach((a, k) => {
+    if (k % 3) return;
+    const b = rings[1]?.[(k + 1) % rays.length];
+    if (b) g.fillStyle(color, alpha * 0.22).fillTriangle(a[0], a[1], b[0], b[1], rays[(k + 1) % rays.length][1][0], rays[(k + 1) % rays.length][1][1]);
+  });
+  rays.forEach((path, i) => {
+    const [a, b] = [path.at(-2), path.at(-1)];
+    const reach = 1.4 + (i % 4) * 0.45;
+    g.lineStyle(width, color, alpha).strokePoints(path.map(xy));
+    g.lineStyle(Math.max(1, width - 1), color, alpha * 0.55);
+    g.lineBetween(b[0], b[1], b[0] + (b[0] - a[0]) * reach, b[1] + (b[1] - a[1]) * reach + (i % 2 ? 7 : -7));
+  });
   g.lineStyle(width, color, alpha);
-  for (const path of lines.rays) g.strokePoints(path.map(xy));
-  lines.rings.forEach((ring, i) => {
-    // anéis quebrados: vidro não faz círculo inteiro
+  rings.forEach((ring, i) => {
     for (let k = 0; k < ring.length; k++) {
-      if ((k + i) % 4 === 0) continue;
+      if ((k * 5 + i * 3) % 7 > 2) continue;
       const [a, b] = [ring[k], ring[(k + 1) % ring.length]];
-      g.lineBetween(a[0], a[1], b[0], b[1]);
+      // cada ponte sai torta, para o anel seguinte
+      const end = rings[i + 1] && k % 2 ? rings[i + 1][(k + 1) % ring.length] : b;
+      g.lineBetween(a[0], a[1], end[0], end[1]);
     }
   });
 }
@@ -75,17 +90,21 @@ export function drawVoid(g, crack, { open, eye, grip }, time) {
   drawEye(g, eye, time);
 
   // dedos longos saindo do escuro e agarrando a borda
-  for (const [index, side, length] of [[3, -1, 46], [4, -1, 58], [5, -1, 40], [7, 1, 52], [8, 1, 62], [9, 1, 38]]) {
+  for (const [index, side, length] of [[3, -1, 52], [6, -1, 44], [4, 1, 56], [8, 1, 48]]) {
     if (grip <= 0) break;
     const base = side < 0 ? rim[index] : rim[rim.length - 1 - index];
     const reach = length * grip * (0.94 + Math.sin(time / 340 + index) * 0.06);
-    const knuckle = { x: base.x + side * reach * 0.62, y: base.y - 9 };
-    const tip = { x: base.x + side * reach, y: base.y + 12 };
-    g.fillStyle(0x05010c, 1);
-    g.fillTriangle(base.x, base.y - 7, base.x, base.y + 7, knuckle.x, knuckle.y);
-    g.fillTriangle(knuckle.x, knuckle.y - 4, knuckle.x, knuckle.y + 4, tip.x, tip.y);
-    g.fillCircle(knuckle.x, knuckle.y, 4);
-    g.lineStyle(1, 0x7b3fb8, 0.8).strokePoints([{ x: base.x, y: base.y - 7 }, knuckle, tip]);
+    // três dedos por mão, com garra
+    for (const [lift, curl, scale] of [[-10, -8, 0.82], [1, -13, 1], [12, -5, 0.7]]) {
+      const root = { x: base.x, y: base.y + lift * 0.6 };
+      const knuckle = { x: root.x + side * reach * scale * 0.6, y: root.y + curl };
+      const tip = { x: root.x + side * reach * scale, y: root.y + 14 };
+      g.fillStyle(0x05010c, 1);
+      g.fillTriangle(root.x, root.y - 6, root.x, root.y + 6, knuckle.x, knuckle.y);
+      g.fillTriangle(knuckle.x, knuckle.y - 5, knuckle.x, knuckle.y + 5, tip.x, tip.y);
+      g.fillCircle(knuckle.x, knuckle.y, 4.5);
+      g.lineStyle(1.5, 0x9a58d8, 0.9).strokePoints([{ x: root.x, y: root.y - 6 }, knuckle, tip]);
+    }
   }
 
   // o escuro escorre sobre a cidade

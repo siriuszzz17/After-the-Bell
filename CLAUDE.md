@@ -332,3 +332,8 @@ As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite nã
 - `tests/`: um arquivo por assunto (audio, battle, save, arcs, chapter, chapter3, wilds, elder, quests, followers, maps, wisps etc.).
 - `docs/superpowers/plans/`: planos das etapas.
 - `.github/workflows/pages.yml`: publicação.
+
+## Expressões dos retratos
+
+`logic/faces.js`: marcas como `{triste}` ou `{medo}` dentro do texto da fala trocam o rosto dali em diante, enquanto o texto é digitado; a marca não aparece. Sem marca, o rosto é **neutro** (ninguém sorri sem a fala pedir). Toda fala nova deve ser marcada; `tests/faces.test.js` recusa nome que não existe.
+Rostos: `neutro`, `sorriso`, `feliz`, `triste`, `choro`, `preocupado`, `medo`, `susto`, `serio`, `raiva`, `dor` (desenho em `EXPRESSIONS`, `charArt.js`). O retrato pisca e mexe a boca (`UIScene.animateFace`). Limbo e quadros da `StoryScene` não usam marcas.
