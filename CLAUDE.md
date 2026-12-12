@@ -200,6 +200,14 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
   `relampago` Faísca Seca (paralisa), `vento` Corte de Vento (esquiva). `AFFINITY_INFO` traz o texto da escolha.
 - Menu de pausa (`PauseScene`) e inventário (`InventoryScene`) abrem por cima do mapa, que fica parado e volta de onde parou.
 
+## Cheats (só para testar)
+
+Aba **Cheats (teste)** no menu de pausa (`Esc`): `CheatsScene` + `logic/cheats.js` (sem Phaser, testado em `tests/cheats.test.js`). Dá Ícor (+500, +5000), sobe o núcleo uma classe sem cobrar,
+cumpre as missões do refino, pula a história até a farm e o capítulo 3 (com o Cristal Ciano), entrega um de cada item, troca a afinidade, escolhe a velocidade do jogo (1x, 2x, 3x, 5x;
+`main.js` ajusta `tweens.timeScale` e `time.timeScale` de todas as cenas), liga vida e foco infinitos e golpe que mata na hora (`applyBattleCheats` na `BattleScene`), arma o limbo e
+teleporta para oito lugares. O estado dos toggles fica em `registry.cheats` e **não vai para o save** (o que muda história e núcleo vai). **Antes de publicar para jogadores,
+troque `CHEATS_ENABLED` para `false` em `logic/cheats.js`**: a aba some do menu.
+
 ## Missões do refino (do Neutro em diante)
 
 O refino é uma **missão secundária constante**: antes de Ícor e item, o velho cobra missões (`src/data/sideQuests.js`, `logic/quests.js`: `questDone`, `questLabel`, `sideQuestsOf`).

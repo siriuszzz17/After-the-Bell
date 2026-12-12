@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { POWERS } from '../data/powers.js';
 import { LIMBO_BACK, LIMBO_BEAT } from '../data/dialogues.js';
+import { applyBattleCheats } from '../logic/cheats.js';
 import { addStrike } from '../logic/limbo.js';
 import { castPower } from './powerFx.js';
 import { createBattle, enemyAct, playerAct, timingMultiplier } from '../logic/battle.js';
@@ -31,7 +32,7 @@ export class BattleScene extends Phaser.Scene {
   create({ enemy, stage, look, affinity = null, onDone }) {
     audio.play('battleStart');
     audio.ambienceLevel(0.25);
-    this.logic = createBattle(stage, enemy, affinity);
+    this.logic = applyBattleCheats(createBattle(stage, enemy, affinity), this.cheats());
     this.menu = affinity ? ['Onda de Energia', POWERS[affinity].name, 'Defender', 'Fugir'] : MENU;
     this.kind = 'wave';
     this.onDone = onDone;
@@ -210,6 +211,7 @@ export class BattleScene extends Phaser.Scene {
     this.setMenuVisible(false);
     const before = this.logic.enemy.hp;
     const hpBefore = this.logic.player.hp;
+    this.logic = applyBattleCheats(this.logic, this.cheats());
     const result = playerAct(this.logic, action, { timing });
     this.logic = result.state;
     this.say(result.lines.join(' '));
@@ -278,6 +280,11 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
+  // Atalhos de teste da aba Cheats (vida e foco cheios, inimigo cai com um golpe).
+  cheats() {
+    return this.registry.get('cheats') ?? {};
+  }
+
   shield() {
     const ring = this.add.graphics().setDepth(5);
     ring.lineStyle(4, 0x9fe0d0, 0.9).strokeEllipse(HERO.x, HERO.y - 70, 150, 190);
@@ -289,7 +296,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.logic.over) return this.finish();
     const before = this.logic.player.hp;
     const result = enemyAct(this.logic);
-    this.logic = result.state;
+    this.logic = applyBattleCheats(result.state, this.cheats());
     this.say(result.lines.join(' '));
     audio.play('foeAttack');
     this.fly({ x: FOE.x - 30, y: FOE.y - 100 }, { x: HERO.x, y: HERO.y - 90 }, 0x8a3a6a, 12, () => {

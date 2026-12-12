@@ -9,6 +9,7 @@ import { CutsceneScene } from './scenes/CutsceneScene.js';
 import { MapScene } from './scenes/MapScene.js';
 import { InventoryScene } from './scenes/InventoryScene.js';
 import { LimboScene } from './scenes/LimboScene.js';
+import { CheatsScene } from './scenes/CheatsScene.js';
 import { PauseScene } from './scenes/PauseScene.js';
 import { PortraitScene } from './scenes/PortraitScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
@@ -41,7 +42,16 @@ const game = new Phaser.Game({
   roundPixels: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   // A ordem importa: o minigame cobre o mapa e a UI desenha por cima de tudo.
-  scene: [BootScene, TitleScene, MapScene, CutsceneScene, ChannelingScene, BattleScene, AffinityScene, PortraitScene, UIScene, PauseScene, InventoryScene, LimboScene],
+  scene: [BootScene, TitleScene, MapScene, CutsceneScene, ChannelingScene, BattleScene, AffinityScene, PortraitScene, UIScene, PauseScene, InventoryScene, LimboScene, CheatsScene],
+});
+
+// Cheat de velocidade (aba Cheats): acelera tweens e relógios de todas as cenas, sem mexer no som.
+game.events.on(Phaser.Core.Events.PRE_STEP, () => {
+  const speed = game.registry.get('cheats')?.speed ?? 1;
+  for (const scene of game.scene.scenes) {
+    if (scene.tweens) scene.tweens.timeScale = speed;
+    if (scene.time) scene.time.timeScale = speed;
+  }
 });
 
 mountTouchControls();

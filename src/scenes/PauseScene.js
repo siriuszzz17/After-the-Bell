@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import { arcOf } from '../logic/arcs.js';
+import { CHEATS_ENABLED } from '../logic/cheats.js';
 import { describeSave } from '../logic/saveGame.js';
 import { audio } from '../audio/index.js';
 import { PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
 
 const BOX = { x: 150, y: 56, w: 340, h: 400 };
-const ROW = { y: 216, step: 40 };
+const ROW = { y: 204, step: 36 };
 const hour = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 // Menu de pausa (Esc): continuar, salvar na hora, ligar ou desligar o som e voltar ao título.
@@ -33,7 +34,7 @@ export class PauseScene extends Phaser.Scene {
       fontFamily: FONT, fontSize: '19px', color: TEXT.dim,
     }).setOrigin(0.5);
 
-    this.texts = [0, 1, 2, 3, 4].map((i) =>
+    this.texts = this.items.map((_, i) =>
       this.add.text(BOX.x + 62, ROW.y + i * ROW.step - 14, '', { fontFamily: FONT, fontSize: '30px', color: TEXT.cream }));
     this.pointer = this.add.triangle(BOX.x + 38, ROW.y, 0, 0, 12, 7, 0, 14, PAL.gold).setOrigin(0);
     this.note = this.add.text(320, BOX.y + BOX.h - 28, '', { fontFamily: FONT, fontSize: '21px', color: TEXT.mint }).setOrigin(0.5);
@@ -56,6 +57,7 @@ export class PauseScene extends Phaser.Scene {
     return [
       { id: 'resume', label: 'Continuar' },
       { id: 'inventory', label: 'Inventário' },
+      ...(CHEATS_ENABLED ? [{ id: 'cheats', label: 'Cheats (teste)' }] : []),
       { id: 'save', label: 'Salvar jogo' },
       { id: 'sound', label: audio.muted ? 'Som: desligado' : 'Som: ligado' },
       { id: 'title', label: 'Voltar ao título' },
@@ -86,6 +88,7 @@ export class PauseScene extends Phaser.Scene {
     if (id === 'resume') return this.resume();
     if (id === 'sound') return audio.toggleMute();
     if (id === 'inventory') return this.inventory(false);
+    if (id === 'cheats') return this.cheats();
     audio.play('menuSelect');
     if (id === 'save') return this.save();
     this.leave();
@@ -102,6 +105,24 @@ export class PauseScene extends Phaser.Scene {
         this.scene.setVisible(true);
         this.scene.resume();
         if (direct) this.resume();
+      },
+    });
+  }
+
+  // A aba de cheats abre por cima; o menu espera parado. Ao ir para outro lugar, fecha tudo.
+  cheats() {
+    this.scene.pause();
+    this.scene.setVisible(false);
+    this.scene.launch('cheats', {
+      from: this.from,
+      onClose: ({ closeAll }) => {
+        this.scene.setVisible(true);
+        this.scene.resume();
+        if (closeAll) {
+          this.closing = true;
+          this.scene.setVisible(true, 'ui');
+          this.scene.stop();
+        }
       },
     });
   }
