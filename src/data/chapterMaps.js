@@ -77,6 +77,8 @@ function squareRows() {
       const inside = x >= 3 && x <= 26 && y >= 2 && y <= 17;
       // A Rua da Praça entra por cima, quatro tiles de largura, igual à estrada que sai da rua.
       if (x >= GATE.x && x < GATE.x + GATE.w && y <= 2) return 'p';
+      // A saída leste: uma faixa de pedra até a Avenida do Leste (a porta fica na borda do mapa).
+      if (x >= 27 && y >= 8 && y <= 10) return 'p';
       if (!inside) return 'g';
       const edge = x === 3 || x === 26 || y === 2 || y === 17;
       return edge ? 's' : 'p';
@@ -104,9 +106,11 @@ export const square = createMap({
     ...[[1, 8], [10, 4], [18, 16], [26, 10]].map(([x, y]) => ({ type: 'flowers', x, y, solid: false })),
     ...FALLEN_IN_SQUARE.map(([who, x, y]) => ({ type: `fallen-${who}`, x, y, w: 2, interact: 'squareFallen' })),
     { type: 'cat', x: 11, y: 8, interact: 'cat' },
+    { type: 'school-sign', x: 27, y: 6, w: 2, interact: 'avenueGateSign' },
   ],
   doors: [
     ...Array.from({ length: GATE.w }, (_, i) => ({ x: GATE.x + i, y: 0, targetMap: 'street', targetX: GATE.streetX + i, targetY: 13, facingDirection: 'up' })),
+    ...[8, 9, 10].map((y, i) => ({ x: 29, y, targetMap: 'avenue', targetX: 1, targetY: 7 + i, facingDirection: 'right', requires: ['ch4Open'] })),
     { x: 13, y: 5, targetMap: 'clocktower', targetX: 4, targetY: 8, facingDirection: 'up' },
     { x: 14, y: 5, targetMap: 'clocktower', targetX: 5, targetY: 8, facingDirection: 'up' },
   ],

@@ -14,6 +14,11 @@ export const BUSTS = {
   helena: { skin: '#e4b894', shade: '#c9967a', hair: '#3a2a30', light: '#5a4a52', style: 'long', eye: '#3a2a22', brow: '#3a2a30', shirt: '#e9ecef', trim: '#4f7d9a', mood: 'soft', glasses: true },
   orlando: { skin: '#e8b48c', shade: '#cf946c', hair: '#4a3328', light: '#6a4a3a', style: 'spiky', eye: '#3a2a22', brow: '#3a2418', shirt: '#f1f0ea', trim: '#c8504a', mood: 'smile', apron: true },
   bia: { skin: '#f2c8a6', shade: '#dba583', hair: '#8a4a2a', light: '#aa6a42', style: 'ponytail', eye: '#3a2a22', brow: '#7a3e22', shirt: '#d98c4a', trim: '#f1f0ea', mood: 'smile' },
+  marta: { skin: '#e4b894', shade: '#c9967a', hair: '#5a3a2a', light: '#7a5a42', style: 'long', eye: '#3a2a22', brow: '#4a2e22', shirt: '#7a9a6a', trim: '#f2e3c6', mood: 'soft' },
+  caio: { skin: '#f4cfb0', shade: '#deae8c', hair: '#2f2a22', light: '#4a4234', style: 'shaggy', eye: '#2a2a3a', brow: '#2f2a22', shirt: '#d9684a', trim: '#f1f0ea', mood: 'soft' },
+  alvaro: { skin: '#d6ad88', shade: '#b98e6c', hair: '#9a9aa4', light: '#c2c2ca', style: 'old', eye: '#3a3040', brow: '#8a8a94', shirt: '#8a4a3a', trim: '#c9a14a', mood: 'grim', beard: true },
+  // Nobilis: pálido, olhar dourado e calmo, cabelo preto comprido; sorri pouco e só com a boca.
+  nobilis: { skin: '#e9dcd8', shade: '#c9b7b4', hair: '#14101c', light: '#2e2840', style: 'long', eye: '#c4a24a', brow: '#14101c', shirt: '#4a1f3d', trim: '#d4a84a', mood: 'grim' },
   elder: { skin: '#d9b99c', shade: '#b99878', hair: '#c9c5d0', light: '#e8e5ee', style: 'old', eye: '#4a3a30', brow: '#aaa6b4', shirt: '#6b5a4a', trim: '#a89a85', mood: 'grim', beard: true, veins: true },
 };
 
@@ -197,4 +202,5 @@ export function bustTextures(scene) {
 // Quem fala em cada fala (o nome que aparece na caixa) e o busto dele.
 export const BUST_OF = { Você: 'hero', Zack: 'zack', Emy: 'emy', Mãe: 'mom', Professora: 'teacher', '???': 'elder',
   Davi: 'davi', 'Seu Tomás': 'tomas', 'Dra. Helena': 'helena', Orlando: 'orlando', Bia: 'bia',
+  Marta: 'marta', Caio: 'caio', 'Seu Álvaro': 'alvaro', Nobilis: 'nobilis',
 };

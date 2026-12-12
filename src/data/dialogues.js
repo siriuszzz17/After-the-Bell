@@ -1,4 +1,5 @@
 import { CHAPTER_INTERACTIONS, CHAPTER_TALKS } from './chapter.js';
+import { AFTER_NOBILIS, CHAPTER4_TALKS, CITY_INTERACTIONS } from './chapter4.js';
 const eu = (text) => ({ speaker: 'Você', text });
 const mae = (text) => ({ speaker: 'Mãe', text });
 const narra = (text) => ({ text });
@@ -20,6 +21,9 @@ export const DOOR_HINTS = {
   dayTwo: [eu('Agora não. Primeiro a escola.')],
   reunited: [eu('Ainda é cedo para visitas. A escola me espera.')],
   plazaOpen: [eu('Antes da praça, eu quero ver a casa do Zack e a da Emy. Eles me esperam.')],
+  ch4Open: [eu('Antes de ir longe, preciso saber o que a praça precisa.')],
+  ch4Food: [eu('Primeiro a comida da praça. O Posto de Saúde fica para depois.')],
+  ch4Med: [eu('A mata espera. O remédio da Dra. Helena vem antes.')],
 };
 
 // Cada interação recebe o estado narrativo e devolve as falas e o que muda.
@@ -36,6 +40,7 @@ const echo = (n, lines) => (story) =>
 
 export const INTERACTIONS = {
   ...CHAPTER_INTERACTIONS,
+  ...CITY_INTERACTIONS,
   wardrobe: (story) =>
     getDressed(story, [
       narra('Você veste o uniforme da escola.'),
@@ -599,7 +604,7 @@ export const PORTRAIT_TEXT = {
 // Falas que os acontecimentos do mapa chamam pelo nome.
 export const TALKS = {
   FIRST_AMBUSH, CORNERED, AWAKENED, FINALE, STREET_LOOK, STREET_SENTINEL, STREET_CROSS,
-  GUARDIAN_CORNERED, AFTER_GUARDIAN, HOME_ARRIVE, NIGHT_START, ...CHAPTER_TALKS,
+  GUARDIAN_CORNERED, AFTER_GUARDIAN, HOME_ARRIVE, NIGHT_START, ...CHAPTER_TALKS, ...CHAPTER4_TALKS,
 };
 
 // O limbo, no 15º golpe: o coração bate na cabeça e o protagonista cai diante do próprio reflexo.
@@ -618,3 +623,9 @@ export const LIMBO_LINES = [
   { speaker: 'Reflexo', text: 'Com o que você vai precisar ser para continuar de pé. Volta. Eles precisam de você inteiro.' },
 ];
 export const LIMBO_BACK = 'O ar volta de uma vez. O coração aos poucos desacelera.';
+
+// Depois de Nobilis, a praça só fala dele.
+for (const id of Object.keys(AFTER_NOBILIS)) {
+  const before = INTERACTIONS[`${id}Talk`];
+  INTERACTIONS[`${id}Talk`] = (story) => (story.ch4Done ? { lines: AFTER_NOBILIS[id] } : before(story));
+}

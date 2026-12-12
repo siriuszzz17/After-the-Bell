@@ -49,6 +49,13 @@ Todo o texto do jogo é em português do Brasil.
     fim do capítulo 3 (`plazaDefended`). O velho reage ao cristal (`elder-crystal`). O cristal fica sobre a marca do sino (sem colisão): `targetOf` dá prioridade ao que tem colisão, senão a marca roubaria o `E`. O homem sem rosto continua só gancho (a silhueta, o dedo nos lábios).
     Ninguém sabe quem deixou o cristal: o autor decide.
 
+16. **Os dias contados (capítulo 4):** com a praça defendida (`plazaDefended`), a praça pede comida, remédio e sobreviventes (`ch4Open`). A saída **leste da praça**
+    leva à **Avenida do Leste** (`avenue`, `data/cityMaps.js`): **Mercado** (comida, 5 buscas no total com o carrinho da Avenida), **Posto de Saúde** (remédio, 3 de 4 buscas; abre com `ch4Food`)
+    e a trilha da **Floresta** (`forest`, `data/forest.js`, 64x48 por semente; abre com `ch4Med`) com três sobreviventes: Marta, Caio (filho dela) e o Seu Álvaro, no acampamento.
+    Cada entrega dispara ao entrar na praça (`ch4-food`, `ch4-med`, `ch4-rescue`) com cartão "Dia 5/6/7". Depois chega **Nobilis**, o vilão principal (pálido, casaco vinho e ouro,
+    educado e ameaçador): dá **três luas** e exige o portador do núcleo diante do relógio (`ch4Done`, "Fim do Capítulo 4: O Convidado"). Textos em `data/chapter4.js`, cena em `scenes/chapter4Script.js`.
+    Nobilis ainda não luta: o autor define o que ele é, o que quer e o que acontece depois das três luas.
+
 ## Etapas
 
 Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
@@ -64,18 +71,19 @@ Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
 | 7 | Revisão visual: UI unificada, luz e detalhes nas cenas 2D | implementada, aguarda teste |
 | 8 | Refino grátis, afinidades e poderes, lições do velho, capítulo 2 (volta, praça, torre), detalhe e vida nos personagens | implementada, aguarda teste |
 | 9 | Polimento de ritmo e história do poder, controles de toque, capítulo 3 (escola, telhado, Cristal Ciano, defesa da praça) | implementada, aguarda teste |
+| 10 | Capítulo 4: Avenida do Leste, Mercado, Posto de Saúde, Floresta e acampamento, comida/remédio/sobreviventes, chegada de Nobilis | implementada, aguarda teste |
 | extra | Som procedural, fiapos de Ícor em quem está desmaiado, publicação no GitHub Pages | feito, aguarda teste |
 
 Atalhos de teste (só com `npm run dev`): `?cena=rua`, `escola`, `sala`, `janela`, `fenda`, `fuga`, `despertar`,
 `volta`, `guardiao`, `casa`, `noite`, `campos`, `velho` (já com os 3 Ecos), `espelho`; etapa 8: `treino`, `afinidade`, `ritual2`, `retorno`,
-`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`.
+`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`; etapa 10: `avenida`, `mercado`, `posto`, `floresta`, `acampamento`, `nobilis`.
 Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para trocar a classe do núcleo
 (ex.: `?cena=espelho&nucleo=puro`).
 
 ## Stack
 
 - Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
-- Testes com Vitest 5 (`npm test`: 24 arquivos, 269 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Testes com Vitest 5 (`npm test`: 29 arquivos, 322 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
 - Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
   em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
 - `window.game` e `window.audio` só existem com `npm run dev`.
@@ -172,7 +180,7 @@ Vale a regra visual: poucas partículas, nada que ofusque.
 `src/logic/StoryState.js` guarda `isDressed`, `talkedToMom`, `hasAteBreakfast`, `isSeated`, `riftOpened`, `coreAwakened`,
 `escapedSchool`, `foundMom`, `carriedMom`, `night`, `talkedZack`, `talkedEmy`, `meditated`, `dayTwo`, `metElder`,
 `homeward` (o velho mandou voltar), `reunited`, `zackVisited`, `emyVisited`, `plazaOpen`, `towerDone`, `farmOpen`, `schoolOpen`, `roofDone`, `plazaDefended`,
-`kills` (sombras derrubadas por tipo desde que a farm abriu), `strikes` (golpes dados em todas as lutas), `defeated` (sombras derrubadas na visita atual aos Campos) e `seen` (acontecimentos já disparados, inclusive `eco-1..3`).
+`ch4Open`, `ch4Food`, `ch4Med`, `ch4Rescued`, `ch4Done` (capítulo 4; comida, remédio e resgates contam pelos ids `food-*`, `med-*`, `rescue-*` em `seen`), `kills` (sombras derrubadas por tipo desde que a farm abriu), `strikes` (golpes dados em todas as lutas), `defeated` (sombras derrubadas na visita atual aos Campos) e `seen` (acontecimentos já disparados, inclusive `eco-1..3`).
 `passThrough` muda a história ao cruzar uma porta (sair da escola marca `escapedSchool`; ir da rua aos Campos zera `defeated`).
 O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 

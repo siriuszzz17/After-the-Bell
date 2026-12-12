@@ -122,7 +122,7 @@ describe('the writing of the chapter', () => {
 
   it('calls only event handlers that exist', () => {
     // Os scripts importam Phaser, então só olhamos o texto deles em busca do método.
-    const source = ['chapterScript', 'escapeScript'].map((f) => readFileSync(`src/scenes/${f}.js`, 'utf8')).join('\n');
+    const source = ['chapterScript', 'chapter4Script', 'escapeScript'].map((f) => readFileSync(`src/scenes/${f}.js`, 'utf8')).join('\n');
     const events = ['zackhouse', 'emyhouse', 'square', 'clocktower', 'livingroom'].flatMap((id) => mapFor(id, { ...base, reunited: true }).events ?? []);
     for (const event of events.filter((e) => e.then)) expect(source, event.id).toMatch(new RegExp(`\\n  ${event.then}\\(`));
     for (const event of events.filter((e) => e.lines)) expect(TALKS[event.lines], event.id).toBeDefined();

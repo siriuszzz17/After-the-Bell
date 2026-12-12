@@ -23,9 +23,19 @@ function wildsFor(base, story) {
   };
 }
 
+// A Floresta: sombras derrubadas não voltam, e os sobreviventes já levados à praça saem da mata.
+function forestFor(base, story) {
+  return {
+    ...base,
+    objects: base.objects.filter((o) => !(o.enemy && story.seen.includes(`${o.id}-down`))),
+    npcs: story.ch4Rescued ? [] : base.npcs,
+  };
+}
+
 // O mapa como ele está agora, de acordo com a história.
 export function mapFor(mapId, story) {
   if (mapId === 'wilds') return wildsFor(MAPS.wilds, story);
+  if (mapId === 'forest') return forestFor(MAPS.forest, story);
   const change = story.riftOpened && AFTERMATH[mapId];
   return change ? change(MAPS[mapId], story) : MAPS[mapId];
 }

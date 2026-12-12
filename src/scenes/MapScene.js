@@ -15,6 +15,7 @@ import { chapterScript } from './chapterScript.js';
 import { homeScript } from './homeScript.js';
 import { lifeScript } from './lifeScript.js';
 import { wildsScript } from './wildsScript.js';
+import { chapter4Script } from './chapter4Script.js';
 import { scatterGround } from '../graphics/ambientTextures.js';
 import { covers } from '../logic/map.js';
 import { arcOf, shouldAutosave } from '../logic/arcs.js';
@@ -64,7 +65,7 @@ export class MapScene extends Phaser.Scene {
     this.shown = null;
     this.sprite = this.add.image(...feet(x, y), this.heroTexture()).setOrigin(0.5, 1);
     this.placeDepth();
-    if (this.mapId === 'wilds') this.hideShadows();
+    if (this.mapId === 'wilds' || this.mapId === 'forest') this.hideShadows();
     this.drawPrompt();
     this.frameCamera();
     if (this.story.riftOpened) {
@@ -521,4 +522,4 @@ export class MapScene extends Phaser.Scene {
   }
 }
 
-Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, lifeScript);
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, lifeScript);

@@ -80,6 +80,21 @@ Object.assign(AFTER, {
   },
 });
 
+// O capítulo 4: a Avenida, o Mercado, o Posto, a Floresta e Nobilis.
+const ids = (prefix, n) => Array.from({ length: n }, (_, i) => `${prefix}${i}`);
+const ch4 = { ...roof, roofDone: true, plazaDefended: true, ch4Open: true, seen: [...roof.seen, 'roof-arrive', 'square-defended', 'ch4-call'] };
+const ch4Food = { ...ch4, ch4Food: true, seen: [...ch4.seen, ...ids('food-', 5), 'ch4-food'] };
+const ch4Med = { ...ch4Food, ch4Med: true, seen: [...ch4Food.seen, ...ids('med-', 3), 'ch4-med'] };
+const ch4Rescued = { ...ch4Med, seen: [...ch4Med.seen, ...ids('rescue-', 3)] };
+Object.assign(AFTER, {
+  avenida: { data: { mapId: 'avenue', x: 3, y: 8, facing: 'right' }, story: ch4, core: neutral },
+  mercado: { data: { mapId: 'market', x: 7, y: 8, facing: 'up' }, story: ch4, core: neutral },
+  posto: { data: { mapId: 'clinic', x: 6, y: 8, facing: 'up' }, story: ch4Food, core: neutral },
+  floresta: { data: { mapId: 'forest', x: 2, y: 23, facing: 'right' }, story: ch4Med, core: neutral },
+  acampamento: { data: { mapId: 'forest', x: 49, y: 24, facing: 'right' }, story: ch4Med, core: neutral },
+  nobilis: { data: { mapId: 'square', x: 14, y: 7, facing: 'down' }, story: { ...ch4Rescued, ch4Rescued: true }, core: neutral },
+});
+
 const SPOTS = {
   rua: { mapId: 'street', x: 4, y: 6, facing: 'down' },
   escola: { mapId: 'hall', x: 3, y: 7, facing: 'up' },

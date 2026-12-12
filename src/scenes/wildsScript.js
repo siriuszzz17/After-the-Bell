@@ -16,6 +16,7 @@ import {
 import { AFFINITY_LABELS as AFFINITY_NAMES } from '../data/powers.js';
 import { alert, burst } from './aftermathFx.js';
 import { WILDS_ENTRY } from '../data/wilds.js';
+import { FOREST_ENTRY } from '../data/forest.js';
 import { audio } from '../audio/index.js';
 
 const LOSS = 0.2; // quanto da energia se perde ao desmaiar
@@ -110,7 +111,8 @@ export const wildsScript = {
     this.say(LOST_BATTLE, () => {
       this.cameras.main.fadeOut(400);
       this.cameras.main.once('camerafadeoutcomplete', () => {
-        this.scene.restart({ mapId: 'wilds', x: WILDS_ENTRY.x, y: WILDS_ENTRY.y, facing: 'left' });
+        const back = this.mapId === 'forest' ? { mapId: 'forest', ...FOREST_ENTRY, facing: 'right' } : { mapId: 'wilds', x: WILDS_ENTRY.x, y: WILDS_ENTRY.y, facing: 'left' };
+        this.scene.restart(back);
       });
     });
   },

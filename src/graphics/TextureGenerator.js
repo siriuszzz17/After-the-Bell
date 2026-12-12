@@ -7,6 +7,7 @@ import { outdoorTextures } from './outdoorTextures.js';
 import { battleTextures } from './battleArt.js';
 import { bustTextures } from './bustArt.js';
 import { portraitTextures } from './portraitArt.js';
+import { cityTextures } from './cityTextures.js';
 import { wildsTextures } from './wildsTextures.js';
 import { canvas, INK, SHADOW, WHITE, WOOD, noise } from './pixels.js';
 import { schoolTextures } from './schoolTextures.js';
@@ -33,6 +34,12 @@ export const CHARACTERS = {
   helena: { hair: '#3a2a30', shirt: '#e9ecef', trim: '#4f7d9a', pants: '#3d3a4f', shoes: '#33232b', long: true, glasses: true, coat: true },
   orlando: { hair: '#4a3328', shirt: '#f1f0ea', trim: '#c8504a', pants: '#51607a', shoes: '#33232b', skin: '#e8b48c', bandana: true, apron: true },
   bia: { hair: '#8a4a2a', shirt: '#d98c4a', trim: '#f1f0ea', pants: '#2f4a7d', shoes: '#f1f0ea', pony: true, freckles: true },
+  // Capítulo 4: os sobreviventes da floresta e o vilão principal.
+  marta: { hair: '#5a3a2a', shirt: '#7a9a6a', trim: '#f2e3c6', pants: '#4f4a66', shoes: '#33232b', long: true, scarf: true, skin: '#e4b894' },
+  caio: { hair: '#2f2a22', shirt: '#d9684a', trim: '#f1f0ea', pants: '#51607a', shoes: '#e9ecef', shaggy: true, freckles: true },
+  alvaro: { hair: '#9a9aa4', shirt: '#8a4a3a', trim: '#c9a14a', pants: '#4a4150', shoes: '#2a1c24', skin: '#d6ad88', beard: true, overalls: true },
+  // Nobilis: casaco longo de vinho e ouro, cabelo preto comprido, pele muito pálida. Elegante, e é isso que assusta.
+  nobilis: { hair: '#14101c', shirt: '#4a1f3d', trim: '#d4a84a', pants: '#171220', shoes: '#0d0a12', skin: '#e9dcd8', long: true, coat: true, scarf: true, eyes: '#c4a24a' },
 };
 export const FACINGS = ['down', 'up', 'left', 'right'];
 
@@ -514,6 +521,7 @@ export function generateTextures(scene) {
   aftermathTextures(scene, CHARACTERS);
   wildsTextures(scene);
   chapterTextures(scene);
+  cityTextures(scene);
   portraitTextures(scene);
   bustTextures(scene);
   battleTextures(scene);

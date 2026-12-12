@@ -43,7 +43,7 @@ describe('chapter 3: the roof', () => {
     const back = { ...farm, schoolOpen: true, roofDone: true, seen: ['square-arrive', 'square-awake', 'school-call'] };
     expect(pendingEvent(mapFor('square', back), at(14, 7), back)?.id).toBe('square-defend');
     const won = { ...back, plazaDefended: true };
-    expect(pendingEvent(mapFor('square', won), at(14, 7), won)).toBeNull();
+    expect(pendingEvent(mapFor('square', won), at(14, 7), won)?.id).toBe('ch4-call');
   });
 
   it('has every line and interaction the chapter calls by name', () => {
@@ -58,7 +58,7 @@ describe('chapter 3: the roof', () => {
     expect(objectiveFor(farm, 'street', neutral)).toMatch(/praça/i);
     expect(objectiveFor({ ...farm, schoolOpen: true }, 'street', neutral)).toMatch(/telhado/);
     expect(objectiveFor({ ...farm, schoolOpen: true, roofDone: true }, 'square', neutral)).toMatch(/Defenda/);
-    expect(objectiveFor({ ...farm, schoolOpen: true, roofDone: true, plazaDefended: true, ...QUESTS_DONE }, 'wilds', neutral)).toMatch(/energia/);
+    expect(objectiveFor({ ...farm, schoolOpen: true, roofDone: true, plazaDefended: true, ch4Done: true, ...QUESTS_DONE }, 'wilds', neutral)).toMatch(/energia/);
   });
 
   it('adds arcs that autosave, and old saves load without the new fields', () => {

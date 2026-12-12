@@ -1,4 +1,5 @@
 import { ITEM_NAMES, missingForRefinement, REFINEMENTS } from '../systems/CoreSystem.js';
+import { FOOD_NEEDED, foodCount, MEDICINE_NEEDED, medicineCount, RESCUE_NEEDED, rescuedCount } from '../data/chapter4.js';
 import { ECHOES, echoesFound, nextLesson, questLabel, questsMissing } from './quests.js';
 
 export function createStoryState() {
@@ -28,6 +29,11 @@ export function createStoryState() {
     schoolOpen: false, // o telhado da escola está aberto (capítulo 3)
     roofDone: false, // o cristal foi pego no telhado
     plazaDefended: false, // a praça resistiu à horda
+    ch4Open: false, // capítulo 4: a praça pediu comida, remédio e sobreviventes
+    ch4Food: false, // a comida chegou à praça
+    ch4Med: false, // o remédio chegou à praça
+    ch4Rescued: false, // os sobreviventes da floresta chegaram
+    ch4Done: false, // Nobilis veio e se foi
     defeated: [], // sombras derrubadas nesta visita aos Campos
     kills: {}, // sombras derrubadas desde que a farm abriu, por tipo (missões de caça)
     strikes: 0, // golpes dados em todas as lutas; no 15º o herói cai no limbo
@@ -84,9 +90,29 @@ function roofObjective(story, mapId) {
   return 'Defenda a praça';
 }
 
+// O capítulo 4: comida, remédio, sobreviventes e, no fim, Nobilis.
+function ch4Objective(story, mapId) {
+  const where = (id, text) => (mapId === id ? text.here : text.go);
+  if (!story.ch4Open) return 'Volte à praça do relógio';
+  if (!story.ch4Food) {
+    if (foodCount(story) >= FOOD_NEEDED) return 'Leve a comida à praça';
+    return where('market', { here: `Procure comida nas prateleiras (${foodCount(story)}/${FOOD_NEEDED})`, go: `Procure comida no Mercado, na Avenida do Leste (${foodCount(story)}/${FOOD_NEEDED})` });
+  }
+  if (!story.ch4Med) {
+    if (medicineCount(story) >= MEDICINE_NEEDED) return 'Leve o remédio à praça';
+    return `Procure remédio no Posto de Saúde (${medicineCount(story)}/${MEDICINE_NEEDED})`;
+  }
+  if (!story.ch4Rescued) {
+    if (rescuedCount(story) >= RESCUE_NEEDED) return 'Volte à praça com a boa notícia';
+    return `Ache os sobreviventes na Floresta (${rescuedCount(story)}/${RESCUE_NEEDED})`;
+  }
+  return 'Volte à praça do relógio';
+}
+
 // O segundo dia em diante: lições com o velho, refino grátis nas duas primeiras classes e,
 // só mais tarde, a farm de energia.
 function dayTwoObjective(story, core, mapId) {
+  if (story.plazaDefended && !story.ch4Done) return ch4Objective(story, mapId);
   const missing = core && missingForRefinement(core);
   if (!missing) return '';
   const plan = REFINEMENTS[core.stage];

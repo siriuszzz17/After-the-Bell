@@ -1,0 +1,103 @@
+import { createMap } from '../logic/map.js';
+
+// A cidade ampliada do capítulo 4: a Avenida (que sai da praça para o leste), o Mercado e o Posto de Saúde.
+// A Avenida termina numa trilha que entra na Floresta (data/forest.js).
+const room = (w, h) => ['#'.repeat(w), '#'.repeat(w), ...Array(h - 3).fill(`#${'.'.repeat(w - 2)}#`), '#'.repeat(w)];
+
+export const AVENUE_WIDTH = 60;
+export const AVENUE_HEIGHT = 14;
+// A porta da praça (x 29) e as da Avenida (x 0) se encaixam linha a linha.
+export const GATE_ROWS = [8, 9, 10];
+
+// p: pedra (junto à praça), s: calçada, d: trilha de terra (rumo à floresta), g: grama.
+function avenueRows() {
+  const grass = 'g'.repeat(AVENUE_WIDTH);
+  const walk = `${'p'.repeat(3)}${'s'.repeat(AVENUE_WIDTH - 6)}${'d'.repeat(3)}`;
+  return [...Array(7).fill(grass), walk, walk, walk, ...Array(4).fill(grass)];
+}
+
+const fallen = (type, x, y) => ({ type, x, y, w: 2, interact: 'avenueFallen' });
+
+export const avenue = createMap({
+  outdoor: true,
+  rows: avenueRows(),
+  labels: [{ text: 'MERCADO', x: 15.1, y: 3 }, { text: 'POSTO DE SAÚDE', x: 32.3, y: 3 }],
+  objects: [
+    // fachadas: casas, o Mercado (porta em 15 e 16) e o Posto de Saúde (porta em 33 e 34)
+    { type: 'house-green', x: 2, y: 2, w: 6, h: 4 },
+    { type: 'house-blue', x: 22, y: 2, w: 6, h: 4 },
+    { type: 'market', x: 12, y: 2, w: 8, h: 4 },
+    { type: 'clinic', x: 30, y: 2, w: 8, h: 4 },
+    { type: 'house-home', x: 42, y: 2, w: 6, h: 4 },
+    { type: 'house-green', x: 50, y: 2, w: 6, h: 4 },
+    ...[15, 16, 33, 34].map((x) => ({ type: 'path', x, y: 6, solid: false })),
+    ...[1, 8, 20, 29, 40, 49, 57].map((x) => ({ type: 'bush', x, y: 6 })),
+    ...[5, 18, 31, 44, 56].map((x) => ({ type: 'lamppost', x, y: 10 })),
+    ...[[3, 11], [11, 11], [25, 11], [35, 11], [47, 11], [54, 11]].map(([x, y]) => ({ type: 'tree', x, y, w: 2 })),
+    ...Array.from({ length: 6 }, (_, i) => ({ type: 'fence', x: 6 + i * 2, y: 13, w: 2 })),
+    ...Array.from({ length: 6 }, (_, i) => ({ type: 'fence', x: 40 + i * 2, y: 13, w: 2 })),
+    { type: 'flowers', x: 9, y: 11, solid: false },
+    { type: 'flowers', x: 38, y: 12, solid: false },
+    { type: 'bench', x: 24, y: 10, w: 2, interact: 'bench' },
+    { type: 'cart', x: 28, y: 11, w: 2, interact: 'avenueCart' },
+    { type: 'car-red', x: 13, y: 10, w: 2, h: 3 },
+    { type: 'school-sign', x: 3, y: 10, w: 2, interact: 'avenueSign' },
+    { type: 'school-sign', x: 52, y: 10, w: 2, interact: 'forestSign' },
+    fallen('fallen-adult-a', 9, 8),
+    fallen('fallen-adult-b', 26, 9),
+    fallen('fallen-mate-b', 38, 8),
+    fallen('fallen-adult-a', 46, 9),
+  ],
+  doors: [
+    ...GATE_ROWS.map((y, i) => ({ x: 0, y: 7 + i, targetMap: 'square', targetX: 28, targetY: y, facingDirection: 'left' })),
+    ...[15, 16].map((x, i) => ({ x, y: 5, targetMap: 'market', targetX: 7 + i, targetY: 8, facingDirection: 'up' })),
+    ...[33, 34].map((x, i) => ({ x, y: 5, targetMap: 'clinic', targetX: 6 + i, targetY: 8, facingDirection: 'up', requires: ['ch4Food'] })),
+    ...[7, 8, 9].map((y, i) => ({
+      x: AVENUE_WIDTH - 1, y, targetMap: 'forest', targetX: 1, targetY: 22 + i, facingDirection: 'right', requires: ['ch4Med'],
+    })),
+  ],
+});
+
+// O Mercado: prateleiras (cada uma esconde comida), balcão e caixas.
+export const market = createMap({
+  floor: 'tile',
+  wall: 'wallpaper-green',
+  rows: room(16, 10),
+  objects: [
+    { type: 'shelf-food', x: 2, y: 2, w: 2, h: 2, interact: 'marketShelf1' },
+    { type: 'shelf-food', x: 6, y: 2, w: 2, h: 2, interact: 'marketShelf2' },
+    { type: 'shelf-food', x: 10, y: 2, w: 2, h: 2, interact: 'marketShelf3' },
+    { type: 'fridge', x: 14, y: 2, interact: 'marketFridge' },
+    { type: 'counter', x: 12, y: 6, w: 2, interact: 'marketCounter' },
+    { type: 'crate', x: 2, y: 6, interact: 'marketCrate' },
+    { type: 'crate', x: 3, y: 6, interact: 'marketCrate' },
+    { type: 'crate', x: 2, y: 7, interact: 'marketCrate' },
+    { type: 'plant', x: 1, y: 8 },
+    { type: 'plant', x: 14, y: 8 },
+  ],
+  doors: [
+    { x: 7, y: 9, targetMap: 'avenue', targetX: 15, targetY: 6, facingDirection: 'down' },
+    { x: 8, y: 9, targetMap: 'avenue', targetX: 16, targetY: 6, facingDirection: 'down' },
+  ],
+});
+
+// O Posto de Saúde: armários de remédio, a mesa da recepção e duas macas.
+export const clinic = createMap({
+  floor: 'tile',
+  wall: 'wallpaper-blue',
+  rows: room(14, 10),
+  objects: [
+    { type: 'med-cabinet', x: 2, y: 2, w: 1, h: 2, interact: 'clinicCabinet1' },
+    { type: 'med-cabinet', x: 4, y: 2, w: 1, h: 2, interact: 'clinicCabinet2' },
+    { type: 'desk', x: 7, y: 2, w: 2, interact: 'clinicDesk' },
+    { type: 'fridge', x: 12, y: 2, interact: 'clinicFridge' },
+    { type: 'bed', x: 2, y: 6, w: 2, h: 3, interact: 'clinicBed' },
+    { type: 'bed', x: 10, y: 6, w: 2, h: 3, interact: 'clinicBed' },
+    { type: 'plant', x: 5, y: 8 },
+    { type: 'plant', x: 8, y: 8 },
+  ],
+  doors: [
+    { x: 6, y: 9, targetMap: 'avenue', targetX: 33, targetY: 6, facingDirection: 'down' },
+    { x: 7, y: 9, targetMap: 'avenue', targetX: 34, targetY: 6, facingDirection: 'down' },
+  ],
+});

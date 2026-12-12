@@ -1,5 +1,7 @@
 import { createMap } from '../logic/map.js';
 import { clocktower, emyhouse, GATE, schoolroof, square, zackhouse } from './chapterMaps.js';
+import { avenue, clinic, market } from './cityMaps.js';
+import { forest } from './forest.js';
 import { wilds } from './wilds.js';
 
 // Onde o protagonista fica ao levantar da cama.
@@ -184,6 +186,10 @@ export const MAPS = {
   square,
   clocktower,
   schoolroof,
+  avenue,
+  market,
+  clinic,
+  forest,
 
   hall: createMap({
     floor: 'hall',

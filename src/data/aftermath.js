@@ -1,4 +1,8 @@
 import { SQUARE_NPCS } from './chapterMaps.js';
+import { FOOD_NEEDED, foodCount, MEDICINE_NEEDED, medicineCount, RESCUE_NEEDED, rescuedCount } from './chapter4.js';
+
+// Nobilis espera na praça, de pé diante do relógio, antes de o herói chegar a falar.
+const NOBILIS_NPC = { id: 'nobilis', x: 17, y: 7, facing: 'left' };
 
 // O mundo depois da fenda: variações dos mapas da manhã.
 // Cada função recebe o mapa original e o estado narrativo.
@@ -111,11 +115,17 @@ export const AFTERMATH = {
 
   square: (base, story) => ({
     ...base,
-    npcs: story.towerDone ? SQUARE_NPCS.awake : SQUARE_NPCS.asleep,
+    npcs: [...(story.towerDone ? SQUARE_NPCS.awake : SQUARE_NPCS.asleep), ...(story.ch4Rescued && !story.ch4Done ? [NOBILIS_NPC] : [])],
     events: [
       { id: 'square-awake', type: 'chat', lines: 'SQUARE_AWAKE', then: 'squarePlan', when: (s) => s.towerDone },
       { id: 'school-call', type: 'chat', lines: 'SCHOOL_CALL', set: { schoolOpen: true }, when: (s) => s.farmOpen && !s.schoolOpen },
       { id: 'square-defend', type: 'chat', lines: 'DEFEND_START', then: 'defendSquare', when: (s) => s.roofDone && !s.plazaDefended },
+      // Capítulo 4: o pedido da praça, as três entregas e a chegada de Nobilis.
+      { id: 'ch4-call', type: 'chat', lines: 'CH4_CALL', set: { ch4Open: true }, when: (s) => s.plazaDefended && !s.ch4Open },
+      { id: 'ch4-food', type: 'chat', lines: 'FOOD_DELIVERED', set: { ch4Food: true }, then: 'dayFood', when: (s) => s.ch4Open && !s.ch4Food && foodCount(s) >= FOOD_NEEDED },
+      { id: 'ch4-med', type: 'chat', lines: 'MED_DELIVERED', set: { ch4Med: true }, then: 'dayMed', when: (s) => s.ch4Food && !s.ch4Med && medicineCount(s) >= MEDICINE_NEEDED },
+      { id: 'ch4-rescue', type: 'chat', lines: 'RESCUE_DELIVERED', set: { ch4Rescued: true }, then: 'dayRescue', when: (s) => s.ch4Med && !s.ch4Rescued && rescuedCount(s) >= RESCUE_NEEDED },
+      { id: 'ch4-nobilis', type: 'chat', lines: 'NOBILIS_ARRIVE', set: { ch4Done: true }, then: 'chapter4End', when: (s) => s.ch4Rescued && !s.ch4Done },
     ],
   }),
 

@@ -214,17 +214,18 @@ export const SOUND_NAMES = Object.keys(SOUNDS);
 
 // ---- escolhas que dependem do jogo ----
 
-const TILE_MAPS = ['kitchen', 'hall', 'clocktower'];
+const TILE_MAPS = ['kitchen', 'hall', 'clocktower', 'market', 'clinic'];
 
 export function stepFor(mapId) {
-  if (mapId === 'wilds') return 'stepGrass';
-  if (mapId === 'street' || mapId === 'square' || mapId === 'schoolroof') return 'stepStone';
+  if (mapId === 'wilds' || mapId === 'forest') return 'stepGrass';
+  if (mapId === 'street' || mapId === 'avenue' || mapId === 'square' || mapId === 'schoolroof') return 'stepStone';
   return TILE_MAPS.includes(mapId) ? 'stepTile' : 'stepWood';
 }
 
 // Cada pessoa fala num tom; a narração é mais suave.
 export const VOICES = { Você: 1, Mãe: 1.25, Zack: 0.8, Emy: 1.5, Professora: 1.15, '???': 0.62,
   Davi: 1.7, 'Seu Tomás': 0.7, 'Dra. Helena': 1.2, Orlando: 0.78, Bia: 1.4,
+  Marta: 1.3, Caio: 1.75, 'Seu Álvaro': 0.66, Nobilis: 0.55,
 };
 
 export function voiceFor(speaker) {
@@ -242,7 +243,7 @@ export const interactSound = (id) => BY_OBJECT[id] ?? 'interact';
 // Fundo sonoro: lista de camadas contínuas. Depois da fenda o ar fica pesado; de noite, grilos.
 export function ambienceFor(mapId, story) {
   if (story.night) return ['night'];
-  if (story.riftOpened) return ['wilds', 'street', 'square', 'schoolroof'].includes(mapId) ? ['wind', 'rift'] : ['rift'];
-  if (mapId === 'wilds') return ['wind', 'rift'];
+  if (story.riftOpened) return ['wilds', 'street', 'square', 'schoolroof', 'avenue', 'forest'].includes(mapId) ? ['wind', 'rift'] : ['rift'];
+  if (mapId === 'wilds' || mapId === 'forest') return ['wind', 'rift'];
   return mapId === 'street' ? ['wind'] : [];
 }
