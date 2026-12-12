@@ -37,7 +37,7 @@ export class ChannelingScene extends Phaser.Scene {
 
     const text = (ty, value, size, color) =>
       this.add.text(320, ty, value, { fontFamily: FONT, fontSize: size, color }).setOrigin(0.5);
-    text(y + 24, 'Canalize a energia', '30px', '#fff6e0');
+    text(y + 24, 'Canalize o Ícor', '30px', '#fff6e0');
     this.message = text(y + h - 14, 'Espaço ou Enter quando a luz estiver na zona roxa', '20px', '#d9c6ef');
     this.bar = this.add.graphics();
     this.reduced = calm();
@@ -82,7 +82,7 @@ export class ChannelingScene extends Phaser.Scene {
     this.state = state;
     this.wait = PAUSE_MS;
     audio.play(hit ? 'channelHit' : 'channelMiss');
-    this.message.setText(hit ? 'Firme!' : 'A energia escapou. Tente de novo.');
+    this.message.setText(hit ? 'Firme!' : 'O Ícor escapou. Tente de novo.');
     this.message.setColor(hit ? '#e7ccff' : '#ff9db0');
     this.paintSlots(true);
     if (!hit) {

@@ -8,7 +8,7 @@ import { createStoryState, objectiveFor } from '../src/logic/StoryState.js';
 import { CORE_STAGES, REFINEMENTS } from '../src/systems/CoreSystem.js';
 import { POWERS } from '../src/data/powers.js';
 
-const farm = { ...createStoryState(), riftOpened: true, dayTwo: true, metElder: true, homeward: true, reunited: true, plazaOpen: true, towerDone: true, farmOpen: true, plazaDefended: true, ch4Done: true };
+const farm = { ...createStoryState(), riftOpened: true, dayTwo: true, metElder: true, homeward: true, reunited: true, plazaOpen: true, towerDone: true, farmOpen: true, plazaDefended: true, ch4Done: true, momWoke: true, nobilisBack: true };
 const core = (stage, raw = 0) => ({ stage, rawEnergy: raw, refinedEnergy: 0, affinity: null, items: {} });
 
 describe('missões do refino', () => {

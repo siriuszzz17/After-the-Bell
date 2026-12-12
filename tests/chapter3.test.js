@@ -58,7 +58,7 @@ describe('chapter 3: the roof', () => {
     expect(objectiveFor(farm, 'street', neutral)).toMatch(/praça/i);
     expect(objectiveFor({ ...farm, schoolOpen: true }, 'street', neutral)).toMatch(/telhado/);
     expect(objectiveFor({ ...farm, schoolOpen: true, roofDone: true }, 'square', neutral)).toMatch(/Defenda/);
-    expect(objectiveFor({ ...farm, schoolOpen: true, roofDone: true, plazaDefended: true, ch4Done: true, ...QUESTS_DONE }, 'wilds', neutral)).toMatch(/energia/);
+    expect(objectiveFor({ ...farm, schoolOpen: true, roofDone: true, plazaDefended: true, ch4Done: true, momWoke: true, nobilisBack: true, ...QUESTS_DONE }, 'wilds', neutral)).toMatch(/Ícor/);
   });
 
   it('adds arcs that autosave, and old saves load without the new fields', () => {

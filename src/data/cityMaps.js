@@ -92,7 +92,7 @@ export const clinic = createMap({
     { type: 'desk', x: 7, y: 2, w: 2, interact: 'clinicDesk' },
     { type: 'fridge', x: 12, y: 2, interact: 'clinicFridge' },
     { type: 'bed', x: 2, y: 6, w: 2, h: 3, interact: 'clinicBed' },
-    { type: 'bed', x: 10, y: 6, w: 2, h: 3, interact: 'clinicBed' },
+    { type: 'bed', x: 10, y: 6, w: 2, h: 3, interact: 'clinicBedLia' },
     { type: 'plant', x: 5, y: 8 },
     { type: 'plant', x: 8, y: 8 },
   ],

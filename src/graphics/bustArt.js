@@ -15,6 +15,7 @@ export const BUSTS = {
   orlando: { skin: '#e8b48c', shade: '#cf946c', hair: '#4a3328', light: '#6a4a3a', style: 'spiky', eye: '#3a2a22', brow: '#3a2418', shirt: '#f1f0ea', trim: '#c8504a', mood: 'smile', apron: true },
   bia: { skin: '#f2c8a6', shade: '#dba583', hair: '#8a4a2a', light: '#aa6a42', style: 'ponytail', eye: '#3a2a22', brow: '#7a3e22', shirt: '#d98c4a', trim: '#f1f0ea', mood: 'smile' },
   marta: { skin: '#e4b894', shade: '#c9967a', hair: '#5a3a2a', light: '#7a5a42', style: 'long', eye: '#3a2a22', brow: '#4a2e22', shirt: '#7a9a6a', trim: '#f2e3c6', mood: 'soft' },
+  lia: { skin: '#f4cfb0', shade: '#deae8c', hair: '#3a2a22', light: '#5a4636', style: 'ponytail', eye: '#2a2a3a', brow: '#3a2a22', shirt: '#e6b94a', trim: '#f2e3c6', mood: 'soft' },
   caio: { skin: '#f4cfb0', shade: '#deae8c', hair: '#2f2a22', light: '#4a4234', style: 'shaggy', eye: '#2a2a3a', brow: '#2f2a22', shirt: '#d9684a', trim: '#f1f0ea', mood: 'soft' },
   alvaro: { skin: '#d6ad88', shade: '#b98e6c', hair: '#9a9aa4', light: '#c2c2ca', style: 'old', eye: '#3a3040', brow: '#8a8a94', shirt: '#8a4a3a', trim: '#c9a14a', mood: 'grim', beard: true },
   // Nobilis: pálido, olhar dourado e calmo, cabelo preto comprido; sorri pouco e só com a boca.
@@ -202,5 +203,5 @@ export function bustTextures(scene) {
 // Quem fala em cada fala (o nome que aparece na caixa) e o busto dele.
 export const BUST_OF = { Você: 'hero', Zack: 'zack', Emy: 'emy', Mãe: 'mom', Professora: 'teacher', '???': 'elder',
   Davi: 'davi', 'Seu Tomás': 'tomas', 'Dra. Helena': 'helena', Orlando: 'orlando', Bia: 'bia',
-  Marta: 'marta', Caio: 'caio', 'Seu Álvaro': 'alvaro', Nobilis: 'nobilis',
+  Lia: 'lia', Marta: 'marta', Caio: 'caio', 'Seu Álvaro': 'alvaro', Nobilis: 'nobilis',
 };

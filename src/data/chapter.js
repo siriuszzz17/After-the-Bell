@@ -196,7 +196,7 @@ export const SQUARE_PLAN = [
   helena('Eu não peço que vocês arrisquem a vida. Mas quem tem núcleo é quem pode proteger a praça.'),
   zack('A gente treina. Eu, a Emy, a Bia. Aprende a segurar o que sai do peito antes que o peito decida por nós.'),
   emy('E você volta ao velho. Quando estiver mais forte, mais perto daquilo que ele chamou de energizado.'),
-  eu('Eu volto aos Campos. Mas desta vez eu sei o que procurar: energia, pedra e o homem do sino.'),
+  eu('Eu volto aos Campos. Mas desta vez eu sei o que procurar: Ícor, pedra e o homem do sino.'),
   zack('Sem sumir três dias dessa vez, tá?'),
   eu('Prometo. Três dias já são suficientes para uma vida.'),
   narra('A praça acorda aos poucos. No alto da torre, o sino ainda vibra baixinho.'),

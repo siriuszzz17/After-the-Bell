@@ -26,6 +26,22 @@ export const ENEMIES = {
   },
 };
 
+// Da Floresta em diante: inimigos que pedem outra tática, não só mais vida.
+// Carapaça: a Onda rende metade, só o poder de afinidade a atravessa. Carga: um turno junta Ícor, o golpe seguinte vale mais que o dobro.
+ENEMIES['sombra-carapaca'] = {
+  name: 'Sombra Carapaça', kind: 'shadow', hp: 80, atk: 10, canFlee: true, traits: ['carapaca'],
+  frames: frames('foe-ancestral'), scale: 1.45, energy: [20, 40],
+};
+ENEMIES['sombra-espreitadora'] = {
+  name: 'Sombra Espreitadora', kind: 'shadow', hp: 55, atk: 8, canFlee: true, traits: ['carga'],
+  frames: frames('foe-densa'), scale: 1.85, energy: [20, 40],
+};
+// Guarda a clareira antes do acampamento: carapaça e carga juntas. Cai uma vez, deixa o Selo Cinza.
+ENEMIES['sentinela-da-mata'] = {
+  name: 'Sentinela da Mata', kind: 'shadow', hp: 150, atk: 13, canFlee: false, traits: ['carapaca', 'carga'],
+  frames: frames('foe-ancestral'), scale: 1.8, energy: [20, 40], drops: [{ item: 'selo-cinza', chance: 1 }],
+};
+
 // A sombra que vive dentro do protagonista, no refino: cresce a cada classe.
 export function innerShadow(stage) {
   const level = CORE_STAGES.indexOf(stage);

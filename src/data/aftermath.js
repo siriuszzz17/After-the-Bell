@@ -1,8 +1,22 @@
 import { SQUARE_NPCS } from './chapterMaps.js';
 import { FOOD_NEEDED, foodCount, MEDICINE_NEEDED, medicineCount, RESCUE_NEEDED, rescuedCount } from './chapter4.js';
+import { nightsLeft } from '../logic/moons.js';
 
 // Nobilis espera na praça, de pé diante do relógio, antes de o herói chegar a falar.
 const NOBILIS_NPC = { id: 'nobilis', x: 17, y: 7, facing: 'left' };
+
+// Quem a praça acolhe depois do resgate. A Lia só vem se o herói passou pelo Posto.
+function squareSurvivors(story) {
+  if (!story.ch4Rescued) return [];
+  return [
+    { id: 'marta', x: 10, y: 15, facing: 'down', interact: 'martaSquare' },
+    { id: 'caio', x: 11, y: 15, facing: 'down', interact: 'caioSquare', scale: 0.82 },
+    { id: 'alvaro', x: 18, y: 15, facing: 'up', interact: 'alvaroSquare' },
+    ...(story.ch4Med && story.choices?.insulina ? [{ id: 'lia', x: 19, y: 15, facing: 'up', interact: 'liaSquare', scale: 0.78 }] : []),
+  ];
+}
+
+const nobilisHere = (story) => (story.ch4Rescued && !story.ch4Done) || (story.ch4Done && !story.nobilisBack && nightsLeft(story) === 0);
 
 // O mundo depois da fenda: variações dos mapas da manhã.
 // Cada função recebe o mapa original e o estado narrativo.
@@ -115,7 +129,7 @@ export const AFTERMATH = {
 
   square: (base, story) => ({
     ...base,
-    npcs: [...(story.towerDone ? SQUARE_NPCS.awake : SQUARE_NPCS.asleep), ...(story.ch4Rescued && !story.ch4Done ? [NOBILIS_NPC] : [])],
+    npcs: [...(story.towerDone ? SQUARE_NPCS.awake : SQUARE_NPCS.asleep), ...squareSurvivors(story), ...(nobilisHere(story) ? [NOBILIS_NPC] : [])],
     events: [
       { id: 'square-awake', type: 'chat', lines: 'SQUARE_AWAKE', then: 'squarePlan', when: (s) => s.towerDone },
       { id: 'school-call', type: 'chat', lines: 'SCHOOL_CALL', set: { schoolOpen: true }, when: (s) => s.farmOpen && !s.schoolOpen },
@@ -126,6 +140,7 @@ export const AFTERMATH = {
       { id: 'ch4-med', type: 'chat', lines: 'MED_DELIVERED', set: { ch4Med: true }, then: 'dayMed', when: (s) => s.ch4Food && !s.ch4Med && medicineCount(s) >= MEDICINE_NEEDED },
       { id: 'ch4-rescue', type: 'chat', lines: 'RESCUE_DELIVERED', set: { ch4Rescued: true }, then: 'dayRescue', when: (s) => s.ch4Med && !s.ch4Rescued && rescuedCount(s) >= RESCUE_NEEDED },
       { id: 'ch4-nobilis', type: 'chat', lines: 'NOBILIS_ARRIVE', set: { ch4Done: true }, then: 'chapter4End', when: (s) => s.ch4Rescued && !s.ch4Done },
+      { id: 'nobilis-back', type: 'chat', lines: 'NOBILIS_BACK', set: { nobilisBack: true }, then: 'chapter4Return', when: (s) => s.ch4Done && !s.nobilisBack && nightsLeft(s) === 0 },
     ],
   }),
 
@@ -192,6 +207,11 @@ export const AFTERMATH = {
     events: [{ id: 'home-arrive', type: 'chat', lines: 'HOME_ARRIVE' }],
   }),
 
+  // Capítulo 4: Zack e Emy comentam cada lugar novo.
+  avenue: (base) => ({ ...base, events: [{ id: 'avenue-arrive', type: 'chat', lines: 'AVENUE_ARRIVE', when: (s) => s.ch4Open }] }),
+  market: (base) => ({ ...base, events: [{ id: 'market-arrive', type: 'chat', lines: 'MARKET_ARRIVE', when: (s) => s.ch4Open }] }),
+  clinic: (base) => ({ ...base, events: [{ id: 'clinic-arrive', type: 'chat', lines: 'CLINIC_ARRIVE', when: (s) => s.ch4Food }] }),
+
   livingroom: (base, story) => {
     const lying = story.carriedMom;
     const objects = base.objects.map((o) => {
@@ -204,6 +224,7 @@ export const AFTERMATH = {
       npcs: story.night ? NIGHT_FRIENDS : story.homeward && !story.reunited ? REUNION_FRIENDS : [],
       events: [
         { id: 'reunion', type: 'chat', lines: 'REUNION', then: 'reunite', when: (s) => s.homeward && !s.reunited },
+        { id: 'mom-wake', type: 'chat', lines: 'MOM_WAKE', set: { momWoke: true }, when: (s) => s.ch4Done && !s.momWoke },
         ...(lying ? [{ id: 'settle', type: 'settle' }] : []),
         ...(story.night ? [{ id: 'night-start', type: 'chat', lines: 'NIGHT_START' }] : []),
       ],

@@ -102,7 +102,8 @@ export class MapScene extends Phaser.Scene {
   partyFollows() {
     const story = this.story;
     const escaping = story.seen.includes('regroup') && !story.night && !story.dayTwo;
-    return escaping || (story.reunited && !story.farmOpen);
+    const searching = story.ch4Open && !story.ch4Rescued; // capítulo 4: Zack e Emy ajudam na procura
+    return escaping || (story.reunited && (!story.farmOpen || searching));
   }
 
   // Grava o save agora, na posição atual. Devolve false se o aparelho não deixar.
@@ -382,7 +383,7 @@ export class MapScene extends Phaser.Scene {
       this.setStory(result.story);
       this.sprite.setTexture(this.heroTexture());
       if (!result.effect) this.autosave();
-      else this[result.effect]();
+      else this[result.effect](result.target);
     });
   }
 

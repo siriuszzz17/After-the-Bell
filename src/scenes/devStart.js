@@ -93,6 +93,9 @@ Object.assign(AFTER, {
   floresta: { data: { mapId: 'forest', x: 2, y: 23, facing: 'right' }, story: ch4Med, core: neutral },
   acampamento: { data: { mapId: 'forest', x: 49, y: 24, facing: 'right' }, story: ch4Med, core: neutral },
   nobilis: { data: { mapId: 'square', x: 14, y: 7, facing: 'down' }, story: { ...ch4Rescued, ch4Rescued: true }, core: neutral },
+  lia: { data: { mapId: 'clinic', x: 10, y: 5, facing: 'down' }, story: { ...ch4Food, seen: [...ch4Food.seen, 'med-fridge'] }, core: neutral },
+  mae: { data: { mapId: 'livingroom', x: 6, y: 8, facing: 'up' }, story: { ...ch4Rescued, ch4Rescued: true, ch4Done: true, carriedMom: true, seen: [...ch4Rescued.seen, 'ch4-nobilis', 'finale'] }, core: neutral },
+  nobilisvolta: { data: { mapId: 'square', x: 14, y: 7, facing: 'down' }, story: { ...ch4Rescued, ch4Rescued: true, ch4Done: true, momWoke: true, moonBase: 0, kills: { 'sombra-fraca': 18 }, seen: [...ch4Rescued.seen, 'ch4-nobilis'] }, core: neutral },
 });
 
 const SPOTS = {

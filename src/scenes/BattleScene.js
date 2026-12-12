@@ -13,7 +13,7 @@ import { audio } from '../audio/index.js';
 
 const INK = 0x17101a;
 const EDGE = 0xb46bff;
-const MENU = ['Onda de Energia', 'Defender', 'Fugir'];
+const MENU = ['Onda de Ícor', 'Defender', 'Fugir'];
 const ROW = 28;
 const STEP_MS = 1000;
 // Onde cada um fica na arena (pés do sprite) e de onde sai a energia.
@@ -33,7 +33,7 @@ export class BattleScene extends Phaser.Scene {
     audio.play('battleStart');
     audio.ambienceLevel(0.25);
     this.logic = applyBattleCheats(createBattle(stage, enemy, affinity), this.cheats());
-    this.menu = affinity ? ['Onda de Energia', POWERS[affinity].name, 'Defender', 'Fugir'] : MENU;
+    this.menu = affinity ? ['Onda de Ícor', POWERS[affinity].name, 'Defender', 'Fugir'] : MENU;
     this.kind = 'wave';
     this.onDone = onDone;
     this.mode = 'busy';
@@ -139,7 +139,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.mode === 'menu') {
       audio.play('menuSelect');
       const label = this.menu[this.choice];
-      if (label === 'Onda de Energia') return this.startTiming('wave');
+      if (label === 'Onda de Ícor') return this.startTiming('wave');
       if (label === 'Defender') return this.turn('guard');
       if (label === 'Fugir') return this.turn('flee');
       if (this.logic.player.focus < 1) return this.say('Sem foco. Defenda para recuperar o fôlego.');
@@ -298,6 +298,12 @@ export class BattleScene extends Phaser.Scene {
     const result = enemyAct(this.logic);
     this.logic = applyBattleCheats(result.state, this.cheats());
     this.say(result.lines.join(' '));
+    // Sem dano (o inimigo está juntando Ícor): nada voa até o herói.
+    if (this.logic.player.hp === before && result.lines.some((l) => l.includes('junta Ícor'))) {
+      audio.play('shadowRise');
+      this.hit(this.enemy);
+      return void this.time.delayedCall(STEP_MS, () => this.toMenu());
+    }
     audio.play('foeAttack');
     this.fly({ x: FOE.x - 30, y: FOE.y - 100 }, { x: HERO.x, y: HERO.y - 90 }, 0x8a3a6a, 12, () => {
       audio.play('hitHero');

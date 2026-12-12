@@ -225,7 +225,7 @@ export function stepFor(mapId) {
 // Cada pessoa fala num tom; a narração é mais suave.
 export const VOICES = { Você: 1, Mãe: 1.25, Zack: 0.8, Emy: 1.5, Professora: 1.15, '???': 0.62,
   Davi: 1.7, 'Seu Tomás': 0.7, 'Dra. Helena': 1.2, Orlando: 0.78, Bia: 1.4,
-  Marta: 1.3, Caio: 1.75, 'Seu Álvaro': 0.66, Nobilis: 0.55,
+  Marta: 1.3, Caio: 1.75, Lia: 1.85, 'Seu Álvaro': 0.66, Nobilis: 0.55,
 };
 
 export function voiceFor(speaker) {

@@ -3,9 +3,14 @@ import {
   AFTER_NOBILIS, CHAPTER4_SPEAKERS, CHAPTER4_TALKS, CITY_INTERACTIONS, FOOD_NEEDED, foodCount, MEDICINE_NEEDED, medicineCount,
   RESCUE_NEEDED, rescuedCount,
 } from '../src/data/chapter4.js';
+import { readFileSync } from 'node:fs';
+import { ENEMIES } from '../src/data/enemies.js';
+import { createBattle, enemyAct, playerAct } from '../src/logic/battle.js';
+import { choiceOf, nightsLeft, withChoice, KILLS_PER_NIGHT } from '../src/logic/moons.js';
 import { INTERACTIONS, TALKS } from '../src/data/dialogues.js';
 import { MAPS } from '../src/data/maps.js';
 import { forest, SURVIVORS } from '../src/data/forest.js';
+import { medDelivered, nobilisArrive } from '../src/data/chapter4.js';
 import { CHARACTERS } from '../src/graphics/TextureGenerator.js';
 import { BUST_OF, BUSTS } from '../src/graphics/bustArt.js';
 import { VOICES } from '../src/audio/recipes.js';
@@ -25,12 +30,13 @@ describe('capítulo 4: Os Dias Contados', () => {
       expect(BUSTS[BUST_OF[who]], who).toBeDefined();
       expect(VOICES[who], who).toBeDefined();
     }
-    for (const id of ['marta', 'caio', 'alvaro', 'nobilis']) expect(CHARACTERS[id], id).toBeDefined();
+    for (const id of ['marta', 'caio', 'alvaro', 'nobilis', 'lia']) expect(CHARACTERS[id], id).toBeDefined();
   });
 
   it('só diz falas de quem existe', () => {
-    for (const [name, lines] of Object.entries(CHAPTER4_TALKS)) {
-      expect(TALKS[name], name).toBe(lines);
+    for (const [name, talk] of Object.entries(CHAPTER4_TALKS)) {
+      expect(TALKS[name], name).toBe(talk);
+      const lines = typeof talk === 'function' ? talk({ ...late, choices: {} }) : talk;
       for (const line of lines) if (line.speaker) expect(BUST_OF[line.speaker] ?? line.speaker === 'Você', line.speaker).toBeTruthy();
     }
   });
@@ -48,8 +54,10 @@ describe('capítulo 4: Os Dias Contados', () => {
       for (const n of names) story = { ...story, ...(CITY_INTERACTIONS[n](story).set ?? {}) };
       return story;
     };
-    const foodSpots = found(['avenueCart', 'marketShelf1', 'marketShelf2', 'marketShelf3', 'marketFridge', 'marketCrate']);
+    // a caixa esconde uma sombra: o achado vem pela luta (chapter4Script.crateAmbush)
+    const foodSpots = found(['avenueCart', 'marketShelf1', 'marketShelf2', 'marketShelf3', 'marketFridge']);
     expect(foodCount(run(foodSpots))).toBe(FOOD_NEEDED);
+    expect(CITY_INTERACTIONS.marketCrate(late).effect).toBe('crateAmbush');
     const medSpots = ['clinicCabinet1', 'clinicCabinet2', 'clinicDesk', 'clinicFridge'];
     expect(medicineCount(run(medSpots))).toBeGreaterThanOrEqual(MEDICINE_NEEDED);
     // buscar duas vezes não conta em dobro
@@ -57,14 +65,115 @@ describe('capítulo 4: Os Dias Contados', () => {
     expect(twice.seen.length).toBe(foodSpots.length);
   });
 
-  it('resgata cada sobrevivente uma vez e muda a fala depois', () => {
-    for (const [who, key] of [['martaTalk', 'rescue-marta'], ['caioTalk', 'rescue-caio'], ['alvaroTalk', 'rescue-alvaro']]) {
+  it('resgata cada sobrevivente: Marta e Caio só depois da luta, o Álvaro na hora', () => {
+    for (const [who, id] of [['martaTalk', 'marta'], ['caioTalk', 'caio']]) {
       const first = CITY_INTERACTIONS[who](late);
-      expect(first.set.seen).toContain(key);
-      const again = CITY_INTERACTIONS[who]({ ...late, seen: first.set.seen });
-      expect(again.set).toBeUndefined();
-      expect(again.lines.length).toBeLessThan(first.lines.length);
+      expect(first.effect).toBe('guardFight');
+      expect(first.set.seen).toContain(`met-${id}`);
+      expect(first.set.seen).not.toContain(`rescue-${id}`);
+      const retry = CITY_INTERACTIONS[who]({ ...late, seen: first.set.seen });
+      expect(retry.effect).toBe('guardFight');
+      const done = CITY_INTERACTIONS[who]({ ...late, seen: [...first.set.seen, `rescue-${id}`] });
+      expect(done.effect).toBeUndefined();
     }
+    const card = CITY_INTERACTIONS.alvaroTalk(late);
+    expect(card.set.seen).toContain('rescue-alvaro');
+    expect(card.effect).toBe('cardChoice');
+  });
+
+  it('só chama efeitos e acontecimentos que o script do capítulo 4 tem', () => {
+    const source = readFileSync('src/scenes/chapter4Script.js', 'utf8');
+    for (const name of Object.values(CITY_INTERACTIONS).flatMap((fn) => [fn({ ...late, seen: [] }).effect, fn({ ...late, seen: ['med-fridge'] }).effect]).filter(Boolean)) {
+      expect(source, name).toMatch(new RegExp(`\\n  ${name}\\(`));
+    }
+  });
+
+  it('muda a conversa segundo as escolhas do jogador', () => {
+    const lia = (v) => medDelivered(withChoice(late, 'insulina', v)).map((l) => l.text).join(' ');
+    expect(lia('lia')).toContain('Contei três frascos');
+    expect(lia('praca')).toContain('perguntou pela avó');
+    expect(lia(null)).not.toContain('frascos, não quatro');
+    expect(nobilisArrive(withChoice(late, 'cartao', 'guardar')).some((l) => l.text.includes('guardou o meu cartão'))).toBe(true);
+    expect(nobilisArrive(withChoice(late, 'cartao', 'mostrar')).some((l) => l.text.includes('já tenho o seu cartão'))).toBe(true);
+    expect(CITY_INTERACTIONS.caioSquare(withChoice(late, 'bolinha', 'prometer')).lines[0].text).toContain('Bolinha');
+    expect(CITY_INTERACTIONS.caioSquare(withChoice(late, 'bolinha', 'verdade')).lines[0].text).toContain('verdade');
+    expect(choiceOf(withChoice(late, 'x', 'y'), 'x')).toBe('y');
+    expect(choiceOf(late, 'x')).toBeNull();
+  });
+
+  it('abre a Lia só depois de achar a insulina e pede a decisão', () => {
+    expect(CITY_INTERACTIONS.clinicBedLia(late).effect).toBeUndefined();
+    const withFridge = { ...late, seen: ['med-fridge'] };
+    expect(CITY_INTERACTIONS.clinicBedLia(withFridge).effect).toBe('liaChoice');
+    expect(CITY_INTERACTIONS.clinicBedLia({ ...withFridge, seen: ['med-fridge', 'lia-met'] }).effect).toBeUndefined();
+  });
+
+  it('conta as noites até Nobilis voltar pelas sombras derrubadas', () => {
+    const gone = { ...late, ch4Done: true, moonBase: 10 };
+    expect(nightsLeft(gone)).toBe(3);
+    expect(nightsLeft({ ...gone, kills: { 'sombra-fraca': 10 + KILLS_PER_NIGHT } })).toBe(2);
+    expect(nightsLeft({ ...gone, kills: { 'sombra-fraca': 10 + KILLS_PER_NIGHT * 3 + 4 } })).toBe(0);
+    expect(nightsLeft({ ...late, kills: { 'sombra-fraca': 99 } })).toBe(3); // antes de Nobilis ir embora não conta
+  });
+
+  it('acorda a mãe e traz Nobilis de volta no fim da contagem', () => {
+    const done = { ...late, ch4Open: true, ch4Food: true, ch4Med: true, ch4Rescued: true, ch4Done: true, moonBase: 0, seen: [] };
+    expect(pendingEvent(mapFor('livingroom', { ...done, carriedMom: true }), at(6, 8), { ...done, carriedMom: true })?.id).toBe('mom-wake');
+    const old = ['square-arrive', 'square-awake', 'school-call', 'square-defend', 'ch4-call', 'ch4-food', 'ch4-med', 'ch4-rescue', 'ch4-nobilis'];
+    const woke = { ...done, momWoke: true };
+    const square = (s) => pendingEvent(mapFor('square', s), at(14, 7), s)?.id;
+    expect(square({ ...woke, seen: old })).toBeUndefined();
+    const back = { ...woke, seen: old, kills: { 'sombra-fraca': KILLS_PER_NIGHT * 3 } };
+    expect(square(back)).toBe('nobilis-back');
+    expect(mapFor('square', back).npcs.some((n) => n.id === 'nobilis')).toBe(true);
+    const gone = { ...back, nobilisBack: true, seen: [...old, 'nobilis-back'] };
+    expect(mapFor('square', gone).npcs.some((n) => n.id === 'nobilis')).toBe(false);
+  });
+
+  it('mostra o objetivo da mãe e da contagem depois de Nobilis', () => {
+    const goal = (s) => objectiveFor(s, 'square', { stage: 'neutro', rawEnergy: 0, items: {}, affinity: 'luz' });
+    const done = { ...late, ch4Open: true, ch4Done: true, seen: [] };
+    expect(goal(done)).toMatch(/mãe/);
+    expect(goal({ ...done, momWoke: true })).toMatch(/Nobilis em 3 noites/);
+    expect(goal({ ...done, momWoke: true, kills: {}, moonBase: 0 })).toMatch(/noites/);
+    expect(goal({ ...done, momWoke: true, moonBase: 0, kills: { a: KILLS_PER_NIGHT * 3 } })).toMatch(/Nobilis espera/);
+  });
+
+  it('pede ao jogador táticas diferentes: carapaça e carga', () => {
+    const swing = (enemyId, action) => playerAct(createBattle('neutro', { ...ENEMIES[enemyId], hp: 500 }, 'luz'), action, { rng: () => 0.5, timing: 1 });
+    const plain = swing('sombra-densa', 'wave').lines[0];
+    const armored = swing('sombra-carapaca', 'wave');
+    const dmg = (s) => Number(/(\d+) de dano/.exec(s)[1]);
+    expect(dmg(armored.lines[0])).toBeLessThan(dmg(plain));
+    expect(armored.lines[1]).toContain('carapaça');
+    // o poder atravessa a carapaça sem corte
+    expect(dmg(swing('sombra-carapaca', 'power').lines[0])).toBe(dmg(swing('sombra-densa', 'power').lines[0]));
+
+    let state = createBattle('neutro', ENEMIES['sombra-espreitadora'], null);
+    const rng = () => 0.5;
+    const first = enemyAct(state, { rng });
+    expect(first.state.player.hp).toBeLessThan(state.player.hp); // turno 1: golpe normal
+    const second = enemyAct(first.state, { rng });
+    expect(second.state.player.hp).toBe(first.state.player.hp); // turno 2: junta Ícor
+    expect(second.lines[0]).toContain('junta Ícor');
+    const third = enemyAct(second.state, { rng });
+    const normal = state.player.hp - first.state.player.hp;
+    expect(first.state.player.hp - third.state.player.hp).toBeGreaterThan(normal * 2); // turno 3: descarrega
+  });
+
+  it('põe a Sentinela como guarda da clareira, com o Selo Cinza', () => {
+    const sentinel = forest.objects.find((o) => o.enemy === 'sentinela-da-mata');
+    expect(sentinel).toBeDefined();
+    expect(ENEMIES['sentinela-da-mata'].drops[0].item).toBe('selo-cinza');
+  });
+
+  it('põe os sobreviventes e a Lia na praça depois do resgate', () => {
+    const rescued = { ...late, ch4Rescued: true, ch4Med: true, choices: { insulina: 'lia' } };
+    const square = mapFor('square', rescued);
+    const ids = square.npcs.map((n) => n.id);
+    for (const id of ['marta', 'caio', 'alvaro', 'lia']) expect(ids, id).toContain(id);
+    for (const n of square.npcs) expect(isWalkable({ ...square, npcs: square.npcs.filter((o) => o !== n) }, n.x, n.y), n.id).toBe(true);
+    expect(mapFor('square', { ...rescued, choices: {} }).npcs.map((n) => n.id)).not.toContain('lia');
   });
 
   it('encadeia os acontecimentos da praça na ordem certa', () => {

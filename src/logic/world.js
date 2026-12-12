@@ -29,6 +29,7 @@ function forestFor(base, story) {
     ...base,
     objects: base.objects.filter((o) => !(o.enemy && story.seen.includes(`${o.id}-down`))),
     npcs: story.ch4Rescued ? [] : base.npcs,
+    events: [{ id: 'forest-arrive', type: 'chat', lines: 'FOREST_ARRIVE', when: (s) => s.ch4Med }],
   };
 }
 

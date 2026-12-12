@@ -101,7 +101,7 @@ export const chapterScript = {
     const reward = rewardFor(enemy, core);
     this.registry.set('core', absorbEnergy(core, reward.energy));
     audio.play('icor', { delay: 0.3 });
-    this.ui.toast(`+${reward.energy} de energia`);
+    this.ui.toast(`+${reward.energy} de Ícor`);
     this.time.delayedCall(700, next);
   },
 

@@ -21,9 +21,10 @@ export const SURVIVORS = [
 
 // id, inimigo, posição. Ficam perto dos sobreviventes e no meio do caminho.
 const SPAWNS = [
-  ['f1', 'sombra-fraca', 14, 26], ['f2', 'sombra-fraca', 26, 32], ['f3', 'sombra-densa', 22, 36],
-  ['f4', 'sombra-densa', 34, 13], ['f5', 'sombra-fraca', 42, 20],
+  ['f1', 'sombra-fraca', 14, 26], ['f2', 'sombra-carapaca', 26, 32], ['f3', 'sombra-espreitadora', 22, 36],
+  ['f4', 'sombra-espreitadora', 34, 13], ['f5', 'sombra-fraca', 42, 20], ['f6', 'sentinela-da-mata', 46, 22],
 ];
+const LOOK = { 'sentinela-da-mata': { type: 'distorted-big', w: 2 } };
 
 function carve(grid, from, to, path) {
   const steps = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]));
@@ -93,7 +94,7 @@ function buildForest() {
     { type: 'crate', x: 58, y: 27, interact: 'campCrate' },
   ];
 
-  const spawns = SPAWNS.map(([id, enemy, x, y]) => ({ type: 'distorted', id, enemy, monster: id, x, y, once: true }));
+  const spawns = SPAWNS.map(([id, enemy, x, y]) => ({ ...(LOOK[enemy] ?? { type: 'distorted' }), id, enemy, monster: id, x, y, once: true }));
 
   return createMap({
     outdoor: true,

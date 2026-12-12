@@ -102,7 +102,7 @@ export const escapeScript = {
   chat({ id, lines, set, then }) {
     this.setStory(completeEvent(this.story, id));
     this.time.delayedCall(700, () =>
-      this.say(TALKS[lines], () => {
+      this.say(typeof TALKS[lines] === 'function' ? TALKS[lines](this.story) : TALKS[lines], () => {
         if (set) this.setStory({ ...this.story, ...set });
         if (then) this[then]();
         else this.resume();

@@ -36,6 +36,7 @@ export const CHARACTERS = {
   bia: { hair: '#8a4a2a', shirt: '#d98c4a', trim: '#f1f0ea', pants: '#2f4a7d', shoes: '#f1f0ea', pony: true, freckles: true },
   // Capítulo 4: os sobreviventes da floresta e o vilão principal.
   marta: { hair: '#5a3a2a', shirt: '#7a9a6a', trim: '#f2e3c6', pants: '#4f4a66', shoes: '#33232b', long: true, scarf: true, skin: '#e4b894' },
+  lia: { hair: '#3a2a22', shirt: '#e6b94a', trim: '#f2e3c6', pants: '#4f7d9a', shoes: '#c65f5f', pony: true, freckles: true },
   caio: { hair: '#2f2a22', shirt: '#d9684a', trim: '#f1f0ea', pants: '#51607a', shoes: '#e9ecef', shaggy: true, freckles: true },
   alvaro: { hair: '#9a9aa4', shirt: '#8a4a3a', trim: '#c9a14a', pants: '#4a4150', shoes: '#2a1c24', skin: '#d6ad88', beard: true, overalls: true },
   // Nobilis: casaco longo de vinho e ouro, cabelo preto comprido, pele muito pálida. Elegante, e é isso que assusta.

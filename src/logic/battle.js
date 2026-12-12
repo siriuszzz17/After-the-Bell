@@ -35,6 +35,7 @@ export function createBattle(stage, enemy, affinity = null) {
   };
 }
 
+const has = (enemy, trait) => Boolean(enemy.traits?.includes(trait));
 const jitter = (rng, spread) => 1 - spread + rng() * spread * 2;
 
 export function playerAct(state, action, { rng = Math.random, timing = 1 } = {}) {
@@ -56,14 +57,15 @@ export function playerAct(state, action, { rng = Math.random, timing = 1 } = {})
 
   if (action === 'power') return usePower(state, { rng, timing });
 
-  const damage = Math.max(1, Math.round(powerOf(state.stage) * timing * jitter(rng, 0.1)));
+  // A carapaça aguenta Ícor solto pela metade: só o poder da afinidade (energia concentrada) a atravessa.
+  const armor = has(enemy, 'carapaca') ? 0.5 : 1;
+  const damage = Math.max(1, Math.round(powerOf(state.stage) * timing * jitter(rng, 0.1) * armor));
   const hp = Math.max(0, enemy.hp - damage);
   const next = { ...state, player: { ...player, guard: false }, enemy: { ...enemy, hp } };
   const strike = timing >= 1.7 ? 'Golpe perfeito!' : timing < 0.5 ? 'A onda se dispersa...' : 'A onda acerta.';
-  return {
-    state: hp === 0 ? { ...next, over: 'won' } : next,
-    lines: [`${strike} ${damage} de dano.`],
-  };
+  const lines = [`${strike} ${damage} de dano.`];
+  if (armor < 1 && hp > 0) lines.push('A carapaça engole boa parte da onda.');
+  return { state: hp === 0 ? { ...next, over: 'won' } : next, lines };
 }
 
 // O poder da afinidade: custa um ponto de foco e rende mais quanto melhor o controle do núcleo.
@@ -111,15 +113,26 @@ export function enemyAct(state, { rng = Math.random } = {}) {
   }
   if (player.evade) {
     lines.push(`${enemy.name} ataca, mas o vento tira você do caminho!`);
-    return { state: { ...state, enemy, player: { ...player, evade: false, guard: false } }, lines };
+    return { state: { ...state, enemy: { ...enemy, charged: false }, player: { ...player, evade: false, guard: false } }, lines };
   }
+  // Quem carrega junta Ícor por um turno (sem golpe) e depois bate muito mais forte: é hora de Defender.
+  if (has(enemy, 'carga') && !enemy.charged) {
+    const turns = (enemy.turns ?? 0) + 1;
+    if (turns % 2 === 0) {
+      lines.push(`${enemy.name} junta Ícor num só ponto. O próximo golpe vai doer.`);
+      return { state: { ...state, enemy: { ...enemy, turns, charged: true } }, lines };
+    }
+    enemy = { ...enemy, turns };
+  }
+  const heavy = Boolean(enemy.charged);
   const slowed = enemy.slow > 0;
-  const base = Math.max(1, Math.round(enemy.atk * jitter(rng, 0.15)));
+  const base = Math.max(1, Math.round(enemy.atk * (heavy ? 2.2 : 1) * jitter(rng, 0.15)));
   const raw = slowed ? Math.max(1, Math.round(base / 2)) : base;
   const damage = player.guard ? Math.max(1, Math.round(raw / 2)) : raw;
   const hp = Math.max(0, player.hp - damage);
-  const next = { ...state, enemy: slowed ? { ...enemy, slow: enemy.slow - 1 } : enemy, player: { ...player, hp, guard: false } };
-  lines.push(`${enemy.name} ataca${slowed ? ' devagar' : ''}! ${damage} de dano${player.guard ? ' (defendido)' : ''}.`);
+  const spent = { ...enemy, charged: false };
+  const next = { ...state, enemy: slowed ? { ...spent, slow: enemy.slow - 1 } : spent, player: { ...player, hp, guard: false } };
+  lines.push(`${enemy.name} ${heavy ? 'descarrega tudo' : 'ataca'}${slowed ? ' devagar' : ''}! ${damage} de dano${player.guard ? ' (defendido)' : ''}.`);
   return { state: hp === 0 ? { ...next, over: 'lost' } : next, lines };
 }
 

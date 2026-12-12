@@ -1,4 +1,5 @@
 import { ITEM_NAMES, missingForRefinement, REFINEMENTS } from '../systems/CoreSystem.js';
+import { nightsLeft } from './moons.js';
 import { FOOD_NEEDED, foodCount, MEDICINE_NEEDED, medicineCount, RESCUE_NEEDED, rescuedCount } from '../data/chapter4.js';
 import { ECHOES, echoesFound, nextLesson, questLabel, questsMissing } from './quests.js';
 
@@ -34,6 +35,10 @@ export function createStoryState() {
     ch4Med: false, // o remédio chegou à praça
     ch4Rescued: false, // os sobreviventes da floresta chegaram
     ch4Done: false, // Nobilis veio e se foi
+    momWoke: false, // a mãe acordou por um instante depois de Nobilis
+    nobilisBack: false, // as três noites passaram e Nobilis voltou
+    moonBase: 0, // sombras já derrubadas quando Nobilis foi embora (a contagem das noites parte daí)
+    choices: {}, // as decisões do jogador (insulina, cartão, Bolinha)
     defeated: [], // sombras derrubadas nesta visita aos Campos
     kills: {}, // sombras derrubadas desde que a farm abriu, por tipo (missões de caça)
     strikes: 0, // golpes dados em todas as lutas; no 15º o herói cai no limbo
@@ -109,10 +114,25 @@ function ch4Objective(story, mapId) {
   return 'Volte à praça do relógio';
 }
 
+// Depois de Nobilis: a mãe, o relógio e a conta das noites.
+function afterNobilisGoal(story, goal) {
+  if (!story.momWoke) return 'Veja a sua mãe, em casa';
+  if (story.nobilisBack) return goal;
+  const nights = nightsLeft(story);
+  if (nights === 0) return 'Volte à praça do relógio: Nobilis espera';
+  const label = `Nobilis em ${nights} ${nights === 1 ? 'noite' : 'noites'}`;
+  return goal ? `${goal} · ${label}` : label;
+}
+
 // O segundo dia em diante: lições com o velho, refino grátis nas duas primeiras classes e,
 // só mais tarde, a farm de energia.
 function dayTwoObjective(story, core, mapId) {
   if (story.plazaDefended && !story.ch4Done) return ch4Objective(story, mapId);
+  const goal = refineGoal(story, core, mapId);
+  return story.ch4Done && !story.nobilisBack ? afterNobilisGoal(story, goal) : goal;
+}
+
+function refineGoal(story, core, mapId) {
   const missing = core && missingForRefinement(core);
   if (!missing) return '';
   const plan = REFINEMENTS[core.stage];
@@ -125,7 +145,7 @@ function dayTwoObjective(story, core, mapId) {
   if (plan.free) return 'Volte ao velho para refinar o núcleo';
   const pending = questsMissing(story, core);
   if (pending.length) return `Missão: ${questLabel(story, pending[0])}`;
-  if (missing.energy > 0) return `Derrote sombras (energia ${core.rawEnergy}/${plan.energy})`;
+  if (missing.energy > 0) return `Derrote sombras (Ícor ${core.rawEnergy}/${plan.energy})`;
   if (missing.items.length) return `Consiga ${missing.items.map((id) => ITEM_NAMES[id]).join(' e ')}`;
   return 'Volte ao velho para refinar o núcleo';
 }

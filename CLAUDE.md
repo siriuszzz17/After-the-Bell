@@ -54,7 +54,12 @@ Todo o texto do jogo é em português do Brasil.
     e a trilha da **Floresta** (`forest`, `data/forest.js`, 64x48 por semente; abre com `ch4Med`) com três sobreviventes: Marta, Caio (filho dela) e o Seu Álvaro, no acampamento.
     Cada entrega dispara ao entrar na praça (`ch4-food`, `ch4-med`, `ch4-rescue`) com cartão "Dia 5/6/7". Depois chega **Nobilis**, o vilão principal (pálido, casaco vinho e ouro,
     educado e ameaçador): dá **três luas** e exige o portador do núcleo diante do relógio (`ch4Done`, "Fim do Capítulo 4: O Convidado"). Textos em `data/chapter4.js`, cena em `scenes/chapter4Script.js`.
-    Nobilis ainda não luta: o autor define o que ele é, o que quer e o que acontece depois das três luas.
+    **Decisões** (`ChoiceScene`, `chapter4Script.choose`, guardadas em `story.choices`): a insulina (dar um frasco à Lia, escondida no Posto, ou levar os quatro), o cartão preto de Nobilis (mostrar à Dra. Helena ou guardar)
+    e o Bolinha (prometer ao Caio ou dizer a verdade). Mudam falas na entrega, na chegada de Nobilis e na praça, onde Marta, Caio, Álvaro e Lia passam a morar depois do resgate.
+    **Situações em vez de só buscar:** a caixa do Mercado esconde uma sombra (`crateAmbush`), Marta e Caio são resgatados derrotando a sombra que os cerca (`guardFight`), Zack e Emy seguem o herói e comentam cada lugar.
+    **Nobilis quer o herói forte:** o núcleo é a "chave" da porta do Salão do Sino, e as sombras da mata são "um presente" para o herói crescer. Fala com a mãe (ela acorda por um instante, `mom-wake`, e tem um fio vermelho igual ao da Vó Nina).
+    **Noites** (`logic/moons.js`): depois de Nobilis, seis sombras derrubadas = uma noite; em três ele volta (`nobilis-back`), não luta, aponta o Salão do Sino e fecha a "Parte 1: Antes do Sino" (`nobilisBack`).
+    Nobilis ainda não luta; o Salão do Sino, o que ele é e o que a fenda faz com quem dorme são do autor.
 
 ## Etapas
 
@@ -76,14 +81,14 @@ Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
 
 Atalhos de teste (só com `npm run dev`): `?cena=rua`, `escola`, `sala`, `janela`, `fenda`, `fuga`, `despertar`,
 `volta`, `guardiao`, `casa`, `noite`, `campos`, `velho` (já com os 3 Ecos), `espelho`; etapa 8: `treino`, `afinidade`, `ritual2`, `retorno`,
-`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`; etapa 10: `avenida`, `mercado`, `posto`, `floresta`, `acampamento`, `nobilis`.
+`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`; etapa 10: `avenida`, `mercado`, `posto`, `floresta`, `acampamento`, `nobilis`, `lia`, `mae`, `nobilisvolta`.
 Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para trocar a classe do núcleo
 (ex.: `?cena=espelho&nucleo=puro`).
 
 ## Stack
 
 - Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
-- Testes com Vitest 5 (`npm test`: 29 arquivos, 322 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Testes com Vitest 5 (`npm test`: 29 arquivos, 331 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
 - Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
   em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
 - `window.game` e `window.audio` só existem com `npm run dev`.
@@ -180,7 +185,7 @@ Vale a regra visual: poucas partículas, nada que ofusque.
 `src/logic/StoryState.js` guarda `isDressed`, `talkedToMom`, `hasAteBreakfast`, `isSeated`, `riftOpened`, `coreAwakened`,
 `escapedSchool`, `foundMom`, `carriedMom`, `night`, `talkedZack`, `talkedEmy`, `meditated`, `dayTwo`, `metElder`,
 `homeward` (o velho mandou voltar), `reunited`, `zackVisited`, `emyVisited`, `plazaOpen`, `towerDone`, `farmOpen`, `schoolOpen`, `roofDone`, `plazaDefended`,
-`ch4Open`, `ch4Food`, `ch4Med`, `ch4Rescued`, `ch4Done` (capítulo 4; comida, remédio e resgates contam pelos ids `food-*`, `med-*`, `rescue-*` em `seen`), `kills` (sombras derrubadas por tipo desde que a farm abriu), `strikes` (golpes dados em todas as lutas), `defeated` (sombras derrubadas na visita atual aos Campos) e `seen` (acontecimentos já disparados, inclusive `eco-1..3`).
+`ch4Open`, `ch4Food`, `ch4Med`, `ch4Rescued`, `ch4Done`, `momWoke`, `nobilisBack`, `moonBase`, `choices` (capítulo 4; comida, remédio e resgates contam pelos ids `food-*`, `med-*`, `rescue-*` em `seen`), `kills` (sombras derrubadas por tipo desde que a farm abriu), `strikes` (golpes dados em todas as lutas), `defeated` (sombras derrubadas na visita atual aos Campos) e `seen` (acontecimentos já disparados, inclusive `eco-1..3`).
 `passThrough` muda a história ao cruzar uma porta (sair da escola marca `escapedSchool`; ir da rua aos Campos zera `defeated`).
 O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 
@@ -236,6 +241,7 @@ O reflexo é o próprio herói; não é um vilão e não revela nada da trama (i
 
 `src/logic/battle.js` (turnos, sem Phaser) e `BattleScene`. Ataque com cursor de timing, Defender (reduz o golpe e cura um pouco),
 Fugir (não vale contra a Sombra Ancestral nem a Sombra Interior). Perder custa 20% do Ícor e volta à entrada dos Campos.
+**Traços** (`traits`, `logic/battle.js`): `carapaca` (a Onda rende metade, só o poder de afinidade atravessa) e `carga` (um turno junta Ícor sem bater, o seguinte vale 2,2 vezes: é hora de Defender). Sombra Carapaça, Sombra Espreitadora e a Sentinela da Mata (guarda da clareira da Floresta, deixa o Selo Cinza) usam isso.
 Inimigos em `src/data/enemies.js` (chaves `sombra-fraca`, `sombra-densa`, `sombra-treino`, `sombra-ancestral`; `innerShadow(stage)`): Sombra Amarrada (lição 3, quase inofensiva), Sombra Errante, Sombra Densa, Sombra Ancestral (guarda o Selo Cinza, nunca volta) e Sombra Interior.
 Arte da batalha em `src/graphics/battleArt.js`.
 **Animação:** a Onda de Energia é Ícor solto (pontos que voam tortos, `BattleScene.fly`). O poder de afinidade bate de 1,7 a 2,0 vezes a Onda (`POWER_EDGE` em `logic/battle.js`), fora o efeito. Cada poder tem animação e som próprios em `src/scenes/powerFx.js` (`castPower`): sombras = tentáculos e anel, o Ícor volta ao herói; luz = lâmina e corte diagonal; chamas = bola de fogo e língua que fica queimando; gelo = leque de estilhaços e cristais; relâmpago = raio em zigue-zague que estala três vezes; vento = três lâminas de ar e redemoinho de folhas. Sem clarão nem modo de mistura; com "reduzir movimento" há menos partículas.
@@ -266,7 +272,7 @@ As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite nã
 - `src/audio/`: `recipes.js`, `AudioEngine.js`, `index.js` (sem Phaser).
 - `src/graphics/`: `TextureGenerator` (personagens e base), `homeTextures`, `schoolTextures`, `outdoorTextures`, `wildsTextures`, `chapterTextures`, `aftermathTextures`,
   `ambientTextures`, `battleArt`, `bustArt`, `portraitArt`, `cutsceneArt`, `symbolArt`, `pixels` (helpers).
-- `src/scenes/`: `Boot`, `Title`, `Map`, `Cutscene`, `Channeling`, `Battle`, `Affinity`, `Portrait`, `UI`, `Pause`, `Inventory`; scripts do mapa
+- `src/scenes/`: `Boot`, `Title`, `Map`, `Cutscene`, `Channeling`, `Battle`, `Affinity`, `Portrait`, `UI`, `Pause`, `Inventory`, `Choice`; scripts do mapa
   (`escapeScript`, `homeScript`, `wildsScript`, `chapterScript`, `lifeScript`), `aftermathFx` (véu, tremor, fiapos), `uiKit` (painéis, barras, paleta `PAL`),
   `grid` (`TILE`=32, `STEP_MS`, `feet`), `saveStore` (armazenamento), `devStart` (atalhos `?cena=`).
 - `tests/`: um arquivo por assunto (audio, battle, save, arcs, chapter, chapter3, wilds, elder, quests, followers, maps, wisps etc.).

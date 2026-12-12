@@ -319,7 +319,7 @@ export const STREET_LOOK = [
 export const STREET_SENTINEL = [
   zack('Mais um! Fica atrás de mim!'),
   eu('Ele não se mexe. Só fica olhando... para o meu peito.'),
-  emy('Eles sentem a energia que você carrega. Vamos passar longe.'),
+  emy('Eles sentem o Ícor que você carrega. Vamos passar longe.'),
 ];
 
 export const STREET_CROSS = [
@@ -386,7 +386,7 @@ export const VIGIL = [
 
 export const MEDITATION = [
   narra('Você fecha os olhos. O peito pulsa devagar, no ritmo da respiração da sua mãe.'),
-  narra('A energia solta, bruta, vai assentando camada por camada, até virar algo mais denso.'),
+  narra('O Ícor solto, bruto, vai assentando camada por camada, até virar algo mais denso.'),
   narra('A cada respiração, o núcleo fica mais firme. A fenda lá fora para de pulsar por um instante.'),
   eu('...Como se ela tivesse percebido.'),
 ];
@@ -423,7 +423,7 @@ export const ELDER_FIRST = [
   velho('Foi ela que me mostrou o que é um núcleo e como ele se refina. Mas só me dá o que quer dar.'),
   eu('E o que ela quer?'),
   velho('Que você escute. Há três Ecos espalhados pelos Campos: pedras onde ela deixou o que lembra.'),
-  velho('Ouça os três e volte. Não vou cobrar energia nem caça. Os primeiros passos são de graça: a fenda não quer você cansado, quer atento.'),
+  velho('Ouça os três e volte. Não vou cobrar Ícor nem caça. Os primeiros passos são de graça: a fenda não quer você cansado, quer atento.'),
   velho('As sombras que andavam por aí recuaram. Estão quietas, esperando. Não as procure. Ainda não.'),
   eu('Qual é o seu nome?'),
   velho('Nome é uma coisa que a fenda levou primeiro. Me chame como quiser. Ou não chame.'),
@@ -435,7 +435,7 @@ export const elderWaitEcho = (found) => [
 ];
 
 export const elderWaitEnergy = (core, need) => [
-  velho(`Ainda não. Você carrega ${core.rawEnergy} de ${need} de energia.`),
+  velho(`Ainda não. Você carrega ${core.rawEnergy} de ${need} de Ícor.`),
   velho('Daqui em diante o refino cobra o que as sombras carregam. As fracas ficam perto da cidade; as densas, na mata. E tem gente pior que sombra.'),
   velho('Elas cansam mais quem mais se aproxima da fenda. Vá com calma, e volte inteiro.'),
 ];
@@ -447,7 +447,7 @@ export const elderWaitQuest = (labels) => [
 ];
 
 export const elderWaitItem = (names, hint) => [
-  velho(`A energia já basta. Mas o ritual pede mais: ${names}.`),
+  velho(`O Ícor já basta. Mas o ritual pede mais: ${names}.`),
   velho(hint),
 ];
 
@@ -469,7 +469,7 @@ export const ELDER_CRYSTAL = [
 ];
 
 export const ELDER_READY = [
-  velho('Está pronto. Dessa vez não é a energia que pesa. É o que mora do outro lado dela.'),
+  velho('Está pronto. Dessa vez não é o Ícor que pesa. É o que mora do outro lado dela.'),
   velho('Toda pessoa carrega uma sombra dentro de si. Ela cresce junto com o núcleo. Para refiná-lo, você vai ter que vencê-la.'),
   eu('Vencer... uma parte de mim?'),
   velho('Não. Atravessar. Feche os olhos e canalize.'),
@@ -491,7 +491,7 @@ export const ELDER_LOST = [
 export const ELDER_LESSONS = {
   corrompido: [
     velho('Agora ele é corrompido: tudo preto, sem rachaduras. Parece pior, mas não vaza mais.'),
-    velho('Corrupção não é fraqueza. É energia que ainda não sabe para onde ir. Nesta classe você aprende a dar um destino a ela.'),
+    velho('Corrupção não é fraqueza. É Ícor que ainda não sabe para onde ir. Nesta classe você aprende a dar um destino a ela.'),
     velho('São três lições. Respirar. Escolher o que você é. E controlar. Volte quando quiser começar, sem pressa e sem caça.'),
   ],
   neutro: [
@@ -500,7 +500,7 @@ export const ELDER_LESSONS = {
   ],
   energizado: [
     velho('Ciano, com raios negros. Você ficou rápido. Cuidado: rápido demais atrai quem caça.'),
-    velho('Terceira lição: a fenda fala mais alto para quem é rápido. Quanto mais energia, mais ela sussurra. Aprenda a não responder.'),
+    velho('Terceira lição: a fenda fala mais alto para quem é rápido. Quanto mais Ícor, mais ela sussurra. Aprenda a não responder.'),
   ],
   puro: [
     velho('Branco. Há décadas não via um. O cabelo e os olhos mudam quando o núcleo fica assim. Não se assuste.'),
@@ -583,7 +583,7 @@ export const PURE_CHANGE = [
 export function victoryLines(enemy, reward) {
   const lines = [narra(`${enemy.name} se desfaz em fumaça roxa.`)];
   const share = reward.energy === reward.roll ? '' : ` (o núcleo aproveita ${reward.energy} das ${reward.roll})`;
-  lines.push(narra(`+${reward.energy} de energia${share}.`));
+  lines.push(narra(`+${reward.energy} de Ícor${share}.`));
   return lines;
 }
 
@@ -617,7 +617,7 @@ export const LIMBO_LINES = [
   { speaker: 'Reflexo', text: 'Cabelo branco. Olhos vermelhos. Cicatrizes que você ainda não ganhou.' },
   { speaker: 'Você', text: 'Esse... sou eu?' },
   { speaker: 'Reflexo', text: 'Um você que seguiu em frente. Mais forte, e bem mais cansado.' },
-  { speaker: 'Reflexo', text: 'Quinze golpes. A energia já responde, e é isso que me preocupa.' },
+  { speaker: 'Reflexo', text: 'Quinze golpes. O Ícor já responde, e é isso que me preocupa.' },
   { speaker: 'Reflexo', text: 'Toma cuidado. Quanto mais você puxa, mais ela puxa de volta.' },
   { speaker: 'Você', text: 'Cuidado com o quê?' },
   { speaker: 'Reflexo', text: 'Com o que você vai precisar ser para continuar de pé. Volta. Eles precisam de você inteiro.' },
