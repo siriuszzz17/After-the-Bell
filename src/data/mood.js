@@ -1,0 +1,39 @@
+// O clima de cada lugar (dados puros): quanto escurece, a cor do ar, o que cai nele e onde há luz.
+const RUIN = { tint: 0x101a3a, dark: 0.78, fog: 0.16, fogTint: 0x7fa6c4, particle: 'ash', fringe: true };
+const INDOOR = { tint: 0x1a1430, dark: 0.55, fog: 0.05, fogTint: 0x8f86b8, particle: 'mote', fringe: false };
+
+const PLACES = {
+  street: {}, avenue: { tint: 0x171a36, dark: 0.82 }, square: { tint: 0x16223c, dark: 0.6 },
+  wilds: { tint: 0x22123c, dark: 0.8, fog: 0.26, fogTint: 0x9b7fc4 },
+  forest: { tint: 0x07202a, dark: 0.84, fog: 0.3, fogTint: 0x7fc4ae, particle: 'spore' },
+  schoolroof: { tint: 0x22103a, dark: 0.62 },
+  bellhall: { ...INDOOR, tint: 0x0a1030, dark: 0.75, fog: 0.14, fogTint: 0x86a0e0, particle: 'spore' },
+  market: { ...INDOOR, dark: 0.68 }, clinic: { ...INDOOR, tint: 0x102628, dark: 0.66 },
+  clocktower: { ...INDOOR, dark: 0.66 },
+};
+const OUTDOOR = new Set(['street', 'avenue', 'square', 'wilds', 'forest', 'schoolroof']);
+
+export function moodFor(mapId, story) {
+  // Antes da fenda o cotidiano é claro: o contraste é o ponto.
+  if (!story.riftOpened) return { tint: 0xffe9b0, dark: 0, fog: 0, fogTint: 0xffffff, particle: 'mote', fringe: false, veil: 0.05 };
+  const base = { ...(OUTDOOR.has(mapId) ? RUIN : INDOOR), veil: OUTDOOR.has(mapId) ? 0.42 : 0.3, ...PLACES[mapId] };
+  return story.night ? { ...base, tint: 0x0a1138, dark: Math.min(0.85, base.dark + 0.12), veil: 0.3 } : base;
+}
+
+const LIGHTS = {
+  'fire-barrel': { color: 0xff9a4a, radius: 96, flicker: true },
+  campfire: { color: 0xff9a4a, radius: 130, flicker: true },
+  stove: { color: 0xffb060, radius: 64, flicker: true },
+  lamppost: { color: 0xffe2a0, radius: 110, flicker: true },
+  'floor-lamp': { color: 0xffc47a, radius: 130, flicker: false },
+  'crystal-cyan': { color: 0x5fe0ff, radius: 80, flicker: false },
+  'tower-bell': { color: 0xa9b8ff, radius: 110, flicker: false },
+  'bell-arch': { color: 0xb48cff, radius: 130, flicker: false },
+};
+
+// Posições em tiles (centro); a cena converte para pixels.
+export function lightsOf(map) {
+  return map.objects
+    .filter((o) => LIGHTS[o.type])
+    .map((o) => ({ x: o.x + (o.w ?? 1) / 2, y: o.y + (o.h ?? 1) - 0.8, ...LIGHTS[o.type] }));
+}

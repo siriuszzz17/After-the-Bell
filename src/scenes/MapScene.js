@@ -8,7 +8,7 @@ import { createPlayer, DIRECTIONS } from '../logic/player.js';
 import { passThrough } from '../logic/StoryState.js';
 import { mapFor } from '../logic/world.js';
 import { stairsOf } from '../logic/stairs.js';
-import { atmosphere, calm, sleepWisps } from './aftermathFx.js';
+import { calm, sleepWisps } from './aftermathFx.js';
 import { COMPANIONS, escapeScript } from './escapeScript.js';
 import { feet, STEP_MS, TILE } from './grid.js';
 import { chapterScript } from './chapterScript.js';
@@ -17,6 +17,7 @@ import { lifeScript } from './lifeScript.js';
 import { wildsScript } from './wildsScript.js';
 import { chapter4Script } from './chapter4Script.js';
 import { finalScript } from './finalScript.js';
+import { applyMood } from './moodFx.js';
 import { scatterGround } from '../graphics/ambientTextures.js';
 import { covers } from '../logic/map.js';
 import { arcOf, shouldAutosave } from '../logic/arcs.js';
@@ -69,11 +70,7 @@ export class MapScene extends Phaser.Scene {
     if (this.mapId === 'wilds' || this.mapId === 'forest') this.hideShadows();
     this.drawPrompt();
     this.frameCamera();
-    if (this.story.riftOpened) {
-      const lamps = this.map.objects.filter((o) => o.type === 'floor-lamp');
-      const lights = lamps.map((o) => ({ x: (o.x + 0.5) * TILE, y: (o.y + 0.5) * TILE }));
-      atmosphere(this, this.story.night ? 'night' : 'rift', lights);
-    }
+    this.followLight = applyMood(this, this.mapId, this.story);
     // Na fuga e depois do reencontro, Zack e Emy seguem o herói (na torre, esperam lá embaixo).
     if (this.partyFollows() && mapId !== 'clocktower') {
       this.gatherParty(placeBehind(this.map, this.player, COMPANIONS.length));
@@ -277,10 +274,6 @@ export class MapScene extends Phaser.Scene {
     for (const bit of scatterGround(map, TILE, under, { density: dry ? 0.1 : 0.14, dry })) {
       this.add.image(bit.x, bit.y, bit.key).setOrigin(0, 1).setDepth(-2.5);
     }
-    if (!this.story.riftOpened) {
-      this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0xffe9b0, 0.05).setOrigin(0).setScrollFactor(0).setDepth(8999);
-      this.add.image(0, 0, 'vignette-soft').setOrigin(0).setScrollFactor(0).setDepth(9004);
-    }
     const school = map.objects.find((o) => o.type === 'school');
     if (school) this.label((school.x + school.w / 2) * TILE, 50, 'ESCOLA', (school.y + school.h) * TILE + 1);
     for (const { text, x, y } of map.labels ?? []) this.label(x * TILE, y * TILE, text, (y + 1) * TILE + 1);
@@ -427,6 +420,7 @@ export class MapScene extends Phaser.Scene {
   update() {
     if (!this.busy) this.step();
     this.updatePrompt();
+    this.followLight();
   }
 
   step() {

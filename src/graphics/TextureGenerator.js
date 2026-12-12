@@ -11,6 +11,8 @@ import { cityTextures } from './cityTextures.js';
 import { wildsTextures } from './wildsTextures.js';
 import { canvas, INK, SHADOW, WHITE, WOOD, noise, paintGrid } from './pixels.js';
 import { drawSprite } from './charArt.js';
+import { moodTextures } from './moodArt.js';
+import { titleTextures } from './titleArt.js';
 import { schoolTextures } from './schoolTextures.js';
 
 export const CHARACTERS = {
@@ -306,6 +308,8 @@ export function generateTextures(scene) {
   battleTextures(scene);
   ambientTextures(scene);
   symbolTextures(scene);
+  moodTextures(scene);
+  titleTextures(scene);
   for (const [name, look] of Object.entries(CHARACTERS)) {
     for (const facing of FACINGS) {
       for (const step of [0, 1, 2, 3]) character(scene, name, look, facing, step);

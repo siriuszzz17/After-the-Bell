@@ -9,44 +9,6 @@ export function shake(scene, duration, force) {
   if (!calm()) scene.cameras.main.shake(duration, force);
 }
 
-// O clima de cada hora: a cor e a opacidade do véu, e se há partículas no ar.
-// O véu é uma camada translúcida comum. Modos de mistura (MULTIPLY, ADD) variam entre
-// placas de vídeo e já deixaram a tela toda opaca, então ficam de fora.
-const MOODS = {
-  rift: { tint: 0x2a1450, veil: 0.34, motes: true },
-  night: { tint: 0x0c1440, veil: 0.5, motes: false },
-};
-
-// Véu translúcido, vinheta e, no clima da fenda, poucas partículas escuras subindo devagar.
-export function atmosphere(scene, mood = 'rift', lights = []) {
-  const { width, height } = scene.scale;
-  const { tint, veil, motes } = MOODS[mood];
-  scene.add.rectangle(0, 0, width, height, tint, veil).setOrigin(0).setScrollFactor(0).setDepth(9000);
-  scene.add.image(0, 0, 'vignette').setOrigin(0).setScrollFactor(0).setDepth(9003);
-
-  // Luz quente do abajur: círculos sobrepostos e bem fracos formam um degradê.
-  for (const { x, y } of lights) {
-    const glow = scene.add.graphics().setDepth(9002);
-    for (let radius = 150; radius > 20; radius -= 14) glow.fillStyle(0xffb86b, 0.025).fillCircle(x, y, radius);
-  }
-
-  if (!motes) return;
-  scene.add
-    .particles(0, 0, 'mote', {
-      x: { min: 0, max: width },
-      y: { min: 40, max: height },
-      lifespan: 5000,
-      speedY: { min: -14, max: -5 },
-      speedX: { min: -4, max: 4 },
-      scale: { min: 0.6, max: 1 },
-      alpha: { values: [0, 0.45, 0] },
-      frequency: calm() ? 700 : 260,
-      advance: 5000,
-    })
-    .setScrollFactor(0)
-    .setDepth(9001);
-}
-
 // Onde fica a cabeça de cada adormecido na textura (em pixels da arte, que a tela amplia 2x): tipo -> [x, y, altura da textura].
 const HEADS = { sofa: [13, 11, 30], bed: [16, 15, 52] };
 const FALLEN_HEAD = [6, 6, 16]; // todo "fallen-*": cabeça à esquerda do corpo deitado

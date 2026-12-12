@@ -29,9 +29,15 @@ export class TitleScene extends Phaser.Scene {
     this.choice = 0;
     this.armed = null; // ação destrutiva esperando confirmação
 
-    this.add.image(0, 0, 'battle-bg').setOrigin(0).setScale(2);
-    this.add.rectangle(0, 0, 640, 480, 0x0b0612, 0.35).setOrigin(0);
-    this.add.image(320, 40, 'sym-sino').setScale(1.5);
+    this.add.image(0, 0, 'title-bg').setOrigin(0);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fog = this.add.tileSprite(0, 300, 640, 192, 'fog').setOrigin(0).setTint(0x8fa8d8).setAlpha(0.3);
+    if (!still) this.tweens.add({ targets: fog, tilePositionX: 512, duration: 60000, repeat: -1 });
+    this.add.particles(0, 0, 'ash', {
+      x: { min: 0, max: 720 }, y: { min: -10, max: 480 }, speedX: { min: -18, max: -6 }, speedY: { min: 8, max: 22 },
+      lifespan: 9000, scale: { min: 0.4, max: 1 }, alpha: { values: [0, 0.6, 0] }, frequency: still ? 800 : 130, advance: 9000,
+    });
+    this.add.image(320, 30, 'sym-sino').setScale(1.2);
     const title = this.add
       .text(320, 92, 'After the Bell', { fontFamily: FONT, fontSize: '76px', color: TEXT.cream, stroke: '#0b0612', strokeThickness: 8 })
       .setOrigin(0.5);
@@ -42,7 +48,7 @@ export class TitleScene extends Phaser.Scene {
 
     const height = 36 + this.items.length * 40 + (this.loaded ? 44 : 0);
     const frame = this.add.graphics();
-    panel(frame, 200, 220, 240, height);
+    panel(frame, 200, 220, 240, height, { alpha: 0.82 });
     this.texts = this.items.map((item, i) =>
       this.add.text(240, 238 + i * 40, item.label, { fontFamily: FONT, fontSize: '32px', color: TEXT.cream }),
     );

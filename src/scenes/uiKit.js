@@ -1,3 +1,5 @@
+import Phaser from 'phaser';
+
 // Linguagem visual da interface: tinta índigo, ouro e creme. Só desenho, sem regra de jogo.
 export const PAL = {
   void: 0x0b0612,
@@ -5,6 +7,7 @@ export const PAL = {
   deep: 0x1b1230,
   mid: 0x2a1f3e,
   edge: 0x4a3a62,
+  pale: 0xd8d4ee,
   gold: 0xf2c14e,
   goldDark: 0xb9923a,
   bronze: 0xc48b5a,
@@ -23,25 +26,41 @@ export function chamfer(g, x, y, w, h, color, alpha = 1, cut = 3) {
   g.fillRect(x + 1, y + 1, w - 2, h - 2);
 }
 
-// Painel: sombra, contorno de tinta, filete de ouro, corpo em degradê e rebites nos cantos.
-export function panel(g, x, y, w, h, { accent = PAL.gold, alpha = 0.95, studs = true, tone = PAL.deep } = {}) {
-  chamfer(g, x + 3, y + 4, w, h, 0x000000, 0.35);
-  chamfer(g, x, y, w, h, PAL.void, 1);
-  chamfer(g, x + 1, y + 1, w - 2, h - 2, PAL.bronze, 1);
-  chamfer(g, x + 2, y + 2, w - 4, h - 4, accent === PAL.gold ? PAL.goldDark : accent, 1);
-  chamfer(g, x + 3, y + 3, w - 6, h - 6, PAL.void, 1);
-  // corpo: quatro faixas, mais clara no alto
-  const bands = [0.55, 0.35, 0.2, 0.1];
-  const inner = { x: x + 4, y: y + 4, w: w - 8, h: h - 8 };
-  chamfer(g, inner.x, inner.y, inner.w, inner.h, tone, alpha, 2);
-  const step = Math.max(2, Math.floor(inner.h / (bands.length * 2)));
-  bands.forEach((a, i) => g.fillStyle(PAL.edge, a * 0.45).fillRect(inner.x + 2, inner.y + 1 + i * step, inner.w - 4, step));
-  g.fillStyle(PAL.cream, 0.18).fillRect(inner.x + 3, inner.y + 1, inner.w - 6, 1);
+// Arabesco: um floreio espelhado no meio da borda, como gravura. `up` aponta para fora.
+function flourish(g, cx, y, half, up, color) {
+  const dir = up ? -1 : 1;
+  g.fillStyle(PAL.void).fillRect(cx - half - 2, y - 2, half * 2 + 4, 5);
+  g.lineStyle(1.5, color, 0.95);
+  for (const side of [-1, 1]) {
+    const at = (dx, dy) => new Phaser.Math.Vector2(cx + side * dx, y + dir * dy);
+    new Phaser.Curves.CubicBezier(at(5, 1), at(half * 0.45, 7), at(half * 0.75, -3), at(half, 0)).draw(g, 16);
+    new Phaser.Curves.CubicBezier(at(5, 1), at(14, 12), at(24, 8), at(17, 4)).draw(g, 12);
+  }
+  g.fillStyle(color).fillTriangle(cx - 4, y, cx + 4, y, cx, y + dir * 9).fillTriangle(cx - 4, y, cx + 4, y, cx, y - dir * 4);
+}
+
+// Painel: tinta quase preta, filete duplo pálido, cantos em gancho e arabescos em cima e embaixo.
+export function panel(g, x, y, w, h, { accent = PAL.gold, alpha = 0.95, studs = true, tone = PAL.void } = {}) {
+  const line = accent === PAL.gold ? PAL.pale : accent;
+  for (const [grow, a] of [[6, 0.12], [3, 0.22]]) chamfer(g, x - grow, y - grow + 3, w + grow * 2, h + grow * 2, 0x000000, a, 8);
+  chamfer(g, x, y, w, h, tone, alpha, 8);
+  g.fillStyle(PAL.edge, 0.16).fillRect(x + 8, y + 4, w - 16, Math.max(3, h * 0.18));
+  g.lineStyle(1.5, line, 0.9).strokeRect(x + 3.5, y + 3.5, w - 7, h - 7);
+  g.lineStyle(1, line, 0.28).strokeRect(x + 7.5, y + 7.5, w - 15, h - 15);
   if (!studs) return;
-  g.fillStyle(accent === PAL.gold ? PAL.gold : accent);
-  for (const [sx, sy] of [[x + 5, y + 5], [x + w - 8, y + 5], [x + 5, y + h - 8], [x + w - 8, y + h - 8]]) g.fillRect(sx, sy, 3, 3);
-  g.fillStyle(PAL.cream, 0.8);
-  for (const [sx, sy] of [[x + 5, y + 5], [x + w - 8, y + 5], [x + 5, y + h - 8], [x + w - 8, y + h - 8]]) g.fillRect(sx, sy, 1, 1);
+  g.lineStyle(2, line, 1);
+  for (const [cx, sx] of [[x + 3, 1], [x + w - 3, -1]]) {
+    for (const [cy, sy] of [[y + 3, 1], [y + h - 3, -1]]) {
+      new Phaser.Curves.CubicBezier(
+        new Phaser.Math.Vector2(cx, cy + sy * 16), new Phaser.Math.Vector2(cx - sx * 7, cy - sy * 7),
+        new Phaser.Math.Vector2(cx - sx * 7, cy - sy * 7), new Phaser.Math.Vector2(cx + sx * 16, cy),
+      ).draw(g, 12);
+    }
+  }
+  if (w < 140) return;
+  const half = Math.min(74, w * 0.28);
+  flourish(g, x + w / 2, y + 3, half, true, line);
+  flourish(g, x + w / 2, y + h - 3, half, false, line);
 }
 
 // Plaquinha dourada, para nomes.
