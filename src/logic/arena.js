@@ -22,7 +22,7 @@ export function createArena({ boss, stage, affinity = 'sombras', allies = 0 }) {
       x: 228, y: FLOOR, vx: 0, vy: 0, face: 1, hp, maxHp: hp, focus, maxFocus: focus, power: 22 + rank * 6,
       jumps: 2, dash: 0, dashCool: 0, swing: 0, swingCool: 0, swingDir: 0, invuln: 0, ward: 0, cool: [0, 0, 0],
     },
-    boss: { ...boss, x: 500, y: 200, vx: 0, vy: 0, maxHp: boss.hp, phase: 1, turn: 0, rest: 1.6, act: null, t: 0, hurt: 0 },
+    boss: { ...boss, x: 500, y: boss.home, vx: 0, vy: 0, maxHp: boss.hp, phase: 1, turn: 0, rest: 1.6, act: null, t: 0, hurt: 0 },
     shots: [],
     hazards: [],
   };
@@ -31,7 +31,6 @@ export function createArena({ boss, stage, affinity = 'sombras', allies = 0 }) {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const heroCenter = (h) => ({ x: h.x, y: h.y - 22 });
 const near = (ax, ay, bx, by, r) => (ax - bx) ** 2 + (ay - by) ** 2 <= r * r;
-const BOSS_R = 40;
 
 function strikeBoss(state, damage, events, kind) {
   const boss = state.boss;
@@ -72,7 +71,7 @@ function cast(state, index, events) {
       state.shots.push({ x: from.x, y: from.y, vx: Math.cos(aim + spread) * 520, vy: Math.sin(aim + spread) * 520, r: 10, dmg: damage / 2.2, life: 1.6, foe: false, skill, homing: skill.affinity === 'sombras' ? 5 : 0 });
     }
   } else if (skill.kind === 'nova') {
-    if (near(from.x, from.y, boss.x, boss.y, 170 + BOSS_R)) strikeBoss(state, damage, events, skill.id);
+    if (near(from.x, from.y, boss.x, boss.y, 170 + boss.r)) strikeBoss(state, damage, events, skill.id);
     state.shots = state.shots.filter((s) => !(s.foe && near(s.x, s.y, from.x, from.y, 170)));
   } else if (skill.kind === 'beam') {
     strikeBoss(state, damage, events, skill.id);
@@ -131,7 +130,7 @@ function moveHero(state, input, dt, events) {
     events.push({ type: 'swing', ...heroCenter(h), dir: h.swingDir, face: h.face });
     const at = heroCenter(h);
     const reach = { x: at.x + (h.swingDir ? 0 : h.face * 38), y: at.y + h.swingDir * 40 };
-    if (near(reach.x, reach.y, state.boss.x, state.boss.y, 34 + BOSS_R)) {
+    if (near(reach.x, reach.y, state.boss.x, state.boss.y, 34 + state.boss.r)) {
       strikeBoss(state, h.power, events, 'slash');
       h.focus = Math.min(h.maxFocus, h.focus + 0.34);
       // golpe para baixo quica no inimigo, como manda o ofício
@@ -166,7 +165,7 @@ function moveBoss(state, dt, events) {
   const fury = b.phase === 2 ? 1.3 : 1;
   if (!b.act) {
     // flutua de um lado ao outro, sempre em frente ao herói
-    const goal = { x: h.x < WIDTH / 2 ? 470 : 170, y: 190 + Math.sin(state.time * 1.7) * 30 };
+    const goal = { x: h.x < WIDTH / 2 ? 470 : 170, y: b.home + Math.sin(state.time * 1.7) * 14 };
     const dx = goal.x - b.x;
     const dy = goal.y - b.y;
     const len = Math.hypot(dx, dy) || 1;
@@ -209,8 +208,8 @@ function moveBoss(state, dt, events) {
         b.vx = (h.x - b.x) * 2;
         b.vy = 900;
       }
-    } else if (b.act === 'slam' && b.y >= FLOOR - 46) {
-      b.y = FLOOR - 46;
+    } else if (b.act === 'slam' && b.y >= b.low) {
+      b.y = b.low;
       events.push({ type: 'shock', x: b.x, y: FLOOR });
       for (const dir of [-1, 1]) fire(state, b.x, FLOOR - 12, dir > 0 ? 0 : Math.PI, 330, 14, { wave: true, life: 2 });
       b.act = null;
@@ -220,9 +219,9 @@ function moveBoss(state, dt, events) {
       b.rest = b.phase === 2 ? 0.8 : 1.15;
     }
   }
-  b.x = clamp(b.x + b.vx * dt, 46, WIDTH - 46);
-  b.y = clamp(b.y + b.vy * dt, 60, FLOOR - 46);
-  if (near(h.x, h.y - 22, b.x, b.y, BOSS_R + 6)) hurtHero(state, b.dmg, events);
+  b.x = clamp(b.x + b.vx * dt, b.r + 40, WIDTH - b.r - 40);
+  b.y = clamp(b.y + b.vy * dt, b.home - 90, b.low);
+  if (near(h.x, h.y - 22, b.x, b.y, b.r - 4)) hurtHero(state, b.dmg, events);
 }
 
 function moveShots(state, dt, events) {
@@ -241,7 +240,7 @@ function moveShots(state, dt, events) {
         hurtHero(state, s.dmg, events);
         s.life = 0;
       }
-    } else if (near(s.x, s.y, b.x, b.y, s.r + BOSS_R - 8)) {
+    } else if (near(s.x, s.y, b.x, b.y, s.r + b.r - 8)) {
       strikeBoss(state, s.dmg, events, s.skill?.id);
       s.life = 0;
     }
@@ -267,7 +266,7 @@ export function step(previous, input, dt) {
   const events = [];
   moveHero(state, input, dt, events);
   if (state.strikeDash) {
-    if (near(state.hero.x, state.hero.y - 22, state.boss.x, state.boss.y, BOSS_R + 24)) {
+    if (near(state.hero.x, state.hero.y - 22, state.boss.x, state.boss.y, state.boss.r + 24)) {
       strikeBoss(state, state.strikeDash.dmg, events, state.strikeDash.skill.id);
       if (state.affinity === 'sombras') state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + Math.round(state.hero.maxHp * 0.15));
       state.strikeDash = null;

@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { createArena, PLATFORMS, step } from '../logic/arena.js';
 import { BOSSES } from '../data/bosses.js';
-import { arenaBackdrop, drawBoss, drawHero } from '../graphics/arenaArt.js';
+import { drawHero } from '../graphics/arenaArt.js';
+import { arenaTextures } from '../graphics/arenaBackdrop.js';
+import { createBossRig } from './bossRig.js';
 import { drawBeam, drawNova, drawShot } from '../graphics/skillArt.js';
 import { calm } from './aftermathFx.js';
 import { PAL, panel, TEXT } from './uiKit.js';
@@ -34,15 +36,23 @@ export class ArenaScene extends Phaser.Scene {
     this.ended = false;
     this.reduced = calm();
     this.cameras.main.fadeIn(500, 5, 3, 12);
-    this.add.image(0, 0, arenaBackdrop(this, this.logic.boss.theme)).setOrigin(0);
+    const art = arenaTextures(this, this.logic.boss.theme);
+    this.add.image(0, 0, art.wall).setOrigin(0).setScale(2);
     const fog = this.add.tileSprite(0, 270, 640, 192, 'fog').setOrigin(0).setTint(0x8f86c8).setAlpha(0.16);
     if (!this.reduced) this.tweens.add({ targets: fog, tilePositionX: 512, duration: 40000, repeat: -1 });
     this.add.particles(0, 0, 'ash', {
       x: { min: 0, max: 700 }, y: { min: -10, max: 400 }, speedX: { min: -20, max: -5 }, speedY: { min: 8, max: 24 },
       lifespan: 8000, scale: { min: 0.4, max: 1 }, alpha: { values: [0, 0.5, 0] }, frequency: this.reduced ? 700 : 180, advance: 8000,
     });
-    this.stage = this.add.graphics();
-    this.fx = this.add.graphics();
+    // ordem: parede, chefe, chão (esconde o que afunda), plataformas, herói, efeitos
+    this.rig = createBossRig(this, boss, 1);
+    this.add.image(0, 408, art.floor).setOrigin(0).setScale(2).setDepth(2);
+    for (const p of PLATFORMS) this.add.image(p.x - 4, p.y - 4, art.ledge).setOrigin(0).setScale(2).setDepth(3);
+    this.stage = this.add.graphics().setDepth(4);
+    this.fx = this.add.graphics().setDepth(5);
+    // véu atrás dos indicadores, para ler por cima de um chefe grande
+    const veil = this.add.graphics().setDepth(9);
+    veil.fillGradientStyle(0x05030a, 0x05030a, 0x05030a, 0x05030a, 0.85, 0.6, 0.35, 0).fillRect(0, 0, 520, 92);
     this.hud = this.add.graphics().setDepth(10);
     const title = this.add.text(320, 434, this.logic.boss.name, { fontFamily: FONT, fontSize: '24px', color: TEXT.cream }).setOrigin(0.5).setDepth(11);
     this.skillTexts = this.logic.skills.map((s, i) =>
@@ -153,6 +163,7 @@ export class ArenaScene extends Phaser.Scene {
 
   number(x, y, value, color) {
     const label = this.add.text(x, y, String(value), { fontFamily: FONT, fontSize: '30px', color, stroke: '#0b0612', strokeThickness: 5 }).setOrigin(0.5).setDepth(9);
+    label.setShadow(0, 2, '#000000', 4);
     this.tweens.add({ targets: label, y: y - 34, alpha: 0, duration: 700, delay: 150, onComplete: () => label.destroy() });
   }
 
@@ -164,13 +175,7 @@ export class ArenaScene extends Phaser.Scene {
     else this.trail.shift();
     while (this.trail.length > 7) this.trail.shift();
     const g = this.stage.clear();
-    for (const p of PLATFORMS) {
-      g.fillStyle(0x05030a).fillRoundedRect(p.x - 3, p.y - 2, p.w + 6, 18, 6);
-      g.fillStyle(0x2a2340).fillRoundedRect(p.x, p.y, p.w, 11, 4);
-      g.fillStyle(0x8f86b8).fillRect(p.x + 4, p.y, p.w - 8, 2);
-      for (let i = 12; i < p.w - 8; i += 26) g.fillStyle(0x140f24).fillTriangle(p.x + i, p.y + 14, p.x + i + 10, p.y + 14, p.x + i + 5, p.y + 26);
-    }
-    if (b.hp > 0) drawBoss(g, b, time, h);
+    if (b.hp > 0) this.rig.update(b, h, time, dt);
     if (this.logic.over !== 'lost' && (h.invuln <= 0 || Math.floor(time * 20) % 2 === 0 || h.dash > 0)) {
       drawHero(g, h.x, h.y, { face: h.face, run: this.stride, moving, vy: h.vy, air: h.vy !== 0, dash: h.dash, swing: h.swing, swingDir: h.swingDir, pure: this.pure, trail: this.trail });
     }
@@ -250,6 +255,7 @@ export class ArenaScene extends Phaser.Scene {
     this.ended = true;
     const { x, y } = this.logic.boss;
     if (result === 'won') {
+      this.rig.collapse();
       audio.play('win');
       audio.play('dissolve', { delay: 0.2 });
       // o corpo se desfaz em cinza
@@ -257,7 +263,7 @@ export class ArenaScene extends Phaser.Scene {
         const mote = this.add.image(x + (Math.random() - 0.5) * 80, y + (Math.random() - 0.5) * 90, 'mote').setTint(i % 2 ? 0xd9b3ff : 0x2a1450).setScale(2 + Math.random() * 2);
         this.tweens.add({ targets: mote, y: mote.y - 90 - Math.random() * 80, x: mote.x + (Math.random() - 0.5) * 120, alpha: 0, duration: 900 + Math.random() * 700, onComplete: () => mote.destroy() });
       }
-      this.time.delayedCall(1700, () => this.leave('won'));
+      this.time.delayedCall(2200, () => this.leave('won'));
       return;
     }
     audio.play('lose');

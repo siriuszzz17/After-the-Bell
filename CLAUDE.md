@@ -75,8 +75,18 @@ Só então o arco abre o Salão: Nobilis (duas formas), o **Reflexo** e a decis�
 
 ## Arena: chefes em tempo real (estilo Terraria)
 
-Chefes não usam turnos. `logic/arena.js` (puro, passo fixo, testado em `tests/arena.test.js`) + `data/bosses.js` + `scenes/ArenaScene.js` + `graphics/arenaArt.js`: pulo duplo, esquiva com invulnerabilidade, golpe em três direções (para baixo quica),
+Chefes não usam turnos. `logic/arena.js` (puro, passo fixo, testado em `tests/arena.test.js`) + `data/bosses.js` + `scenes/ArenaScene.js` + `graphics/arenaArt.js` (herói): pulo duplo, esquiva com invulnerabilidade, golpe em três direções (para baixo quica),
 plataformas, aviso antes de cada ataque e segunda fase. Perder mostra "Levante." e repete a luta. Controles: A/D ou setas, W/Espaço pula, J/E/clique golpeia, K/Shift esquiva, 1/2/3 técnicas; no toque há botões extras. O Esc não sai da arena.
+
+### Chefes: pixel art esculpida
+
+Direção do autor: chefes **enormes, muito detalhados e bem diferentes** (criaturas corrompidas, híbridos com bicho, cavaleiro colossal). **Quanto mais concentração de Ícor, mais corrompido e maior.**
+
+- `graphics/sculpt.js` (puro): cada forma ganha volume, luz do alto à esquerda, textura de material (`MATERIALS`), contorno e sombra sobre o que está atrás. `surface(w, h, k)` amplia o desenho.
+- `graphics/bossArt.js` (puro): os oito, em partes (`at`, `pivot`, `z`, `motion`, `role`: weapon/head/jaw, `glows`, `phase2`). Enfermeira-aranha, urso maquinista, moça-peixe abissal, Zack meio lobo, cavaleiro do sino, Nobilis meio corvo, o que há sob a máscara, o Reflexo.
+- `scenes/bossRig.js`: pinta as texturas uma vez e anima as partes (respira, prepara o golpe, desaba ao morrer). `HEARTS` põe o coração pintado em cima do alvo.
+- `data/bosses.js`: `power` 1 a 5 (tamanho e raio do alvo `r`), `home` e `low` (altura do núcleo).
+- `graphics/arenaBackdrop.js`: cenário de pedra por tema, chão (desenhado por cima do chefe) e lajes.
 
 ## Técnicas
 
@@ -127,7 +137,7 @@ Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para tro
 ## Stack
 
 - Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
-- Testes com Vitest 5 (`npm test`: 34 arquivos, 381 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Testes com Vitest 5 (`npm test`: 35 arquivos, 385 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
 - Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
   em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
 - `window.game` e `window.audio` só existem com `npm run dev`.
