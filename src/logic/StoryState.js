@@ -1,5 +1,6 @@
-import { ITEM_NAMES, missingForRefinement, REFINEMENTS } from '../systems/CoreSystem.js';
+import { ITEM_NAMES, missingForRefinement, REFINEMENTS, stageIndexOf } from '../systems/CoreSystem.js';
 import { nightsLeft } from './moons.js';
+import { BELL_STAGE } from '../data/finale.js';
 import { FOOD_NEEDED, foodCount, MEDICINE_NEEDED, medicineCount, RESCUE_NEEDED, rescuedCount } from '../data/chapter4.js';
 import { ECHOES, echoesFound, nextLesson, questLabel, questsMissing } from './quests.js';
 
@@ -38,7 +39,8 @@ export function createStoryState() {
     momWoke: false, // a mãe acordou por um instante depois de Nobilis
     nobilisBack: false, // as três noites passaram e Nobilis voltou
     moonBase: 0, // sombras já derrubadas quando Nobilis foi embora (a contagem das noites parte daí)
-    choices: {}, // as decisões do jogador (insulina, cartão, Bolinha)
+    choices: {}, // as decisões do jogador (insulina, cartão, Bolinha e o final)
+    ending: null, // 'selar' | 'abrir' | 'lacos': o final que o jogador escolheu
     defeated: [], // sombras derrubadas nesta visita aos Campos
     kills: {}, // sombras derrubadas desde que a farm abriu, por tipo (missões de caça)
     strikes: 0, // golpes dados em todas as lutas; no 15º o herói cai no limbo
@@ -126,7 +128,17 @@ function afterNobilisGoal(story, goal) {
 
 // O segundo dia em diante: lições com o velho, refino grátis nas duas primeiras classes e,
 // só mais tarde, a farm de energia.
+// Parte 2: o Salão do Sino, no extremo oeste dos Campos, sob a fenda.
+function bellGoal(story, core, mapId) {
+  const ready = core && stageIndexOf(core.stage) >= stageIndexOf(BELL_STAGE);
+  if (ready) return mapId === 'bellhall' ? 'Fale com Nobilis' : 'Entre no Salão do Sino, no extremo oeste dos Campos';
+  const goal = refineGoal(story, core, mapId);
+  return goal ? `${goal} · Salão do Sino: núcleo Energizado` : 'Entre no Salão do Sino quando o núcleo couber';
+}
+
 function dayTwoObjective(story, core, mapId) {
+  if (story.ending) return '';
+  if (story.nobilisBack) return bellGoal(story, core, mapId);
   if (story.plazaDefended && !story.ch4Done) return ch4Objective(story, mapId);
   const goal = refineGoal(story, core, mapId);
   return story.ch4Done && !story.nobilisBack ? afterNobilisGoal(story, goal) : goal;

@@ -40,7 +40,7 @@ export const CHARACTERS = {
   caio: { hair: '#2f2a22', shirt: '#d9684a', trim: '#f1f0ea', pants: '#51607a', shoes: '#e9ecef', shaggy: true, freckles: true },
   alvaro: { hair: '#9a9aa4', shirt: '#8a4a3a', trim: '#c9a14a', pants: '#4a4150', shoes: '#2a1c24', skin: '#d6ad88', beard: true, overalls: true },
   // Nobilis: casaco longo de vinho e ouro, cabelo preto comprido, pele muito pálida. Elegante, e é isso que assusta.
-  nobilis: { hair: '#14101c', shirt: '#4a1f3d', trim: '#d4a84a', pants: '#171220', shoes: '#0d0a12', skin: '#e9dcd8', long: true, coat: true, scarf: true, eyes: '#c4a24a' },
+  nobilis: { hair: '#14101c', shirt: '#4a1f3d', trim: '#d4a84a', pants: '#171220', shoes: '#0d0a12', skin: '#e9dcd8', long: true, coat: true, scarf: true, eyes: '#c4a24a', mask: true },
 };
 export const FACINGS = ['down', 'up', 'left', 'right'];
 
@@ -469,6 +469,14 @@ function character(scene, name, look, facing, frame) {
       r(5, 8 + bob, 6, 1, look.hair);
       r(4, 9 + bob, 1, 1, look.hair);
       r(11, 9 + bob, 1, 1, look.hair);
+    }
+    // Máscara de porcelana com sorriso pintado (Nobilis): só os olhos dourados aparecem.
+    if (look.mask && facing !== 'up') {
+      const [x0, w] = side ? [5, 6] : [4, 8];
+      r(x0, 3 + bob, w, 7, '#d4a84a');
+      r(x0 + 1, 4 + bob, w - 2, 5, '#f4efe6');
+      for (const x of side ? [8] : [5, 9]) r(x, 5 + bob, 2, 1, '#c4a24a');
+      r(x0 + 2, 8 + bob, w - 4, 1, '#8a2a3a');
     }
     if (look.glasses && facing !== 'up') {
       const frame = '#2a1c24';

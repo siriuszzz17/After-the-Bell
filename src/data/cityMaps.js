@@ -58,6 +58,24 @@ export const avenue = createMap({
   ],
 });
 
+// O Salão do Sino (Parte 2): onde a fenda toca o chão. Nobilis espera no centro.
+export const bellhall = createMap({
+  floor: 'hall',
+  wall: 'wallpaper-blue',
+  rows: room(16, 13),
+  objects: [
+    { type: 'fissure', x: 4, y: 1, w: 8, h: 3, solid: false },
+    { type: 'tower-bell', x: 7, y: 3, w: 2, h: 2, interact: 'bellBig' },
+    ...[[2, 4], [13, 4], [2, 9], [13, 9]].map(([x, y]) => ({ type: 'crystal-cyan', x, y, interact: 'bellCrystal' })),
+    ...[[3, 7], [12, 7]].map(([x, y]) => ({ type: 'gear', x, y, w: 2, h: 2, solid: false })),
+  ],
+  npcs: [{ id: 'nobilis', x: 7, y: 7, facing: 'down', interact: 'nobilisTrial' }],
+  doors: [
+    { x: 7, y: 12, targetMap: 'wilds', targetX: 2, targetY: 5, facingDirection: 'down' },
+    { x: 8, y: 12, targetMap: 'wilds', targetX: 3, targetY: 5, facingDirection: 'down' },
+  ],
+});
+
 // O Mercado: prateleiras (cada uma esconde comida), balcão e caixas.
 export const market = createMap({
   floor: 'tile',

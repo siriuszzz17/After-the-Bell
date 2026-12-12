@@ -1,4 +1,5 @@
 import { CHAPTER_INTERACTIONS, CHAPTER_TALKS } from './chapter.js';
+import { FINALE_TALKS, MOM_ENDING } from './finale.js';
 import { AFTER_NOBILIS, CHAPTER4_TALKS, CITY_INTERACTIONS } from './chapter4.js';
 const eu = (text) => ({ speaker: 'Você', text });
 const mae = (text) => ({ speaker: 'Mãe', text });
@@ -23,6 +24,7 @@ export const DOOR_HINTS = {
   plazaOpen: [eu('Antes da praça, eu quero ver a casa do Zack e a da Emy. Eles me esperam.')],
   ch4Open: [eu('Antes de ir longe, preciso saber o que a praça precisa.')],
   ch4Food: [eu('Primeiro a comida da praça. O Posto de Saúde fica para depois.')],
+  nobilisBack: [eu('O chamado ainda não veio. Primeiro, Nobilis.')],
   ch4Med: [eu('A mata espera. O remédio da Dra. Helena vem antes.')],
 };
 
@@ -604,7 +606,7 @@ export const PORTRAIT_TEXT = {
 // Falas que os acontecimentos do mapa chamam pelo nome.
 export const TALKS = {
   FIRST_AMBUSH, CORNERED, AWAKENED, FINALE, STREET_LOOK, STREET_SENTINEL, STREET_CROSS,
-  GUARDIAN_CORNERED, AFTER_GUARDIAN, HOME_ARRIVE, NIGHT_START, ...CHAPTER_TALKS, ...CHAPTER4_TALKS,
+  GUARDIAN_CORNERED, AFTER_GUARDIAN, HOME_ARRIVE, NIGHT_START, ...CHAPTER_TALKS, ...CHAPTER4_TALKS, ...FINALE_TALKS, MOM_ENDING: (story) => MOM_ENDING[story.ending] ?? [],
 };
 
 // O limbo, no 15º golpe: o coração bate na cabeça e o protagonista cai diante do próprio reflexo.

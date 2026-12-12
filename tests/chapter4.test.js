@@ -11,6 +11,7 @@ import { INTERACTIONS, TALKS } from '../src/data/dialogues.js';
 import { MAPS } from '../src/data/maps.js';
 import { forest, SURVIVORS } from '../src/data/forest.js';
 import { medDelivered, nobilisArrive } from '../src/data/chapter4.js';
+import { BELL_FALL, BONDS_NEEDED, bondsOf, EPILOGUE, FINAL_CHOICES } from '../src/data/finale.js';
 import { CHARACTERS } from '../src/graphics/TextureGenerator.js';
 import { BUST_OF, BUSTS } from '../src/graphics/bustArt.js';
 import { VOICES } from '../src/audio/recipes.js';
@@ -82,7 +83,7 @@ describe('capítulo 4: Os Dias Contados', () => {
   });
 
   it('só chama efeitos e acontecimentos que o script do capítulo 4 tem', () => {
-    const source = readFileSync('src/scenes/chapter4Script.js', 'utf8');
+    const source = ['chapter4Script', 'finalScript'].map((f) => readFileSync(`src/scenes/${f}.js`, 'utf8')).join('\n');
     for (const name of Object.values(CITY_INTERACTIONS).flatMap((fn) => [fn({ ...late, seen: [] }).effect, fn({ ...late, seen: ['med-fridge'] }).effect]).filter(Boolean)) {
       expect(source, name).toMatch(new RegExp(`\\n  ${name}\\(`));
     }
@@ -271,5 +272,70 @@ describe('capítulo 4: Os Dias Contados', () => {
     const player = { x: shelf.x, y: shelf.y + 2, facing: 'up' };
     const result = interact(MAPS.market, player, late);
     expect(result.story.seen.some((id) => id.startsWith('food-'))).toBe(true);
+  });
+});
+
+describe('Parte 2: o Salão do Sino e os finais', () => {
+  const after = { ...late, ch4Open: true, ch4Food: true, ch4Med: true, ch4Rescued: true, ch4Done: true, momWoke: true, nobilisBack: true, seen: [] };
+  const core = (stage) => ({ stage, rawEnergy: 0, items: {}, affinity: 'luz' });
+
+  it('esconde o nome de Nobilis e mostra a máscara', () => {
+    expect(CHARACTERS.nobilis.mask).toBe(true);
+    expect(BUSTS.nobilis.mask).toBe(true);
+    const text = [...nobilisArrive(late), ...BELL_FALL].map((l) => l.text).join(' ');
+    expect(text).toMatch(/máscara/i);
+    expect(text).toMatch(/Nada que o sino deixe repetir/);
+  });
+
+  it('só abre o Salão depois que Nobilis volta', () => {
+    const arch = MAPS.wilds.doors.find((d) => d.targetMap === 'bellhall');
+    expect(arch.requires).toContain('nobilisBack');
+    expect(MAPS.bellhall.doors.every((d) => d.targetMap === 'wilds')).toBe(true);
+    expect(MAPS.wilds.objects.some((o) => o.type === 'bell-arch')).toBe(true);
+  });
+
+  it('guia até o Salão e exige núcleo Energizado', () => {
+    expect(objectiveFor(after, 'wilds', core('puro'))).toMatch(/Salão do Sino/);
+    expect(objectiveFor(after, 'bellhall', core('puro'))).toMatch(/Nobilis/);
+    expect(objectiveFor(after, 'wilds', core('neutro'))).toMatch(/Energizado/);
+    expect(objectiveFor({ ...after, ending: 'lacos' }, 'wilds', core('puro'))).toBe('');
+  });
+
+  it('conta os laços: só com dois ou mais aparece o terceiro final', () => {
+    const none = { ...late, choices: {} };
+    const two = { ...late, choices: { cartao: 'mostrar', insulina: 'lia' } };
+    expect(bondsOf(none)).toBe(0);
+    expect(bondsOf(two)).toBe(BONDS_NEEDED);
+    expect(FINAL_CHOICES(none).map((c) => c.value)).toEqual(['selar', 'abrir']);
+    expect(FINAL_CHOICES(two).map((c) => c.value)).toEqual(['selar', 'abrir', 'lacos']);
+    expect(bondsOf({ ...late, choices: { cartao: 'guardar', insulina: 'praca', bolinha: 'verdade' } })).toBe(0);
+  });
+
+  it('tem epílogo, cena e conversa da mãe para cada final', () => {
+    for (const kind of ['selar', 'abrir', 'lacos']) {
+      expect(EPILOGUE[kind].length, kind).toBeGreaterThan(2);
+      expect(INTERACTIONS.bellBig).toBeTypeOf('function');
+      expect(TALKS.MOM_ENDING({ ending: kind }).length, kind).toBeGreaterThan(2);
+      const done = { ...after, ending: kind, seen: [] };
+      expect(pendingEvent(mapFor('livingroom', done), at(6, 8), done)?.id).toBe('ending-mom');
+    }
+    const happy = { ...after, ending: 'selar', carriedMom: true, seen: ['ending-mom'] };
+    expect(mapFor('livingroom', happy).objects.some((o) => o.type === 'sofa-mom')).toBe(false);
+    const dark = { ...after, ending: 'abrir', carriedMom: true, seen: ['ending-mom'] };
+    expect(mapFor('livingroom', dark).objects.some((o) => o.type === 'sofa-mom')).toBe(true);
+  });
+
+  it('põe as duas fases de Nobilis com as artes certas', () => {
+    expect(ENEMIES['nobilis-1'].frames[0]).toBe('foe-nobilis-0');
+    expect(ENEMIES['nobilis-2'].frames[0]).toBe('foe-nobilis-cracked-0');
+    expect(ENEMIES['nobilis-2'].traits).toContain('carapaca');
+    expect(ENEMIES['nobilis-1'].canFlee).toBe(false);
+  });
+
+  it('chama Nobilis ao ser falado, no Salão', () => {
+    const npc = MAPS.bellhall.npcs.find((n) => n.id === 'nobilis');
+    expect(CITY_INTERACTIONS[npc.interact](late).effect).toBe('bellTrial');
+    expect(mapFor('bellhall', { ...after, ending: 'selar' }).npcs).toEqual([]);
+    expect(pendingEvent(mapFor('bellhall', after), at(7, 11), after)?.id).toBe('bell-enter');
   });
 });

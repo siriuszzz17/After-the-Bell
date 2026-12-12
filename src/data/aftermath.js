@@ -209,11 +209,16 @@ export const AFTERMATH = {
 
   // Capítulo 4: Zack e Emy comentam cada lugar novo.
   avenue: (base) => ({ ...base, events: [{ id: 'avenue-arrive', type: 'chat', lines: 'AVENUE_ARRIVE', when: (s) => s.ch4Open }] }),
+  bellhall: (base, story) => ({
+    ...base,
+    npcs: story.ending ? [] : base.npcs,
+    events: [{ id: 'bell-enter', type: 'chat', lines: 'BELL_ENTER', when: (s) => !s.ending }],
+  }),
   market: (base) => ({ ...base, events: [{ id: 'market-arrive', type: 'chat', lines: 'MARKET_ARRIVE', when: (s) => s.ch4Open }] }),
   clinic: (base) => ({ ...base, events: [{ id: 'clinic-arrive', type: 'chat', lines: 'CLINIC_ARRIVE', when: (s) => s.ch4Food }] }),
 
   livingroom: (base, story) => {
-    const lying = story.carriedMom;
+    const lying = story.carriedMom && !['selar', 'lacos'].includes(story.ending); // no final bom, ela acordou
     const objects = base.objects.map((o) => {
       if (o.type === 'sofa' && lying) return { ...o, type: 'sofa-mom', interact: 'sofaMom' };
       return o.type === 'tv' && story.night ? { ...o, type: 'tv-static' } : o;
@@ -224,6 +229,7 @@ export const AFTERMATH = {
       npcs: story.night ? NIGHT_FRIENDS : story.homeward && !story.reunited ? REUNION_FRIENDS : [],
       events: [
         { id: 'reunion', type: 'chat', lines: 'REUNION', then: 'reunite', when: (s) => s.homeward && !s.reunited },
+        { id: 'ending-mom', type: 'chat', lines: 'MOM_ENDING', when: (s) => Boolean(s.ending) },
         { id: 'mom-wake', type: 'chat', lines: 'MOM_WAKE', set: { momWoke: true }, when: (s) => s.ch4Done && !s.momWoke },
         ...(lying ? [{ id: 'settle', type: 'settle' }] : []),
         ...(story.night ? [{ id: 'night-start', type: 'chat', lines: 'NIGHT_START' }] : []),

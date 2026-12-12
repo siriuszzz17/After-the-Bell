@@ -95,6 +95,9 @@ Object.assign(AFTER, {
   nobilis: { data: { mapId: 'square', x: 14, y: 7, facing: 'down' }, story: { ...ch4Rescued, ch4Rescued: true }, core: neutral },
   lia: { data: { mapId: 'clinic', x: 10, y: 5, facing: 'down' }, story: { ...ch4Food, seen: [...ch4Food.seen, 'med-fridge'] }, core: neutral },
   mae: { data: { mapId: 'livingroom', x: 6, y: 8, facing: 'up' }, story: { ...ch4Rescued, ch4Rescued: true, ch4Done: true, carriedMom: true, seen: [...ch4Rescued.seen, 'ch4-nobilis', 'finale'] }, core: neutral },
+  // Parte 2: o Salão do Sino (núcleo Puro, para caber na porta)
+  salao: { data: { mapId: 'bellhall', x: 7, y: 11, facing: 'up' }, story: { ...ch4Rescued, ch4Rescued: true, ch4Done: true, momWoke: true, nobilisBack: true, choices: { cartao: 'mostrar', insulina: 'lia', bolinha: 'prometer' }, seen: [...ch4Rescued.seen, 'ch4-nobilis', 'nobilis-back'] }, core: { ...neutral, stage: 'puro' } },
+  arco: { data: { mapId: 'wilds', x: 2, y: 6, facing: 'up' }, story: { ...ch4Rescued, ch4Rescued: true, ch4Done: true, momWoke: true, nobilisBack: true, seen: [...ch4Rescued.seen, 'ch4-nobilis', 'nobilis-back'] }, core: { ...neutral, stage: 'puro' } },
   nobilisvolta: { data: { mapId: 'square', x: 14, y: 7, facing: 'down' }, story: { ...ch4Rescued, ch4Rescued: true, ch4Done: true, momWoke: true, moonBase: 0, kills: { 'sombra-fraca': 18 }, seen: [...ch4Rescued.seen, 'ch4-nobilis'] }, core: neutral },
 });
 

@@ -33,7 +33,7 @@ describe('missões do refino', () => {
   });
 
   it('o objetivo e o inventário mostram a missão que falta, antes da energia', () => {
-    expect(objectiveFor(farm, 'wilds', core('neutro'))).toBe('Missão: Caçar Sombras Errantes 0/10');
+    expect(objectiveFor(farm, 'wilds', core('neutro'))).toContain('Missão: Caçar Sombras Errantes 0/10');
     const view = inventoryView(farm, core('neutro'));
     expect(view.requirements[0]).toEqual({ label: 'Caçar Sombras Errantes 0/10', done: false });
   });

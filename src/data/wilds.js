@@ -83,6 +83,7 @@ function buildWilds() {
   reserve(8, 8, 2);
   for (let x = 4; x <= 12; x++) for (let y = 3; y <= 8; y++) keep.add(`${x},${y}`);
   for (let x = 0; x < 12; x++) for (let y = 0; y < 4; y++) keep.add(`${x},${y}`); // a fenda
+  for (let x = 0; x <= 4; x++) for (let y = 3; y <= 11; y++) keep.add(`${x},${y}`); // a entrada do Salão do Sino
 
   const signs = [
     { type: 'school-sign', x: 59, y: 28, w: 2, interact: 'wildSign' },
@@ -127,6 +128,9 @@ function buildWilds() {
     objects: [
       { type: 'fissure', x: 1, y: 1, w: 8, h: 3, solid: false },
       { type: 'house-elder', x: 6, y: 4, w: 5, h: 4 },
+      // A entrada do Salão do Sino, sob a fenda: abre depois que Nobilis volta (Parte 2).
+      { type: 'bell-arch', x: 2, y: 3, w: 2, h: 2 },
+      ...[2, 3].flatMap((x) => [5, 6, 7, 8, 9].map((y) => ({ type: 'path', x, y, solid: false }))),
       ...signs,
       ...ECHO_STONES,
       ...objects,
@@ -134,6 +138,7 @@ function buildWilds() {
     ],
     doors: [
       { x: 8, y: 7, targetMap: 'elderhouse', targetX: 4, targetY: 6, facingDirection: 'up' },
+      ...[2, 3].map((x, i) => ({ x, y: 4, targetMap: 'bellhall', targetX: 7 + i, targetY: 11, facingDirection: 'up', requires: ['nobilisBack'] })),
       ...[7, 8, 9].map((row, i) => ({
         x: WIDTH - 1, y: 30 + i, targetMap: 'street', targetX: 1, targetY: row, facingDirection: 'right',
       })),

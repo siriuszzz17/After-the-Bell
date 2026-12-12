@@ -155,4 +155,23 @@ export function cityTextures(scene) {
   clinic(scene);
   insideThings(scene);
   camp(scene);
+  bellArchTexture(scene);
+}
+
+// A entrada do Salão do Sino, no extremo oeste dos Campos: arco de pedra preta com um sino rachado no topo (2x2 tiles).
+export function bellArchTexture(scene) {
+  canvas(scene, 'bell-arch', 64, 64, (r, box) => {
+    r(4, 60, 58, 4, SHADOW);
+    box(0, 6, 64, 54, { base: '#4a4458', light: '#6a6480', dark: '#2a2638' });
+    for (let y = 0; y < 38; y++) {
+      const half = Math.round(11 * Math.sqrt(Math.max(0, 1 - Math.max(0, 14 - y) ** 2 / 196)));
+      r(32 - half, 22 + y, half * 2, 1, '#120a1e');
+    }
+    r(31, 8, 2, 12, '#d4a84a');
+    blob(r, 32, 22, 6, '#d4a84a');
+    r(30, 21, 4, 3, '#120a1e');
+    r(31, 14, 1, 14, '#8a4fd0');
+    for (const x of [6, 52]) r(x, 14, 6, 44, '#3a3548');
+    r(20, 56, 24, 4, '#8a4fd0');
+  });
 }

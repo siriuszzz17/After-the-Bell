@@ -61,6 +61,12 @@ Todo o texto do jogo é em português do Brasil.
     **Noites** (`logic/moons.js`): depois de Nobilis, seis sombras derrubadas = uma noite; em três ele volta (`nobilis-back`), não luta, aponta o Salão do Sino e fecha a "Parte 1: Antes do Sino" (`nobilisBack`).
     Nobilis ainda não luta; o Salão do Sino, o que ele é e o que a fenda faz com quem dorme são do autor.
 
+17. **O Salão do Sino e os finais (Parte 2):** Nobilis é um **vilão de máscara**: porcelana branca com sorriso pintado e filete de ouro; o **nome verdadeiro dele fica oculto** (o sino engole a palavra) e só o herói vê o rosto,
+    sem que o jogo o descreva. Depois que ele volta (`nobilisBack`), o **arco de pedra** sob a fenda, no extremo oeste dos Campos (`bell-arch`, `wilds.js`), leva ao **Salão do Sino** (`bellhall`, `cityMaps.js`). Exige núcleo
+    **Energizado** (`BELL_STAGE`). Falar com Nobilis abre o duelo em duas fases (`nobilis-1`, `nobilis-2`, máscara rachada, `scenes/finalScript.js`), a decisão final e três finais (`data/finale.js`):
+    **Selar** (o herói gasta o Ícor, núcleo volta a Quebrado, a mãe acorda), **Abrir** (final ruim: a fenda se escancara) e **Laços** (final verdadeiro, só com 2 ou mais decisões de confiança do capítulo 4:
+    mostrar o cartão, dar a insulina à Lia, prometer o Bolinha). Depois do FIM o jogo volta à sala de casa (`ending`, evento `ending-mom`) e segue livre. Zack e Emy entram no Salão.
+
 ## Etapas
 
 Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
@@ -77,18 +83,19 @@ Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
 | 8 | Refino grátis, afinidades e poderes, lições do velho, capítulo 2 (volta, praça, torre), detalhe e vida nos personagens | implementada, aguarda teste |
 | 9 | Polimento de ritmo e história do poder, controles de toque, capítulo 3 (escola, telhado, Cristal Ciano, defesa da praça) | implementada, aguarda teste |
 | 10 | Capítulo 4: Avenida do Leste, Mercado, Posto de Saúde, Floresta e acampamento, comida/remédio/sobreviventes, chegada de Nobilis | implementada, aguarda teste |
+| 11 | Parte 2: Salão do Sino, Nobilis de máscara em duas fases, três finais e epílogos | implementada, aguarda teste |
 | extra | Som procedural, fiapos de Ícor em quem está desmaiado, publicação no GitHub Pages | feito, aguarda teste |
 
 Atalhos de teste (só com `npm run dev`): `?cena=rua`, `escola`, `sala`, `janela`, `fenda`, `fuga`, `despertar`,
 `volta`, `guardiao`, `casa`, `noite`, `campos`, `velho` (já com os 3 Ecos), `espelho`; etapa 8: `treino`, `afinidade`, `ritual2`, `retorno`,
-`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`; etapa 10: `avenida`, `mercado`, `posto`, `floresta`, `acampamento`, `nobilis`, `lia`, `mae`, `nobilisvolta`.
+`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`; etapa 10: `avenida`, `mercado`, `posto`, `floresta`, `acampamento`, `nobilis`, `lia`, `mae`, `nobilisvolta`; etapa 11: `arco` (entrada do Salão), `salao` (dentro, com núcleo Puro).
 Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para trocar a classe do núcleo
 (ex.: `?cena=espelho&nucleo=puro`).
 
 ## Stack
 
 - Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
-- Testes com Vitest 5 (`npm test`: 29 arquivos, 331 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Testes com Vitest 5 (`npm test`: 29 arquivos, 342 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
 - Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
   em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
 - `window.game` e `window.audio` só existem com `npm run dev`.
@@ -185,7 +192,7 @@ Vale a regra visual: poucas partículas, nada que ofusque.
 `src/logic/StoryState.js` guarda `isDressed`, `talkedToMom`, `hasAteBreakfast`, `isSeated`, `riftOpened`, `coreAwakened`,
 `escapedSchool`, `foundMom`, `carriedMom`, `night`, `talkedZack`, `talkedEmy`, `meditated`, `dayTwo`, `metElder`,
 `homeward` (o velho mandou voltar), `reunited`, `zackVisited`, `emyVisited`, `plazaOpen`, `towerDone`, `farmOpen`, `schoolOpen`, `roofDone`, `plazaDefended`,
-`ch4Open`, `ch4Food`, `ch4Med`, `ch4Rescued`, `ch4Done`, `momWoke`, `nobilisBack`, `moonBase`, `choices` (capítulo 4; comida, remédio e resgates contam pelos ids `food-*`, `med-*`, `rescue-*` em `seen`), `kills` (sombras derrubadas por tipo desde que a farm abriu), `strikes` (golpes dados em todas as lutas), `defeated` (sombras derrubadas na visita atual aos Campos) e `seen` (acontecimentos já disparados, inclusive `eco-1..3`).
+`ch4Open`, `ch4Food`, `ch4Med`, `ch4Rescued`, `ch4Done`, `momWoke`, `nobilisBack`, `moonBase`, `choices`, `ending` (capítulo 4 e finais; comida, remédio e resgates contam pelos ids `food-*`, `med-*`, `rescue-*` em `seen`), `kills` (sombras derrubadas por tipo desde que a farm abriu), `strikes` (golpes dados em todas as lutas), `defeated` (sombras derrubadas na visita atual aos Campos) e `seen` (acontecimentos já disparados, inclusive `eco-1..3`).
 `passThrough` muda a história ao cruzar uma porta (sair da escola marca `escapedSchool`; ir da rua aos Campos zera `defeated`).
 O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 

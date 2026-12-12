@@ -1,6 +1,6 @@
 import { createMap } from '../logic/map.js';
 import { clocktower, emyhouse, GATE, schoolroof, square, zackhouse } from './chapterMaps.js';
-import { avenue, clinic, market } from './cityMaps.js';
+import { avenue, bellhall, clinic, market } from './cityMaps.js';
 import { forest } from './forest.js';
 import { wilds } from './wilds.js';
 
@@ -187,6 +187,7 @@ export const MAPS = {
   clocktower,
   schoolroof,
   avenue,
+  bellhall,
   market,
   clinic,
   forest,

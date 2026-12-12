@@ -23,6 +23,8 @@ export const ARCS = [
   { id: 'energizado', name: 'O Núcleo Energizado', reached: (s, c) => s.farmOpen && atLeast(c, 'energizado') },
   { id: 'puro', name: 'O Núcleo Puro', reached: (s, c) => s.farmOpen && atLeast(c, 'puro') },
   { id: 'supremo', name: 'O Núcleo Supremo', reached: (s, c) => s.farmOpen && atLeast(c, 'supremo') },
+  { id: 'salao', name: 'O Salão do Sino', reached: (s) => s.nobilisBack },
+  { id: 'fim', name: 'Depois do Sino', reached: (s) => Boolean(s.ending) },
 ];
 
 // O arco mais avançado que a história já alcançou.

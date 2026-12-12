@@ -192,7 +192,61 @@ function backdrop(scene) {
   });
 }
 
+// Nobilis em batalha: casaco de vinho e ouro, cabelo preto, máscara de porcelana com sorriso pintado.
+// Na segunda fase a máscara racha e veias roxas sobem pelo casaco.
+function nobilisFoe(scene, key, cracked, frame) {
+  canvas(scene, `${key}-${frame}`, 48, 72, (r) => {
+    const bob = frame;
+    r(8, 68, 32, 3, 'rgba(30,18,24,0.4)');
+    // fumaça na base
+    for (let i = 0; i < 9; i++) r(8 + i * 4, 60 - (i % 3) * 2 + (i % 2 ? bob : 0), 2, 9 + (i % 3) * 2, i % 2 ? EDGE : BODY2);
+    // casaco
+    for (let y = 0; y < 46; y++) {
+      const half = 9 + Math.round(y * 0.3) + (y > 34 ? (y - 34) : 0);
+      const top = 22 + y + bob;
+      r(24 - half - 1, top, half * 2 + 2, 1, INK);
+      r(24 - half, top, half * 2, 1, y % 9 === 0 ? '#3a1530' : '#4a1f3d');
+      r(24 - half, top, 2, 1, '#6a2f58');
+    }
+    r(23, 24 + bob, 2, 44, '#d4a84a'); // botoeira dourada
+    for (const y of [30, 38, 46]) r(21, y + bob, 6, 1, '#d4a84a');
+    r(14, 22 + bob, 20, 3, '#d4a84a'); // gola
+    // braços e mãos pálidas
+    for (const x of [8, 38]) {
+      r(x, 26 + bob, 3, 22, INK);
+      r(x + 1, 26 + bob, 2, 20, '#4a1f3d');
+      r(x, 46 + bob, 3, 5, '#e9dcd8');
+    }
+    // cabelo comprido
+    r(12, 8 + bob, 24, 18, INK);
+    r(13, 9 + bob, 22, 16, '#14101c');
+    r(11, 14 + bob, 3, 20, '#14101c');
+    r(34, 14 + bob, 3, 20, '#14101c');
+    // máscara
+    for (let y = -10; y <= 10; y++) {
+      const half = Math.round(8 * Math.sqrt(Math.max(0, 1 - (y * y) / 121)));
+      r(24 - half - 1, 17 + y + bob, half * 2 + 2, 1, '#d4a84a');
+      r(24 - half, 17 + y + bob, half * 2, 1, '#f4efe6');
+    }
+    for (const x of [18, 26]) {
+      r(x, 14 + bob, 4, 3, INK);
+      r(x + 1, 15 + bob, 2, 1, '#c4a24a');
+    }
+    for (let x = 17; x <= 31; x++) r(x, 22 + Math.round(2 * (1 - ((x - 24) / 7.5) ** 2)) + bob, 1, 1, '#8a2a3a');
+    if (cracked) {
+      for (let y = 8; y < 27; y++) r(24 + Math.round(Math.sin(y * 0.9) * 2), y + bob, 1, 1, '#ffe9a8');
+      r(21, 18 + bob, 5, 1, '#ffe9a8');
+      // veias roxas
+      for (const [x, y, h] of [[16, 34, 10], [30, 36, 12], [22, 46, 9], [27, 50, 8]]) r(x, y + bob, 1, h, GLOW);
+    }
+  });
+}
+
 export function battleTextures(scene) {
+  for (const frame of [0, 1]) {
+    nobilisFoe(scene, 'foe-nobilis', false, frame);
+    nobilisFoe(scene, 'foe-nobilis-cracked', true, frame);
+  }
   for (const [key, c] of Object.entries(FOES)) for (const frame of [0, 1]) foe(scene, key, c, frame);
   heroBack(scene, 'hero-back', { hair: '#17131d', light: '#2e2a3b', shirt: '#f1f0ea' });
   heroBack(scene, 'hero-back-pure', { hair: '#eeeef5', light: '#ffffff', shirt: '#f1f0ea' });

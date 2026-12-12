@@ -87,6 +87,7 @@ export const TELEPORTS = [
   { label: 'Praça do Relógio', mapId: 'square', x: 17, y: 6, facing: 'down' },
   { label: 'Telhado da escola', mapId: 'schoolroof', x: 6, y: 8, facing: 'up' },
   { label: 'Avenida do Leste', mapId: 'avenue', x: 3, y: 8, facing: 'right' },
+  { label: 'Salão do Sino', mapId: 'bellhall', x: 7, y: 11, facing: 'up' },
   { label: 'Floresta', mapId: 'forest', x: 2, y: 23, facing: 'right' },
   { label: 'Campos da Fenda', mapId: 'wilds', x: 62, y: 31, facing: 'left' },
   { label: 'Casa do velho', mapId: 'elderhouse', x: 4, y: 6, facing: 'up' },

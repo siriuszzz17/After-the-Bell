@@ -42,6 +42,16 @@ ENEMIES['sentinela-da-mata'] = {
   frames: frames('foe-ancestral'), scale: 1.8, energy: [20, 40], drops: [{ item: 'selo-cinza', chance: 1 }],
 };
 
+// Nobilis no Salão do Sino: duas fases (a máscara racha entre elas). Não rende Ícor e não dá para fugir.
+ENEMIES['nobilis-1'] = {
+  name: 'Nobilis', kind: 'villain', hp: 220, atk: 14, canFlee: false, traits: ['carga'],
+  frames: frames('foe-nobilis'), scale: 1.5, energy: [0, 0],
+};
+ENEMIES['nobilis-2'] = {
+  name: 'Nobilis', kind: 'villain', hp: 240, atk: 16, canFlee: false, traits: ['carapaca', 'carga'],
+  frames: frames('foe-nobilis-cracked'), scale: 1.5, energy: [0, 0],
+};
+
 // A sombra que vive dentro do protagonista, no refino: cresce a cada classe.
 export function innerShadow(stage) {
   const level = CORE_STAGES.indexOf(stage);

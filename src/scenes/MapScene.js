@@ -16,6 +16,7 @@ import { homeScript } from './homeScript.js';
 import { lifeScript } from './lifeScript.js';
 import { wildsScript } from './wildsScript.js';
 import { chapter4Script } from './chapter4Script.js';
+import { finalScript } from './finalScript.js';
 import { scatterGround } from '../graphics/ambientTextures.js';
 import { covers } from '../logic/map.js';
 import { arcOf, shouldAutosave } from '../logic/arcs.js';
@@ -103,7 +104,8 @@ export class MapScene extends Phaser.Scene {
     const story = this.story;
     const escaping = story.seen.includes('regroup') && !story.night && !story.dayTwo;
     const searching = story.ch4Open && !story.ch4Rescued; // capítulo 4: Zack e Emy ajudam na procura
-    return escaping || (story.reunited && (!story.farmOpen || searching));
+    const bell = story.nobilisBack && !story.ending; // Parte 2: Zack e Emy entram no Salão do Sino
+    return escaping || bell || (story.reunited && (!story.farmOpen || searching));
   }
 
   // Grava o save agora, na posição atual. Devolve false se o aparelho não deixar.
@@ -523,4 +525,4 @@ export class MapScene extends Phaser.Scene {
   }
 }
 
-Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, lifeScript);
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript);

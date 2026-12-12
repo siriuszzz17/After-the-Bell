@@ -19,7 +19,7 @@ export const BUSTS = {
   caio: { skin: '#f4cfb0', shade: '#deae8c', hair: '#2f2a22', light: '#4a4234', style: 'shaggy', eye: '#2a2a3a', brow: '#2f2a22', shirt: '#d9684a', trim: '#f1f0ea', mood: 'soft' },
   alvaro: { skin: '#d6ad88', shade: '#b98e6c', hair: '#9a9aa4', light: '#c2c2ca', style: 'old', eye: '#3a3040', brow: '#8a8a94', shirt: '#8a4a3a', trim: '#c9a14a', mood: 'grim', beard: true },
   // Nobilis: pálido, olhar dourado e calmo, cabelo preto comprido; sorri pouco e só com a boca.
-  nobilis: { skin: '#e9dcd8', shade: '#c9b7b4', hair: '#14101c', light: '#2e2840', style: 'long', eye: '#c4a24a', brow: '#14101c', shirt: '#4a1f3d', trim: '#d4a84a', mood: 'grim' },
+  nobilis: { skin: '#e9dcd8', shade: '#c9b7b4', hair: '#14101c', light: '#2e2840', style: 'long', eye: '#c4a24a', brow: '#14101c', shirt: '#4a1f3d', trim: '#d4a84a', mood: 'grim', mask: true },
   elder: { skin: '#d9b99c', shade: '#b99878', hair: '#c9c5d0', light: '#e8e5ee', style: 'old', eye: '#4a3a30', brow: '#aaa6b4', shirt: '#6b5a4a', trim: '#a89a85', mood: 'grim', beard: true, veins: true },
 };
 
@@ -121,6 +121,21 @@ function bust(scene, key, c) {
       else if (c.mood === 'soft' && Math.abs(x - 32) <= 3) r(x, y + 1, 1, 1, '#c1675d');
     }
 
+    // Máscara de porcelana: cobre o rosto inteiro, deixa só os olhos e um sorriso pintado que nunca muda.
+    if (c.mask) {
+      ellipse(r, 32, 38, 16, 16, '#d4a84a');
+      ellipse(r, 32, 38, 15, 15, '#f4efe6');
+      ellipse(r, 27, 34, 6, 8, '#fffaf0');
+      for (const x0 of [22, 35]) {
+        r(x0, 31, 8, 6, INK);
+        r(x0 + 1, 32, 6, 4, c.eye);
+        r(x0 + 3, 33, 2, 2, INK);
+      }
+      r(31, 38, 2, 5, '#ddd5c6');
+      for (let x = 24; x <= 40; x++) r(x, 45 + Math.round(2 * (1 - ((x - 32) / 8.5) ** 2)), 1, 1, '#8a2a3a');
+      r(23, 44, 1, 2, '#8a2a3a');
+      r(41, 44, 1, 2, '#8a2a3a');
+    }
     // barba
     if (c.beard) {
       for (let y = 45; y <= 58; y++) {

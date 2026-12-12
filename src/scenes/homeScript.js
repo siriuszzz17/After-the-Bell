@@ -14,7 +14,7 @@ export const homeScript = {
     const pin = (thing) => thing.setScrollFactor(0).setDepth(20000).setAlpha(0);
     this.cardVeil ??= pin(this.add.rectangle(0, 0, width, height, 0x0b0612).setOrigin(0));
     this.cardText ??= pin(
-      this.add.text(width / 2, 190, '', { fontFamily: FONT, fontSize: '46px', color: '#fff6e0' }).setOrigin(0.5),
+      this.add.text(width / 2, 190, '', { fontFamily: FONT, fontSize: '46px', color: '#fff6e0', align: 'center', wordWrap: { width: 560 } }).setOrigin(0.5),
     );
     this.cardText.setText(text).setAlpha(0);
     audio.play('card');

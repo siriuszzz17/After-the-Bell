@@ -218,7 +218,7 @@ const TILE_MAPS = ['kitchen', 'hall', 'clocktower', 'market', 'clinic'];
 
 export function stepFor(mapId) {
   if (mapId === 'wilds' || mapId === 'forest') return 'stepGrass';
-  if (mapId === 'street' || mapId === 'avenue' || mapId === 'square' || mapId === 'schoolroof') return 'stepStone';
+  if (mapId === 'street' || mapId === 'avenue' || mapId === 'bellhall' || mapId === 'square' || mapId === 'schoolroof') return 'stepStone';
   return TILE_MAPS.includes(mapId) ? 'stepTile' : 'stepWood';
 }
 

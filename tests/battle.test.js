@@ -91,7 +91,7 @@ describe('enemies', () => {
   });
 
   it('give between 20 and 40 energy before the core takes its share', () => {
-    for (const [id, enemy] of Object.entries(ENEMIES)) expect(enemy.energy, id).toEqual(id === 'sombra-treino' ? [0, 0] : [20, 40]);
+    for (const [id, enemy] of Object.entries(ENEMIES)) expect(enemy.energy, id).toEqual(id === 'sombra-treino' || id.startsWith('nobilis') ? [0, 0] : [20, 40]);
   });
 
   it('has an inner shadow that grows with the class and cannot be fled from', () => {
