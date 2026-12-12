@@ -1,5 +1,6 @@
 import { CHAPTER_INTERACTIONS, CHAPTER_TALKS } from './chapter.js';
 import { FINALE_TALKS, MOM_ENDING } from './finale.js';
+import { SHELTER_INTERACTIONS } from './shelter.js';
 import { helenaStep, MOM_WAKE, AFTER_NOBILIS, CHAPTER4_TALKS, CITY_INTERACTIONS } from './chapter4.js';
 const eu = (text) => ({ speaker: 'Você', text });
 const mae = (text) => ({ speaker: 'Mãe', text });
@@ -631,6 +632,8 @@ export const LIMBO_BACK = 'O ar volta de uma vez. O coração aos poucos desacel
   const before = INTERACTIONS.helenaTalk;
   INTERACTIONS.helenaTalk = (story) => helenaStep(story) ?? before(story);
 }
+
+Object.assign(INTERACTIONS, SHELTER_INTERACTIONS);
 
 // A mãe: acorda por um instante depois de Nobilis, e no final bom está de pé na sala.
 {

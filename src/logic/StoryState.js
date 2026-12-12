@@ -1,3 +1,4 @@
+import { createSurvival, deposit } from './survival.js';
 import { ITEM_NAMES, missingForRefinement, REFINEMENTS, stageIndexOf } from '../systems/CoreSystem.js';
 import { nightsLeft } from './moons.js';
 import { BELL_STAGE } from '../data/finale.js';
@@ -39,6 +40,7 @@ export function createStoryState() {
     momWoke: false, // a mãe acordou por um instante depois de Nobilis
     nobilisBack: false, // as três noites passaram e Nobilis voltou
     moonBase: 0, // sombras já derrubadas quando Nobilis foi embora (a contagem das noites parte daí)
+    survival: createSurvival(), // o abrigo: dias, mochila, mantimentos e quem está vivo
     choices: {}, // as decisões do jogador (insulina, cartão, Bolinha e o final)
     ending: null, // 'selar' | 'abrir' | 'lacos': o final que o jogador escolheu
     defeated: [], // sombras derrubadas nesta visita aos Campos
@@ -60,6 +62,8 @@ export function completeEvent(story, id) {
 export function passThrough(story, mapId, door) {
   if (story.coreAwakened && mapId === 'hall' && door.targetMap === 'street') return { ...story, escapedSchool: true };
   // As sombras voltam quando o jogador sai da cidade para os Campos de novo.
+  // Voltar à praça guarda o que está na mochila.
+  if (door.targetMap === 'square' && story.ch4Open && story.survival) return { ...story, survival: deposit(story.survival) };
   if (mapId === 'street' && door.targetMap === 'wilds') return { ...story, defeated: [] };
   // A patrulha da cidade volta toda vez que o herói sai do abrigo da praça.
   if (mapId === 'square' && ['avenue', 'street'].includes(door.targetMap)) return { ...story, defeated: [] };

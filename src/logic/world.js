@@ -45,7 +45,10 @@ export function mapFor(mapId, story) {
   if (mapId === 'wilds') return wildsFor(MAPS.wilds, story);
   if (mapId === 'forest') return forestFor(MAPS.forest, story);
   const change = story.riftOpened && AFTERMATH[mapId];
-  return withPatrols(change ? change(MAPS[mapId], story) : MAPS[mapId], story);
+  const map = withPatrols(change ? change(MAPS[mapId], story) : MAPS[mapId], story);
+  // Quem não passou da noite não está mais lá.
+  const dead = story.survival?.dead;
+  return dead?.length ? { ...map, npcs: map.npcs.filter((n) => !dead.includes(n.id)) } : map;
 }
 
 // Próximo acontecimento que dispara onde o jogador está. Sem área, dispara ao entrar.

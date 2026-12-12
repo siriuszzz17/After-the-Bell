@@ -76,6 +76,14 @@ O mundo é pós-apocalíptico: as sombras dominam a cidade e a praça é o últi
 - **Cenário:** barricadas, entulho e tambores de fogo (`ruinTextures` em `cityTextures.js`) na rua, na avenida e nos portões da praça.
 - Falas: sem piada, sem exclamação à toa. Escassez, medo e perda aparecem nas conversas.
 
+## Sobrevivência (entrega 1 da história de 30h)
+
+A partir de `ch4Open`: `logic/survival.js` (dias, mochila de 6, comida, remédio, sucata, barricada, febre, fome, ataque a cada 3 noites; quem morre some do mapa), `data/shelter.js` (6 pontos de saque na Avenida, que voltam a cada noite; quadro do abrigo na praça) e `scenes/shelterScript.js` (ver contas, reforçar, dormir). Entrar na praça guarda a mochila; perder uma luta a esvazia. Mortais: Dona Cida, Jonas, Rute e, depois do resgate, Marta, Caio, Álvaro e Lia. Quem é necessário à história não morre.
+
+## Clima visual
+
+`data/mood.js` (por mapa: escuro, névoa, partículas, luzes), `graphics/moodArt.js` e `scenes/moodFx.js`: escuro em volta do herói, halos nas fontes de luz, névoa, cinzas e silhuetas em primeiro plano. Só mistura normal. Antes da fenda o mundo continua claro. Painéis (`uiKit.panel`) têm arabescos; a tela de título vem de `graphics/titleArt.js`.
+
 ## Etapas
 
 Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
@@ -104,7 +112,7 @@ Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para tro
 ## Stack
 
 - Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
-- Testes com Vitest 5 (`npm test`: 30 arquivos, 346 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Testes com Vitest 5 (`npm test`: 32 arquivos, 357 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
 - Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
   em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
 - `window.game` e `window.audio` só existem com `npm run dev`.

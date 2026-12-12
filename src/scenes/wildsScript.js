@@ -18,6 +18,7 @@ import { alert, burst } from './aftermathFx.js';
 import { WILDS_ENTRY } from '../data/wilds.js';
 import { FOREST_ENTRY } from '../data/forest.js';
 import { audio } from '../audio/index.js';
+import { loseBag } from '../logic/survival.js';
 
 const LOSS = 0.2; // quanto da energia se perde ao desmaiar
 
@@ -114,6 +115,8 @@ export const wildsScript = {
         const city = ['street', 'avenue', 'market', 'clinic'].includes(this.mapId);
         const back = city ? { mapId: 'square', x: 14, y: 7, facing: 'down' }
           : this.mapId === 'forest' ? { mapId: 'forest', ...FOREST_ENTRY, facing: 'right' } : { mapId: 'wilds', x: WILDS_ENTRY.x, y: WILDS_ENTRY.y, facing: 'left' };
+        // quem cai na expedição perde o que carregava
+        if (this.story.survival) this.setStory({ ...this.story, survival: loseBag(this.story.survival) });
         this.scene.restart(back);
       });
     });

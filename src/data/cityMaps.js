@@ -1,3 +1,4 @@
+import { SPOTS } from './shelter.js';
 import { createMap } from '../logic/map.js';
 
 // A cidade ampliada do capítulo 4: a Avenida (que sai da praça para o leste), o Mercado e o Posto de Saúde.
@@ -60,6 +61,7 @@ export const avenue = createMap({
     { type: 'school-sign', x: 3, y: 10, w: 2, interact: 'avenueSign' },
     { type: 'school-sign', x: 52, y: 10, w: 2, interact: 'forestSign' },
     ...AVENUE_PATROL,
+    ...SPOTS.map(({ id, type, x, y }) => ({ type, x, y, interact: id })),
     fallen('fallen-adult-a', 9, 8),
     fallen('fallen-adult-b', 26, 9),
     fallen('fallen-mate-b', 38, 8),

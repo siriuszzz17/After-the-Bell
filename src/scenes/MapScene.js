@@ -17,6 +17,7 @@ import { lifeScript } from './lifeScript.js';
 import { wildsScript } from './wildsScript.js';
 import { chapter4Script } from './chapter4Script.js';
 import { finalScript } from './finalScript.js';
+import { shelterScript } from './shelterScript.js';
 import { applyMood } from './moodFx.js';
 import { scatterGround } from '../graphics/ambientTextures.js';
 import { covers } from '../logic/map.js';
@@ -76,6 +77,8 @@ export class MapScene extends Phaser.Scene {
       this.gatherParty(placeBehind(this.map, this.player, COMPANIONS.length));
     }
     this.startLife();
+    this.drawSupplies();
+    this.tellNight();
 
     this.keys = this.input.keyboard.addKeys({
       up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT',
@@ -519,4 +522,4 @@ export class MapScene extends Phaser.Scene {
   }
 }
 
-Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript);
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript);
