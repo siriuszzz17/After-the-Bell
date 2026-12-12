@@ -75,10 +75,16 @@ function squareRows() {
   return Array.from({ length: h }, (_, y) =>
     Array.from({ length: w }, (_, x) => {
       const inside = x >= 3 && x <= 26 && y >= 2 && y <= 17;
-      // A Rua da Praça entra por cima, quatro tiles de largura, igual à estrada que sai da rua.
-      if (x >= GATE.x && x < GATE.x + GATE.w && y <= 2) return 'p';
-      // A saída leste: uma faixa de pedra até a Avenida do Leste (a porta fica na borda do mapa).
-      if (x >= 27 && y >= 8 && y <= 10) return 'p';
+      // A estrada da rua entra pelo norte, desce e vira para o leste, até a Avenida.
+      const north = x >= GATE.x && x < GATE.x + GATE.w;
+      const east = y >= 8 && y <= 10 && x >= GATE.x;
+      if (north && y >= 11 && y <= 12) return 'p';
+      if (north && y === 7) return 'y';
+      if ((north && y <= 10) || east) return 'r';
+      // calçada dos dois lados do asfalto
+      if (inside && ((x === GATE.x - 1 || x === GATE.x + GATE.w) && y <= 7)) return 's';
+      if (inside && x >= GATE.x - 1 && (y === 7 || y === 11)) return 's';
+      if (inside && x === GATE.x - 1 && y <= 11) return 's';
       if (!inside) return 'g';
       const edge = x === 3 || x === 26 || y === 2 || y === 17;
       return edge ? 's' : 'p';
@@ -100,10 +106,10 @@ export const square = createMap({
     { type: 'market-stall', x: 6, y: 13, w: 3, h: 2, interact: 'stall' },
     { type: 'market-stall', x: 20, y: 13, w: 3, h: 2, interact: 'stall' },
     { type: 'bench', x: 7, y: 6, w: 2, interact: 'squareBench' },
-    { type: 'bench', x: 21, y: 9, w: 2, interact: 'squareBench' },
-    ...[[6, 3], [24, 8], [6, 16], [24, 16]].map(([x, y]) => ({ type: 'lamppost', x, y })),
+    { type: 'bench', x: 21, y: 12, w: 2, interact: 'squareBench' },
+    ...[[6, 3], [24, 12], [6, 16], [24, 16]].map(([x, y]) => ({ type: 'lamppost', x, y })),
     ...[[0, 4], [27, 11], [0, 13], [27, 3]].map(([x, y]) => ({ type: 'tree', x, y, w: 2 })),
-    ...[[1, 8], [10, 4], [18, 16], [26, 10]].map(([x, y]) => ({ type: 'flowers', x, y, solid: false })),
+    ...[[1, 8], [10, 4], [18, 16], [26, 12]].map(([x, y]) => ({ type: 'flowers', x, y, solid: false })),
     ...FALLEN_IN_SQUARE.map(([who, x, y]) => ({ type: `fallen-${who}`, x, y, w: 2, interact: 'squareFallen' })),
     { type: 'cat', x: 11, y: 8, interact: 'cat' },
     { type: 'school-sign', x: 27, y: 6, w: 2, interact: 'avenueGateSign' },
@@ -114,6 +120,12 @@ export const square = createMap({
     { type: 'barricade', x: 7, y: 2, w: 2 },
     ...[[26, 7], [26, 11], [15, 2], [20, 3]].map(([x, y]) => ({ type: 'fire-barrel', x, y })),
     ...[[4, 7], [3, 16]].map(([x, y]) => ({ type: 'rubble', x, y })),
+    // O acampamento de quem ficou: lona, fogo e o que sobrou de comida.
+    { type: 'tent', x: 3, y: 10, w: 3, h: 2 },
+    { type: 'tent', x: 3, y: 13, w: 3, h: 2 },
+    { type: 'campfire', x: 7, y: 11 },
+    ...[[6, 9], [7, 9], [3, 8]].map(([x, y]) => ({ type: 'crate', x, y })),
+    ...[[9, 16], [15, 16], [24, 6]].map(([x, y]) => ({ type: 'bush', x, y })),
   ],
   doors: [
     ...Array.from({ length: GATE.w }, (_, i) => ({ x: GATE.x + i, y: 0, targetMap: 'street', targetX: GATE.streetX + i, targetY: 13, facingDirection: 'up' })),

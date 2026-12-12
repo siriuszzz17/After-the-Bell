@@ -225,35 +225,58 @@ export class MapScene extends Phaser.Scene {
       [...row].forEach((tile, x) => {
         const side = x === 0 || x === map.width - 1 || y === map.height - 1;
         if (tile !== WALL || !side) return;
-        trim.fillStyle(0x3b2a35).fillRect(x * TILE, y * TILE, TILE, TILE);
-        // tábuas na vertical (paredes laterais) ou na horizontal (a de baixo)
-        trim.fillStyle(0x45313f);
-        if (y === map.height - 1) for (let i = 0; i < TILE; i += 8) trim.fillRect(x * TILE + i, y * TILE + 6, 4, TILE - 6);
-        else for (let i = 0; i < TILE; i += 8) trim.fillRect(x * TILE, y * TILE + i, TILE, 4);
-        trim.fillStyle(0x5a4250);
-        if (y === map.height - 1) trim.fillRect(x * TILE, y * TILE, TILE, 6);
-        else trim.fillRect(x * TILE + (x === 0 ? TILE - 6 : 0), y * TILE, 6, TILE);
-        trim.fillStyle(0x7a5d68).fillRect(x * TILE + (x === 0 ? TILE - 6 : 0), y * TILE, y === map.height - 1 ? TILE : 6, y === map.height - 1 ? 2 : TILE);
+        const [px, py] = [x * TILE, y * TILE];
+        const flat = y === map.height - 1;
+        // tudo é desenhado "em pé"; a parede de baixo é o mesmo desenho deitado
+        const bar = (color, at, size, from = 0, length = TILE) => {
+          trim.fillStyle(color);
+          if (flat) trim.fillRect(px + from, py + at, length, size);
+          else trim.fillRect(px + (x === 0 ? TILE - at - size : at), py + from, size, length);
+        };
+        bar(0x1e131c, 0, TILE);
+        bar(0x4a3240, 2, TILE - 2); // corpo de madeira escura
+        bar(0x8a5c46, 0, 5); // moldura junto ao chão
+        bar(0xc08a5c, 1, 1);
+        bar(0x1e131c, 5, 2);
+        for (const from of [2, 18]) {
+          bar(0x2e1e2a, 10, 18, from, 13); // almofada
+          bar(0x5c4050, 11, 15, from + 1, 11);
+          bar(0x70505e, 11, 1, from + 1, 11);
+          bar(0x70505e, 11, 15, from + 1, 1);
+        }
+        bar(0x1e131c, TILE - 2, 2);
       });
     });
     this.drawRoomLight();
   }
 
   drawStreet() {
+    const isRoad = (t) => t === 'a' || t === 'z' || t === 'r' || t === 'y';
     const { map } = this;
     const lines = this.add.graphics().setDepth(-2);
     map.rows.forEach((row, y) => {
       [...row].forEach((tile, x) => {
-        this.add.image(x * TILE, y * TILE, `ground-${tile}`).setOrigin(0).setDepth(-3);
-        const road = (t) => t === 'a' || t === 'z' || t === 'r';
-        if (!road(tile)) return;
-        // meio-fio nas bordas e faixa amarela tracejada no centro
-        lines.fillStyle(0xd8d4cc);
-        if (!road(row[x - 1])) lines.fillRect(x * TILE, y * TILE, 4, TILE);
-        if (!road(row[x + 1])) lines.fillRect((x + 1) * TILE - 4, y * TILE, 4, TILE);
-        if (tile !== 'z' && road(row[x - 1]) && road(row[x - 2]) && road(row[x + 1])) {
-          lines.fillStyle(0xf2c14e).fillRect(x * TILE - 2, y * TILE + 6, 4, 18);
-        }
+        // metade dos tiles espelhada, para o chão não repetir em grade
+        this.add.image(x * TILE, y * TILE, `ground-${tile}`).setOrigin(0).setDepth(-3).setFlipX((tile === 'g' || tile === 'p') && (x * 7 + y * 13) % 5 < 2);
+        if (!isRoad(tile)) return;
+        // fora do mapa conta como estrada: ela continua no vizinho
+        const at = (dx, dy) => isRoad(map.rows[y + dy]?.[x + dx] ?? 'r');
+        const [px, py] = [x * TILE, y * TILE];
+        const curb = (cx, cy, w, h) => {
+          lines.fillStyle(0x2a2636).fillRect(cx - (w < h ? 1 : 0), cy - (h < w ? 1 : 0), w + (w < h ? 2 : 0), h + (h < w ? 2 : 0));
+          lines.fillStyle(0xd8d2c4).fillRect(cx, cy, w, h);
+          lines.fillStyle(0x8e887e);
+          for (let i = 6; i < TILE; i += 11) lines.fillRect(w < h ? cx : cx + i, w < h ? cy + i : cy, w < h ? w : 1, w < h ? 1 : h);
+        };
+        if (!at(-1, 0)) curb(px, py, 5, TILE);
+        if (!at(1, 0)) curb(px + TILE - 5, py, 5, TILE);
+        if (!at(0, -1)) curb(px, py, TILE, 5);
+        if (!at(0, 1)) curb(px, py + TILE - 5, TILE, 5);
+        if (tile !== 'r' && tile !== 'a') return;
+        // tracejado no meio: estrada de quatro (em pé) ou de três (deitada) tiles
+        lines.fillStyle(0xf2c14e);
+        if (at(-1, 0) && at(-2, 0) && at(1, 0) && !at(-3, 0) && !at(2, 0) && at(0, -1) && at(0, 1)) lines.fillRect(px - 2, py + 6, 4, 18);
+        if (at(0, -1) && at(0, 1) && !at(0, -2) && !at(0, 2) && at(-1, 0) && at(1, 0)) lines.fillRect(px + 6, py + TILE / 2 - 2, 18, 4);
       });
     });
     // a trilha ganha borda de terra escura, para não parecer colada na grama

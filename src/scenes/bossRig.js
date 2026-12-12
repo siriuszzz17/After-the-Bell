@@ -1,19 +1,11 @@
 import { BOSS_ART, paintPart } from '../graphics/bossArt.js';
+import { upload } from '../graphics/upload.js';
 
 const PIXEL = 2; // cada pixel da arte vale dois na tela
 
 function textureFor(scene, id, part) {
   const key = `boss-${id}-${part.id}`;
-  if (scene.textures.exists(key)) return key;
-  const s = paintPart(part);
-  const texture = scene.textures.createCanvas(key, s.w, s.h);
-  const image = texture.getContext().createImageData(s.w, s.h);
-  s.px.forEach((color, i) => {
-    if (color < 0) return;
-    image.data.set([color >> 16, (color >> 8) & 255, color & 255, 255], i * 4);
-  });
-  texture.getContext().putImageData(image, 0, 0);
-  texture.refresh();
+  if (!scene.textures.exists(key)) upload(scene, key, paintPart(part));
   return key;
 }
 

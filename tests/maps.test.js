@@ -103,7 +103,7 @@ describe('a passagem rua <-> praça', () => {
       expect(back, `volta de ${door.x}`).toBeTruthy();
       expect(back.targetX).toBe(door.x);
       expect(MAPS.street.rows[door.y][door.x]).toBe('r');
-      expect(MAPS.square.rows[door.targetY][door.targetX]).toBe('p');
+      expect(MAPS.square.rows[door.targetY][door.targetX]).toBe('r');
     }
   });
 });

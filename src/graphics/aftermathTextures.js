@@ -1,38 +1,12 @@
 import { canvas, INK, SHADOW, noise } from './pixels.js';
+import { fallenArt } from './indoorArt.js';
+import { surface } from './sculpt.js';
+import { upload } from './upload.js';
 
 const VOID = '#120a1e';
 const GLOW = '#b46bff';
 const GLOW_DIM = '#5b2a8c';
 const MOTE = '#7f55b8';
-const SKIN = '#f0c09a';
-
-// Quem desmaiou: o corpo deitado de lado, com a cabeça à esquerda (32x16).
-function fallen(scene, who, look) {
-  canvas(scene, `fallen-${who}`, 32, 16, (r) => {
-    r(2, 12, 28, 3, SHADOW);
-    // pernas, uma dobrada sobre a outra
-    r(19, 6, 11, 8, INK);
-    r(20, 7, 7, 3, look.pants);
-    r(20, 11, 6, 2, look.pants);
-    r(27, 7, 2, 3, look.shoes);
-    r(26, 11, 2, 2, look.shoes);
-    // tronco e braço estendido
-    r(10, 4, 11, 10, INK);
-    r(11, 5, 9, 8, look.shirt);
-    r(18, 5, 2, 8, look.trim);
-    r(12, 12, 6, 3, INK);
-    r(12, 13, 4, 1, look.shirt);
-    r(16, 13, 2, 1, SKIN);
-    // cabeça de olhos fechados
-    r(1, 3, 11, 11, INK);
-    r(2, 4, 9, 9, SKIN);
-    r(2, 4, 9, 3, look.hair);
-    r(2, 4, 3, 9, look.hair);
-    if (look.long) r(1, 12, 9, 3, look.hair);
-    r(6, 9, 2, 1, INK);
-    r(9, 9, 2, 1, INK);
-  });
-}
 
 // Silhueta rasgada, linha a linha. O quadro muda o desalinho: o bicho "treme".
 function silhouette(r, { rows, top, center, frame, seed }) {
@@ -132,7 +106,9 @@ function vignette(scene) {
 export function aftermathTextures(scene, characters) {
   const looks = { ...characters, ...ADULTS };
   for (const who of ['teacher', 'mate-a', 'mate-b', 'mate-c', 'mom', ...Object.keys(ADULTS)]) {
-    fallen(scene, who, looks[who]);
+    const s = surface(64, 32);
+    fallenArt(looks[who])(s);
+    upload(scene, `fallen-${who}`, s);
   }
   vignette(scene);
   for (const frame of [0, 1]) {

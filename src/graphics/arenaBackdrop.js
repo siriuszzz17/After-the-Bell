@@ -1,6 +1,7 @@
 // Cenários da arena em pixel art: parede de pedra em camadas, arcos, o detalhe de cada lugar, chão e plataformas.
 // Desenhado a 320x240 e ampliado 2x. Fica escuro de propósito: o chefe é quem aparece.
 import { chain, crack, crystals, ellipse, form, hash, line, MATERIALS as M, poly, studs, surface, tube, vine } from './sculpt.js';
+import { upload } from './upload.js';
 
 const dim = (mat, f) => {
   const shade = (c) => (((c >> 16) * f) << 16) | ((((c >> 8) & 255) * f) << 8) | ((c & 255) * f);
@@ -133,16 +134,6 @@ function ledge() {
   line(s, [[4, 2], [65, 2]], M.stone.ramp[5], 1, true);
   vine(s, [[52, 3], [58, 10], [56, 18]], 4, 0.9);
   return s;
-}
-
-function upload(scene, key, s) {
-  const texture = scene.textures.createCanvas(key, s.w, s.h);
-  const image = texture.getContext().createImageData(s.w, s.h);
-  s.px.forEach((color, i) => {
-    if (color >= 0) image.data.set([color >> 16, (color >> 8) & 255, color & 255, 255], i * 4);
-  });
-  texture.getContext().putImageData(image, 0, 0);
-  texture.refresh();
 }
 
 // Cria (uma vez) e devolve as chaves das texturas do tema.

@@ -10,11 +10,13 @@ export const AVENUE_HEIGHT = 14;
 // A porta da praça (x 29) e as da Avenida (x 0) se encaixam linha a linha.
 export const GATE_ROWS = [8, 9, 10];
 
-// p: pedra (junto à praça), s: calçada, d: trilha de terra (rumo à floresta), g: grama.
+// s: calçada, r: asfalto, z: faixa de pedestres, d: trilha de terra (rumo à floresta), g: grama.
 function avenueRows() {
   const grass = 'g'.repeat(AVENUE_WIDTH);
-  const walk = `${'p'.repeat(3)}${'s'.repeat(AVENUE_WIDTH - 6)}${'d'.repeat(3)}`;
-  return [...Array(7).fill(grass), walk, walk, walk, ...Array(4).fill(grass)];
+  // o asfalto da praça segue reto; há faixas em frente ao Mercado e ao Posto, e a terra começa no fim
+  const road = Array.from({ length: AVENUE_WIDTH - 3 }, (_, x) => ([15, 16, 33, 34].includes(x) ? 'z' : 'r')).join('') + 'ddd';
+  const walk = 's'.repeat(AVENUE_WIDTH - 3) + 'ddd';
+  return [...Array(6).fill(grass), walk, road, road, road, walk, ...Array(3).fill(grass)];
 }
 
 const fallen = (type, x, y) => ({ type, x, y, w: 2, interact: 'avenueFallen' });

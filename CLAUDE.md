@@ -137,7 +137,7 @@ Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para tro
 ## Stack
 
 - Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
-- Testes com Vitest 5 (`npm test`: 35 arquivos, 385 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Testes com Vitest 5 (`npm test`: 36 arquivos, 391 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
 - Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
   em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
 - `window.game` e `window.audio` só existem com `npm run dev`.
@@ -182,6 +182,8 @@ Não guarda: progresso no meio de batalha, canalização ou cutscene (volta ao �
 
 ## Direção visual
 
+- **Mapas em resolução cheia** (puro, motor de `sculpt.js`): `graphics/indoorArt.js` (pisos, paredes, móveis, escola, torre, `fallenArt`) e `graphics/outdoorArt.js` (chão, casas, escola, árvores, praça, Avenida); cada chave é `[largura, altura, pintura]` em pixels de tela. `graphics/artKit.js` tem `mat(cor, textura)`, `block`, `glass`, `door`. `graphics/worldTextures.js` pinta tudo uma vez; `graphics/upload.js` vira textura. Objeto novo de mapa precisa de entrada ali (o teste cobra).
+
 - Pixel art rica gerada por código em `src/graphics/` (`TextureGenerator.js` e módulos por tema). Sem imagens externas.
 - **Personagens** (`graphics/charArt.js`, puro e testado em `tests/charArt.test.js`): sprite 32x48 e busto 128x160 montados em camadas com contorno e três tons; o espelho usa o mesmo busto. O herói desperto (Puro) tem cabelo branco em mechas, olho negro e vermelho, veias e casaco negro.
 - **Arco aprovado** (ainda por implementar): `docs/superpowers/specs/2026-12-12-historia-30h-design.md` (~30h, queda traumática do herói, Zack trai, mortes no Refúgio, fome e remédio por noite). Ele substitui a regra 4 abaixo para esta história.
@@ -219,7 +221,7 @@ Vale a regra visual: poucas partículas, nada que ofusque.
 
 ## Mapas e portas
 
-- **Rua da Praça:** a estrada que desce da rua (tile `r`, asfalto que se anda, entre sebes que impedem contornar o asfalto) vira a faixa de pedra que entra na praça pelo norte. As quatro portas da rua e as quatro da praça são simétricas (`GATE` em `chapterMaps.js`; `tests/maps.test.js` confere).
+- **Rua da Praça:** a estrada que desce da rua (tile `r`, asfalto que se anda, entre sebes que impedem contornar o asfalto) continua dentro da praça como asfalto com calçadas, faz a curva para o leste e segue pela Avenida (`tests/worldArt.test.js` confere que não há interrupção). Faixas de pedestres: `z` em rua deitada, `y` em rua em pé. `MapScene.drawStreet` desenha meio-fio e tracejado. As quatro portas da rua e as quatro da praça são simétricas (`GATE` em `chapterMaps.js`; `tests/maps.test.js` confere).
 - **Saída oeste da rua:** a calçada acaba numa trilha de terra (`d`, com borda escura) e uma placa dos Campos; a mesma trilha entra no mapa dos Campos pelo leste. Ligações entre ambientes devem sempre ter caminho visível nos dois lados.
 - **Escadas** (`logic/stairs.js`): portas que entram na torre do relógio ou no telhado sobem, as que saem descem. `MapScene.climb` toca 7 passos, avisa na tela e escurece em 1,5 s.
 
@@ -321,7 +323,7 @@ As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite nã
   `encounter` (raio de percepção das sombras), `followers` (Zack e Emy seguindo), `world` (`mapFor`, `wildsFor`, vilões), `quests`, `elderFlow`, `inventory`,
   `appearance`, `arcs`, `saveGame`; `systems/CoreSystem.js`.
 - `src/audio/`: `recipes.js`, `AudioEngine.js`, `index.js` (sem Phaser).
-- `src/graphics/`: `TextureGenerator` (personagens e base), `homeTextures`, `schoolTextures`, `outdoorTextures`, `wildsTextures`, `chapterTextures`, `aftermathTextures`,
+- `src/graphics/`: `TextureGenerator` (personagens e base), `sculpt`, `artKit`, `indoorArt`, `outdoorArt`, `worldTextures`, `upload`, `wildsTextures`, `aftermathTextures`,
   `ambientTextures`, `battleArt`, `bustArt`, `portraitArt`, `cutsceneArt`, `symbolArt`, `pixels` (helpers).
 - `src/scenes/`: `Boot`, `Title`, `Map`, `Cutscene`, `Channeling`, `Battle`, `Affinity`, `Portrait`, `UI`, `Pause`, `Inventory`, `Choice`; scripts do mapa
   (`escapeScript`, `homeScript`, `wildsScript`, `chapterScript`, `lifeScript`), `aftermathFx` (véu, tremor, fiapos), `uiKit` (painéis, barras, paleta `PAL`),
