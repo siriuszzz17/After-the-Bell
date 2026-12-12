@@ -28,3 +28,16 @@ export function canvas(scene, key, w, h, draw) {
 
 // Ruído determinístico: a textura sai igual a cada execução.
 export const noise = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+
+// Pinta uma grade de charArt.js num canvas do mesmo tamanho em pixels (cada célula vale 1 pixel da textura).
+export function paintGrid(scene, key, grid) {
+  if (scene.textures.exists(key)) return;
+  const texture = scene.textures.createCanvas(key, grid.w, grid.h);
+  const ctx = texture.getContext();
+  grid.cells.forEach((color, i) => {
+    if (!color) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(i % grid.w, Math.floor(i / grid.w), 1, 1);
+  });
+  texture.refresh();
+}

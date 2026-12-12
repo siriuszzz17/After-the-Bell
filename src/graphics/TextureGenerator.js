@@ -9,7 +9,8 @@ import { bustTextures } from './bustArt.js';
 import { portraitTextures } from './portraitArt.js';
 import { cityTextures } from './cityTextures.js';
 import { wildsTextures } from './wildsTextures.js';
-import { canvas, INK, SHADOW, WHITE, WOOD, noise } from './pixels.js';
+import { canvas, INK, SHADOW, WHITE, WOOD, noise, paintGrid } from './pixels.js';
+import { drawSprite } from './charArt.js';
 import { schoolTextures } from './schoolTextures.js';
 
 export const CHARACTERS = {
@@ -21,8 +22,8 @@ export const CHARACTERS = {
   'mate-b': { hair: '#b9662f', shirt: '#f1f0ea', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b', long: true },
   'mate-c': { hair: '#6b4a2f', shirt: '#d98c4a', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b' },
   zack: { hair: '#c9482f', shirt: '#33324a', trim: '#f2994a', pants: '#51607a', shoes: '#e9ecef', spiky: true, headphones: true, bracelet: true },
-  // Núcleo Puro: cabelo branco e olhos vermelhos.
-  'hero-pure': { shaggy: true, backpack: true, watch: true, hair: '#f1f1f6', shirt: '#f1f0ea', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b', eyes: '#d62a3a' },
+  // Desperto (núcleo Puro): cabelo branco em mechas, olho esquerdo negro e vermelho, casaco negro.
+  'hero-pure': { shaggy: true, pure: true, coat: true, hair: '#ecebf4', shirt: '#262032', trim: '#8a1f2c', pants: '#17131f', shoes: '#0e0b14', skin: '#f1cfc0' },
   // O velho sem nome: metade do rosto e um dos olhos tomados por veias roxas.
   elder: { hair: '#c9c5d0', shirt: '#6b5a4a', trim: '#a89a85', pants: '#4a4150', shoes: '#2a1c24', skin: '#d9b99c', veins: true, beard: true },
   // A sombra interior: o protagonista em silhueta, com os olhos acesos.
@@ -263,240 +264,9 @@ function furniture(scene) {
   chair('chair-right', 10);
 }
 
-// Personagem de 16x24. step: 0 parado, 1 e 2 alternam as pernas.
-// step 3 é o piscar: igual ao parado, com os olhos fechados.
+// Personagem de 32x48 (charArt.js). step: 0 parado, 1 e 2 alternam as pernas; 3 é o piscar.
 function character(scene, name, look, facing, frame) {
-  const key = `${name}-${facing}-${frame}`;
-  const blink = frame === 3;
-  const step = blink ? 0 : frame;
-  const side = facing === 'left' || facing === 'right';
-  const flip = facing === 'right';
-  canvas(scene, key, 16, 24, (draw) => {
-    // A direita é o espelho da esquerda.
-    const r = (x, y, w, h, color) => draw(flip ? 16 - x - w : x, y, w, h, color);
-    const skin = look.skin ?? '#f0c09a';
-    const eyes = look.eyes ?? INK;
-    const bob = step ? 1 : 0;
-    r(3, 21, 10, 3, SHADOW);
-
-    // pernas
-    const left = step === 1 ? -1 : 0;
-    const right = step === 2 ? -1 : 0;
-    const legs = side ? [[5, left], [8, right]] : [[4, left], [9, right]];
-    for (const [x, lift] of legs) {
-      r(x, 17, 3, 5 + lift, INK);
-      r(x, 17, 3, 3 + lift, look.pants);
-      r(x, 20 + lift, 3, 2, look.shoes);
-      r(x, 21 + lift, 3, 1, 'rgba(20,10,30,0.4)'); // sola
-      r(x, 20 + lift, 1, 1, 'rgba(255,255,255,0.35)'); // brilho do bico
-      r(x + 2, 17, 1, 3, 'rgba(20,10,30,0.18)'); // dobra da calça
-      r(x, 18, 1, 1, 'rgba(255,255,255,0.14)');
-    }
-    r(side ? 6 : 7, 17, 2, 3, 'rgba(20,10,30,0.25)'); // sombra entre as pernas
-
-    // tronco
-    const tx = side ? 5 : 3;
-    const tw = side ? 6 : 10;
-    r(tx - 1, 11 + bob, tw + 2, 7, INK);
-    r(tx, 11 + bob, tw, 6, look.shirt);
-    r(tx, 16 + bob, tw, 1, look.trim);
-    r(tx + tw - 1, 12 + bob, 1, 4, 'rgba(30,18,40,0.18)'); // sombra do lado
-    r(tx, 11 + bob, tw, 1, 'rgba(255,255,255,0.18)'); // ombro
-    if (facing === 'down') r(7, 11 + bob, 2, 3, look.trim);
-    if (look.apron && facing !== 'up') r(side ? 5 : 5, 12 + bob, side ? 2 : 6, 6, look.trim);
-    // braços
-    for (const x of side ? [7] : [2, 12]) {
-      r(x, 12 + bob, 2, 4, look.shirt);
-      r(x, 16 + bob, 2, 2, skin);
-    }
-
-    // cabeça: um pouco mais estreita, com um pescoço curto e sombreado
-    r(3, 1 + bob, 10, 10, INK);
-    r(4, 2 + bob, 8, 8, skin);
-    r(6, 10 + bob, 4, 1, look.skin ? '#b89476' : '#d9a37e');
-    r(4, 9 + bob, 1, 1, look.skin ? '#b89476' : '#e0ab86'); // mandíbula
-    r(11, 9 + bob, 1, 1, look.skin ? '#b89476' : '#e0ab86');
-    r(4, 1 + bob, 8, 3, look.hair);
-    r(3, 2 + bob, 1, 5, look.hair);
-    r(12, 2 + bob, 1, 5, look.hair);
-    r(6, 1 + bob, 3, 1, 'rgba(255,255,255,0.25)'); // brilho do cabelo
-    if (facing === 'down') {
-      r(4, 4 + bob, 3, 1, look.hair);
-      r(10, 4 + bob, 2, 1, look.hair);
-      if (look.shaggy) {
-        // franja bagunçada: mechas desiguais sobre a testa
-        r(4, 4 + bob, 8, 1, look.hair);
-        r(4, 5 + bob, 2, 1, look.hair);
-        r(7, 5 + bob, 1, 1, look.hair);
-        r(10, 5 + bob, 2, 1, look.hair);
-        r(11, 6 + bob, 1, 1, look.hair);
-      }
-      if (blink) {
-        r(5, 7 + bob, 2, 1, INK);
-        r(9, 7 + bob, 2, 1, INK);
-      } else {
-        r(5, 6 + bob, 2, 2, eyes);
-        r(9, 6 + bob, 2, 2, eyes);
-        if (!look.eyes || look.eyes === '#2a2833') {
-          r(5, 6 + bob, 1, 1, 'rgba(255,255,255,0.85)');
-          r(9, 6 + bob, 1, 1, 'rgba(255,255,255,0.85)');
-        }
-        if (!look.shaggy) {
-          r(5, 5 + bob, 2, 1, 'rgba(20,10,30,0.5)'); // sobrancelhas
-          r(9, 5 + bob, 2, 1, 'rgba(20,10,30,0.5)');
-        }
-      }
-      r(4, 8 + bob, 1, 1, 'rgba(232,130,120,0.45)');
-      r(11, 8 + bob, 1, 1, 'rgba(232,130,120,0.45)');
-      r(7, 9 + bob, 2, 1, look.skin && !look.beard ? skin : '#b9705f');
-    } else if (facing === 'up') {
-      r(4, 2 + bob, 8, 8, look.hair);
-      r(6, 3 + bob, 3, 1, 'rgba(255,255,255,0.18)');
-    } else {
-      r(8, 3 + bob, 4, 6, look.hair); // nuca
-      if (look.shaggy) {
-        r(4, 4 + bob, 4, 1, look.hair);
-        r(4, 5 + bob, 2, 1, look.hair);
-      }
-      if (blink) r(5, 7 + bob, 2, 1, INK);
-      else {
-        r(5, 6 + bob, 2, 2, eyes);
-        if (!look.eyes || look.eyes === '#2a2833') r(5, 6 + bob, 1, 1, 'rgba(255,255,255,0.85)');
-        if (!look.shaggy) r(5, 5 + bob, 2, 1, 'rgba(20,10,30,0.5)');
-      }
-      r(3, 8 + bob, 1, 1, skin); // nariz
-      r(9, 7 + bob, 1, 2, look.skin ? '#b89476' : '#d9a37e'); // orelha
-    }
-    if (look.beard) {
-      r(5, 9 + bob, 6, 2, look.hair);
-      if (facing === 'down') r(7, 9 + bob, 2, 1, INK);
-    }
-    if (look.veins && facing !== 'up') {
-      // metade do rosto e um olho tomados pela corrupção
-      const [vx, ex] = facing === 'down' ? [4, 5] : [4, 5];
-      for (const [x, y] of [[vx, 3], [vx + 1, 4], [vx, 5], [vx + 1, 7], [vx, 8], [vx + 2, 3], [vx + 2, 6]]) r(x, y + bob, 1, 1, '#8a4fd0');
-      r(ex, 6 + bob, 2, 2, '#c58bff');
-    }
-    if (look.spiky) {
-      for (const x of [4, 7, 10]) r(x, bob, 2, 1, look.hair);
-      r(3, 1 + bob, 1, 1, look.hair);
-      r(12, 1 + bob, 1, 1, look.hair);
-    }
-    if (look.pony) {
-      // rabo de cavalo preso por uma fita amarela
-      if (facing === 'up') {
-        r(6, 8 + bob, 4, 7, look.hair);
-        r(6, 8 + bob, 4, 1, '#f2c14e');
-      } else {
-        r(side ? 12 : 13, 3 + bob, 3, 9, look.hair);
-        r(side ? 12 : 13, 4 + bob, 2, 1, '#f2c14e');
-      }
-    }
-    if (look.long) {
-      if (facing === 'up') r(3, 8 + bob, 10, 6, look.hair);
-      else if (side) r(9, 8 + bob, 4, 6, look.hair);
-      else {
-        r(2, 5 + bob, 2, 9, look.hair);
-        r(12, 5 + bob, 2, 9, look.hair);
-      }
-    }
-
-    // ---- acabamento: luz, sombra e o que cada um carrega ----
-    const shade = 'rgba(20,10,30,0.2)';
-    const lit = 'rgba(255,255,255,0.14)';
-    r(tx, 12 + bob, 1, 4, lit); // luz no lado do tronco
-    if (facing !== 'up') r(4, 3 + bob, 8, 1, shade); // sombra da franja
-    r(side ? 4 : 3, 5 + bob, 1, 4, shade); // sombra do cabelo na têmpora
-    for (const x of side ? [7] : [2, 12]) {
-      r(x, 15 + bob, 2, 1, look.trim); // punho da manga
-      r(x + (x < 8 ? 0 : 1), 12 + bob, 1, 3, shade);
-    }
-    if (facing === 'down') {
-      r(7, 11 + bob, 2, 1, skin); // gola aberta
-      r(6, 12 + bob, 1, 2, lit);
-      if (!look.apron && !look.overalls) r(7, 16 + bob, 2, 1, '#f2c14e'); // fivela
-      if (!look.apron) r(tx + 1, 13 + bob, 2, 2, 'rgba(20,10,30,0.13)'); // bolso
-    }
-    if (look.backpack) {
-      const strap = '#3a3550';
-      if (facing === 'up') {
-        r(4, 11 + bob, 8, 7, INK);
-        r(5, 12 + bob, 6, 5, strap);
-        r(5, 12 + bob, 6, 1, '#5a5478');
-        r(7, 14 + bob, 2, 2, '#f2c14e');
-      } else if (side) r(7, 12 + bob, 1, 5, strap);
-      else {
-        r(4, 12 + bob, 1, 5, strap);
-        r(11, 12 + bob, 1, 5, strap);
-      }
-    }
-    if (look.watch && facing !== 'up') r(side ? 7 : 2, 15 + bob, 2, 1, '#c9a14a');
-    if (look.bracelet && facing !== 'up') r(side ? 7 : 12, 15 + bob, 2, 1, '#e2646b');
-    if (look.headphones) {
-      r(3, 2 + bob, 1, 6, '#2b2b34');
-      r(12, 2 + bob, 1, 6, '#2b2b34');
-      r(4, 1 + bob, 8, 1, '#2b2b34');
-      for (const x of side ? [4] : [2, 12]) {
-        r(x, 5 + bob, 2, 4, '#2b2b34');
-        r(x, 6 + bob, 2, 2, '#f2994a');
-      }
-    }
-    if (look.scarf) {
-      r(tx, 10 + bob, tw, 2, '#f2c14e');
-      r(tx, 11 + bob, tw, 1, '#c9983a');
-      if (facing === 'down') r(9, 12 + bob, 2, 3, '#f2c14e');
-    }
-    if (look.necklace && facing === 'down') {
-      r(6, 12 + bob, 4, 1, '#f2c14e');
-      r(7, 13 + bob, 2, 1, '#e2646b');
-    }
-    if (look.overalls && facing !== 'up') {
-      r(tx, 14 + bob, tw, 3, look.pants);
-      r(tx + 1, 11 + bob, 1, 3, look.pants);
-      r(tx + tw - 2, 11 + bob, 1, 3, look.pants);
-    }
-    if (look.coat) {
-      r(tx - 1, 11 + bob, 1, 8, INK);
-      r(tx, 15 + bob, tw, 3, look.shirt);
-      if (facing === 'down') r(7, 12 + bob, 2, 6, look.trim);
-    }
-    if (look.bandana) r(4, 1 + bob, 8, 2, '#e2646b');
-    if (look.pencil && facing !== 'up') r(side ? 8 : 12, 3 + bob, 1, 3, '#f2c14e');
-    if (look.freckles && facing === 'down') {
-      for (const [x, y] of [[4, 7], [6, 8], [9, 8], [11, 7]]) r(x, y + bob, 1, 1, 'rgba(160,90,60,0.55)');
-    }
-    if (look.mustache && facing === 'down') {
-      r(5, 8 + bob, 6, 1, look.hair);
-      r(4, 9 + bob, 1, 1, look.hair);
-      r(11, 9 + bob, 1, 1, look.hair);
-    }
-    // Máscara de porcelana com sorriso pintado (Nobilis): só os olhos dourados aparecem.
-    if (look.mask && facing !== 'up') {
-      const [x0, w] = side ? [5, 6] : [4, 8];
-      r(x0, 3 + bob, w, 7, '#d4a84a');
-      r(x0 + 1, 4 + bob, w - 2, 5, '#f4efe6');
-      for (const x of side ? [8] : [5, 9]) r(x, 5 + bob, 2, 1, '#c4a24a');
-      r(x0 + 2, 8 + bob, w - 4, 1, '#8a2a3a');
-    }
-    if (look.glasses && facing !== 'up') {
-      const frame = '#2a1c24';
-      if (side) {
-        r(4, 5 + bob, 4, 1, frame);
-        r(4, 8 + bob, 4, 1, frame);
-        r(4, 5 + bob, 1, 4, frame);
-        r(7, 5 + bob, 1, 4, frame);
-        r(8, 6 + bob, 4, 1, frame);
-      } else {
-        for (const x of [4, 9]) {
-          r(x, 5 + bob, 3, 1, frame);
-          r(x, 8 + bob, 3, 1, frame);
-          r(x - (x < 8 ? 0 : 1), 5 + bob, 1, 4, frame);
-          r(x + 2, 5 + bob, 1, 4, frame);
-        }
-        r(7, 6 + bob, 2, 1, frame);
-      }
-    }
-  });
+  paintGrid(scene, `${name}-${facing}-${frame}`, drawSprite(look, facing, frame));
 }
 
 function extras(scene) {

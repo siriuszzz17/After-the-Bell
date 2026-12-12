@@ -104,7 +104,7 @@ Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para tro
 ## Stack
 
 - Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
-- Testes com Vitest 5 (`npm test`: 29 arquivos, 342 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Testes com Vitest 5 (`npm test`: 30 arquivos, 346 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
 - Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
   em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
 - `window.game` e `window.audio` só existem com `npm run dev`.
@@ -150,6 +150,8 @@ Não guarda: progresso no meio de batalha, canalização ou cutscene (volta ao �
 ## Direção visual
 
 - Pixel art rica gerada por código em `src/graphics/` (`TextureGenerator.js` e módulos por tema). Sem imagens externas.
+- **Personagens** (`graphics/charArt.js`, puro e testado em `tests/charArt.test.js`): sprite 32x48 e busto 128x160 montados em camadas com contorno e três tons; o espelho usa o mesmo busto. O herói desperto (Puro) tem cabelo branco em mechas, olho negro e vermelho, veias e casaco negro.
+- **Arco aprovado** (ainda por implementar): `docs/superpowers/specs/2026-12-12-historia-30h-design.md` (~30h, queda traumática do herói, Zack trai, mortes no Refúgio, fome e remédio por noite). Ele substitui a regra 4 abaixo para esta história.
 - Grade de 16 px ampliada 2x (tile de 32x32 px). Móveis com sombra, personagens com direção de olhar.
 - Fonte VT323, empacotada via npm.
 - Interface numa linguagem só (`src/scenes/uiKit.js`): painéis de tinta índigo com filete de ouro, texto creme, barras com brilho.
