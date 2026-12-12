@@ -67,6 +67,21 @@ Todo o texto do jogo é em português do Brasil.
     **Selar** (o herói gasta o Ícor, núcleo volta a Quebrado, a mãe acorda), **Abrir** (final ruim: a fenda se escancara) e **Laços** (final verdadeiro, só com 2 ou mais decisões de confiança do capítulo 4:
     mostrar o cartão, dar a insulina à Lia, prometer o Bolinha). Depois do FIM o jogo volta à sala de casa (`ending`, evento `ending-mom`) e segue livre. Zack e Emy entram no Salão.
 
+## Saga dos sinos (depois de `nobilisBack`)
+
+`logic/saga.js`, `data/saga.js`, `scenes/sagaScript.js`. O quadro do abrigo ganha "Ir atrás dos sinos": quatro regiões (`hospital`, `metro`, `dam`, `drowned`; mapas 30x14 por `regionMap`), cada uma com memórias, patrulhas e um chefe
+(Enfermeira, Condutor, Afogada, Sineiro). Com os quatro sinos (`story.bells`), a praça dispara a **traição de Zack** (luta), o **cativeiro** (quadros ilustrados, `StoryScene`) e o **despertar** (núcleo Puro, `awakened`, Dona Cida e Jonas morrem).
+Só então o arco abre o Salão: Nobilis (duas formas), o **Reflexo** e a decisão final (os três finais de antes).
+
+## Arena: chefes em tempo real (estilo Terraria)
+
+Chefes não usam turnos. `logic/arena.js` (puro, passo fixo, testado em `tests/arena.test.js`) + `data/bosses.js` + `scenes/ArenaScene.js` + `graphics/arenaArt.js`: pulo duplo, esquiva com invulnerabilidade, golpe em três direções (para baixo quica),
+plataformas, aviso antes de cada ataque e segunda fase. Perder mostra "Levante." e repete a luta. Controles: A/D ou setas, W/Espaço pula, J/E/clique golpeia, K/Shift esquiva, 1/2/3 técnicas; no toque há botões extras. O Esc não sai da arena.
+
+## Técnicas
+
+`data/skills.js`: três por afinidade (18), liberadas em Corrompido, Neutro e Energizado. Valem na arena e na luta por turnos (ação **Técnicas**). Desenho em `graphics/skillArt.js`; animação nos turnos em `scenes/skillFx.js`.
+
 ## Tom: fim do mundo
 
 O mundo é pós-apocalíptico: as sombras dominam a cidade e a praça é o último abrigo. Nada de passeio. Regras que valem para texto e mapas:
@@ -105,14 +120,14 @@ Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
 
 Atalhos de teste (só com `npm run dev`): `?cena=rua`, `escola`, `sala`, `janela`, `fenda`, `fuga`, `despertar`,
 `volta`, `guardiao`, `casa`, `noite`, `campos`, `velho` (já com os 3 Ecos), `espelho`; etapa 8: `treino`, `afinidade`, `ritual2`, `retorno`,
-`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`; etapa 10: `avenida`, `mercado`, `posto`, `floresta`, `acampamento`, `nobilis`, `lia`, `mae`, `nobilisvolta`; etapa 11: `arco` (entrada do Salão), `salao` (dentro, com núcleo Puro).
+`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`; etapa 10: `avenida`, `mercado`, `posto`, `floresta`, `acampamento`, `nobilis`, `lia`, `mae`, `nobilisvolta`; etapa 11: `arco` (entrada do Salão), `salao` (dentro, com núcleo Puro); saga: `sinos`, `hospital`, `traicao`, `desperto`.
 Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para trocar a classe do núcleo
 (ex.: `?cena=espelho&nucleo=puro`).
 
 ## Stack
 
 - Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
-- Testes com Vitest 5 (`npm test`: 32 arquivos, 357 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Testes com Vitest 5 (`npm test`: 34 arquivos, 381 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
 - Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
   em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
 - `window.game` e `window.audio` só existem com `npm run dev`.
@@ -270,7 +285,7 @@ Fugir (não vale contra a Sombra Ancestral nem a Sombra Interior). Perder custa 
 **Traços** (`traits`, `logic/battle.js`): `carapaca` (a Onda rende metade, só o poder de afinidade atravessa) e `carga` (um turno junta Ícor sem bater, o seguinte vale 2,2 vezes: é hora de Defender). Sombra Carapaça, Sombra Espreitadora e a Sentinela da Mata (guarda da clareira da Floresta, deixa o Selo Cinza) usam isso.
 Inimigos em `src/data/enemies.js` (chaves `sombra-fraca`, `sombra-densa`, `sombra-treino`, `sombra-ancestral`; `innerShadow(stage)`): Sombra Amarrada (lição 3, quase inofensiva), Sombra Errante, Sombra Densa, Sombra Ancestral (guarda o Selo Cinza, nunca volta) e Sombra Interior.
 Arte da batalha em `src/graphics/battleArt.js`.
-**Animação:** a Onda de Energia é Ícor solto (pontos que voam tortos, `BattleScene.fly`). O poder de afinidade bate de 1,7 a 2,0 vezes a Onda (`POWER_EDGE` em `logic/battle.js`), fora o efeito. Cada poder tem animação e som próprios em `src/scenes/powerFx.js` (`castPower`): sombras = tentáculos e anel, o Ícor volta ao herói; luz = lâmina e corte diagonal; chamas = bola de fogo e língua que fica queimando; gelo = leque de estilhaços e cristais; relâmpago = raio em zigue-zague que estala três vezes; vento = três lâminas de ar e redemoinho de folhas. Sem clarão nem modo de mistura; com "reduzir movimento" há menos partículas.
+**Animação:** a Onda de Energia é Ícor solto (pontos que voam tortos, `BattleScene.fly`). O poder de afinidade bate de 1,7 a 2,0 vezes a Onda (`POWER_EDGE` em `logic/battle.js`), fora o efeito. As técnicas animam em `src/scenes/skillFx.js` (`castSkill`), com formas por afinidade em `graphics/skillArt.js`. Sem clarão nem modo de mistura; com "reduzir movimento" há menos partículas.
 
 ## Campos da Fenda
 

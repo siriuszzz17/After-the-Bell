@@ -1,6 +1,7 @@
 import { CHAPTER_INTERACTIONS, CHAPTER_TALKS } from './chapter.js';
 import { FINALE_TALKS, MOM_ENDING } from './finale.js';
 import { SHELTER_INTERACTIONS } from './shelter.js';
+import { BETRAYAL_CALL, SAGA_INTERACTIONS } from './saga.js';
 import { helenaStep, MOM_WAKE, AFTER_NOBILIS, CHAPTER4_TALKS, CITY_INTERACTIONS } from './chapter4.js';
 const eu = (text) => ({ speaker: 'Você', text });
 const mae = (text) => ({ speaker: 'Mãe', text });
@@ -25,6 +26,7 @@ export const DOOR_HINTS = {
   plazaOpen: [eu('Antes da praça, eu quero ver a casa do Zack e a da Emy. Eles me esperam.')],
   ch4Open: [eu('Antes de ir longe, preciso saber o que a praça precisa.')],
   ch4Food: [eu('Primeiro a comida da praça. O Posto de Saúde fica para depois.')],
+  awakened: [eu('O arco não responde. Os sinos precisam tocar, e eu preciso ser outro.')],
   nobilisBack: [eu('O chamado ainda não veio. Primeiro, Nobilis.')],
   ch4Med: [eu('A mata espera. O remédio da Dra. Helena vem antes.')],
 };
@@ -633,7 +635,8 @@ export const LIMBO_BACK = 'O ar volta de uma vez. O coração aos poucos desacel
   INTERACTIONS.helenaTalk = (story) => helenaStep(story) ?? before(story);
 }
 
-Object.assign(INTERACTIONS, SHELTER_INTERACTIONS);
+Object.assign(INTERACTIONS, SHELTER_INTERACTIONS, SAGA_INTERACTIONS);
+TALKS.BETRAYAL_CALL = BETRAYAL_CALL;
 
 // A mãe: acorda por um instante depois de Nobilis, e no final bom está de pé na sala.
 {

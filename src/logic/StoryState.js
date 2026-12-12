@@ -1,7 +1,7 @@
+import { sagaObjective } from './saga.js';
 import { createSurvival, deposit } from './survival.js';
-import { ITEM_NAMES, missingForRefinement, REFINEMENTS, stageIndexOf } from '../systems/CoreSystem.js';
+import { ITEM_NAMES, missingForRefinement, REFINEMENTS } from '../systems/CoreSystem.js';
 import { nightsLeft } from './moons.js';
-import { BELL_STAGE } from '../data/finale.js';
 import { FOOD_NEEDED, foodCount, MEDICINE_NEEDED, medicineCount, RESCUE_NEEDED, rescuedCount } from '../data/chapter4.js';
 import { ECHOES, echoesFound, nextLesson, questLabel, questsMissing } from './quests.js';
 
@@ -41,6 +41,8 @@ export function createStoryState() {
     nobilisBack: false, // as três noites passaram e Nobilis voltou
     moonBase: 0, // sombras já derrubadas quando Nobilis foi embora (a contagem das noites parte daí)
     survival: createSurvival(), // o abrigo: dias, mochila, mantimentos e quem está vivo
+    bells: [], // sinos restaurados no ato 3
+    awakened: false, // passou pelo cativeiro
     choices: {}, // as decisões do jogador (insulina, cartão, Bolinha e o final)
     ending: null, // 'selar' | 'abrir' | 'lacos': o final que o jogador escolheu
     defeated: [], // sombras derrubadas nesta visita aos Campos
@@ -125,7 +127,6 @@ function ch4Objective(story, mapId) {
 // Depois de Nobilis: a mãe, o relógio e a conta das noites.
 function afterNobilisGoal(story, goal) {
   if (!story.momWoke) return 'Veja a sua mãe, no sofá da sala de casa';
-  if (story.nobilisBack) return goal;
   const nights = nightsLeft(story);
   if (nights === 0) return 'Fale com Nobilis, diante do relógio';
   const label = `Nobilis em ${nights} ${nights === 1 ? 'noite' : 'noites'}`;
@@ -134,17 +135,10 @@ function afterNobilisGoal(story, goal) {
 
 // O segundo dia em diante: lições com o velho, refino grátis nas duas primeiras classes e,
 // só mais tarde, a farm de energia.
-// Parte 2: o Salão do Sino, no extremo oeste dos Campos, sob a fenda.
-function bellGoal(story, core, mapId) {
-  const ready = core && stageIndexOf(core.stage) >= stageIndexOf(BELL_STAGE);
-  if (ready) return mapId === 'bellhall' ? 'Fale com Nobilis' : 'Entre no Salão do Sino, no extremo oeste dos Campos';
-  const goal = refineGoal(story, core, mapId);
-  return goal ? `${goal} · Salão do Sino: núcleo Energizado` : 'Entre no Salão do Sino quando o núcleo couber';
-}
-
 function dayTwoObjective(story, core, mapId) {
   if (story.ending) return '';
-  if (story.nobilisBack) return bellGoal(story, core, mapId);
+  // A saga dos sinos manda; uma missão de refino em aberto vem junto.
+  if (story.nobilisBack) return [sagaObjective(story), story.awakened ? '' : refineGoal(story, core, mapId)].filter(Boolean).join(' · ');
   if (story.plazaDefended && !story.ch4Done) return ch4Objective(story, mapId);
   const goal = refineGoal(story, core, mapId);
   return story.ch4Done && !story.nobilisBack ? afterNobilisGoal(story, goal) : goal;

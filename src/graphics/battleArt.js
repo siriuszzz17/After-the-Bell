@@ -112,45 +112,6 @@ const FOES = {
 };
 
 // O protagonista visto de costas, mais detalhado que o do mapa. 36x52.
-function heroBack(scene, key, look) {
-  canvas(scene, key, 36, 52, (r) => {
-    r(6, 48, 24, 4, 'rgba(30,18,24,0.4)');
-    // pernas e sapatos
-    for (const x of [10, 19]) {
-      r(x - 1, 36, 8, 14, INK);
-      r(x, 36, 6, 11, '#2f4a7d');
-      r(x, 36, 1, 11, '#3c5d9c');
-      r(x - 1, 46, 8, 5, INK);
-      r(x, 46, 6, 4, '#33232b');
-    }
-    // tronco e braços
-    r(6, 20, 24, 18, INK);
-    r(7, 21, 22, 16, look.shirt);
-    r(8, 22, 8, 14, '#ffffff');
-    r(7, 35, 22, 2, '#2f4a7d');
-    r(17, 21, 1, 15, '#d3d4d8');
-    for (const x of [3, 29]) {
-      r(x, 21, 5, 16, INK);
-      r(x + 1, 22, 3, 12, look.shirt);
-      r(x + 1, 33, 3, 4, '#f6d6bf');
-    }
-    // pescoço e gola
-    r(14, 15, 8, 7, INK);
-    r(15, 16, 6, 5, '#e6b79b');
-    r(12, 20, 12, 2, '#2f4a7d');
-    // cabeça e cabelo
-    r(9, 2, 18, 16, INK);
-    r(10, 3, 16, 14, look.hair);
-    r(7, 8, 3, 8, INK);
-    r(8, 9, 1, 6, '#f6d6bf');
-    r(26, 8, 3, 8, INK);
-    r(27, 9, 1, 6, '#f6d6bf');
-    for (let i = 0; i < 7; i++) r(12 + i * 2, 4 + (i % 3), 2, 1, look.light);
-    for (const [x, h] of [[11, 4], [15, 5], [19, 4], [23, 5]]) r(x, 13, 3, h, look.hair);
-    r(13, 16, 10, 1, look.hair);
-  });
-}
-
 // O cenário da batalha: crepúsculo roxo, a fenda no céu e a trilha escura. 320x165.
 function backdrop(scene) {
   canvas(scene, 'battle-bg', 320, 165, (r) => {
@@ -248,7 +209,5 @@ export function battleTextures(scene) {
     nobilisFoe(scene, 'foe-nobilis-cracked', true, frame);
   }
   for (const [key, c] of Object.entries(FOES)) for (const frame of [0, 1]) foe(scene, key, c, frame);
-  heroBack(scene, 'hero-back', { hair: '#17131d', light: '#2e2a3b', shirt: '#f1f0ea' });
-  heroBack(scene, 'hero-back-pure', { hair: '#ecebf4', light: '#ffffff', shirt: '#262032' });
   backdrop(scene);
 }

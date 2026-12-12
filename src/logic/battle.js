@@ -1,4 +1,5 @@
 import { POWERS } from '../data/powers.js';
+import { SKILLS } from '../data/skills.js';
 import { CORE_STAGES, controlOf, yieldOf } from '../systems/CoreSystem.js';
 
 // Batalha por turnos, sem Phaser. Cada função devolve o novo estado e as falas do turno.
@@ -38,7 +39,7 @@ export function createBattle(stage, enemy, affinity = null) {
 const has = (enemy, trait) => Boolean(enemy.traits?.includes(trait));
 const jitter = (rng, spread) => 1 - spread + rng() * spread * 2;
 
-export function playerAct(state, action, { rng = Math.random, timing = 1 } = {}) {
+export function playerAct(state, action, { rng = Math.random, timing = 1, skill = null } = {}) {
   if (state.over) return { state, lines: [] };
   const { player, enemy } = state;
 
@@ -55,7 +56,7 @@ export function playerAct(state, action, { rng = Math.random, timing = 1 } = {})
     return { state, lines: ['Não conseguiu fugir!'] };
   }
 
-  if (action === 'power') return usePower(state, { rng, timing });
+  if (action === 'power') return usePower(state, { rng, timing, skill });
 
   // A carapaça aguenta Ícor solto pela metade: só o poder da afinidade (energia concentrada) a atravessa.
   const armor = has(enemy, 'carapaca') ? 0.5 : 1;
@@ -68,17 +69,27 @@ export function playerAct(state, action, { rng = Math.random, timing = 1 } = {})
   return { state: hp === 0 ? { ...next, over: 'won' } : next, lines };
 }
 
+// Nunca custa mais do que o núcleo aguenta, para a técnica liberada sempre poder sair.
+export const focusCost = (state, skill) => Math.min(skill.cost, state.player.maxFocus);
+
 // O poder da afinidade: custa um ponto de foco e rende mais quanto melhor o controle do núcleo.
-function usePower(state, { rng, timing }) {
+function usePower(state, { rng, timing, skill }) {
   const { player, enemy, affinity } = state;
   const power = POWERS[affinity];
-  if (!power || player.focus < 1) return { state, lines: ['O poder ainda não responde. Respire (Defender) e tente de novo.'] };
+  const cost = skill ? focusCost(state, skill) : 1;
+  if (!power || player.focus < cost) return { state, lines: ['O poder ainda não responde. Respire (Defender) e tente de novo.'] };
   const control = controlOf({ stage: state.stage });
-  const damage = Math.max(1, Math.round(powerOf(state.stage) * power.mult * POWER_EDGE(control) * timing * jitter(rng, 0.1)));
+  // A técnica inicial vale o poder da afinidade; as seguintes crescem a partir dela.
+  const weight = skill ? skill.mult / SKILLS.find((s) => s.affinity === affinity).mult : 1;
+  if (skill?.kind === 'ward') {
+    const hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.35));
+    return { state: { ...state, player: { ...player, hp, evade: true, guard: false, focus: player.focus - cost } }, lines: [`${skill.name}! O halo fecha as feridas e segura o próximo golpe.`] };
+  }
+  const damage = Math.max(1, Math.round(powerOf(state.stage) * power.mult * weight * POWER_EDGE(control) * timing * jitter(rng, 0.1)));
   const hp = Math.max(0, enemy.hp - damage);
-  let me = { ...player, guard: false, focus: player.focus - 1 };
+  let me = { ...player, guard: false, focus: player.focus - cost };
   let foe = { ...enemy, hp };
-  const lines = [`${power.name}! ${damage} de dano.`];
+  const lines = [`${skill?.name ?? power.name}! ${damage} de dano.`];
   const effects = {
     drain: () => { me = { ...me, hp: Math.min(me.maxHp, me.hp + Math.max(1, Math.round(damage * (0.15 + control * 0.25)))) }; },
     heal: () => { me = { ...me, hp: Math.min(me.maxHp, me.hp + Math.round(me.maxHp * (0.06 + control * 0.12))) }; },

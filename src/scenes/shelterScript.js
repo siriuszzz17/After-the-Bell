@@ -10,6 +10,7 @@ export const shelterScript = {
     this.scene.launch('choice', {
       prompt: `Abrigo da praça · Dia ${s.day}`,
       options: [
+        ...(this.story.nobilisBack && !this.story.awakened && (this.story.bells?.length ?? 0) < 4 ? [{ label: 'Ir atrás dos sinos', value: 'bells' }] : []),
         { label: 'Ver as contas', value: 'status' },
         { label: `Reforçar a barricada (${SCRAP_PER_LEVEL} de sucata)`, value: 'barricade' },
         { label: 'Encerrar o dia e dormir', value: 'sleep' },
@@ -21,6 +22,7 @@ export const shelterScript = {
 
   shelterPick(value) {
     const s = this.story.survival ?? createSurvival();
+    if (value === 'bells') return this.openBells();
     if (value === 'status') return this.say(shelterStatus(this.story), () => this.resume());
     if (value === 'barricade') {
       const next = reinforce(s);

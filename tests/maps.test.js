@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { REGIONS } from '../src/data/saga.js';
 import { INTERACTIONS } from '../src/data/dialogues.js';
 import { MAPS, START } from '../src/data/maps.js';
 import { doorAt, isWalkable } from '../src/logic/map.js';
@@ -28,6 +29,8 @@ const entries = (id) => {
   const fromDoors = [...Object.values(MAPS).flatMap((m) => m.doors), ...late.doors]
     .filter((d) => d.targetMap === id)
     .map((d) => [d.targetX, d.targetY]);
+  // As regiões dos sinos se alcançam pelo quadro do abrigo, não por porta (scenes/sagaScript.js).
+  if (REGIONS[id]) return [[REGIONS[id].entry.x, REGIONS[id].entry.y]];
   return START.mapId === id ? [[START.x, START.y], ...fromDoors] : fromDoors;
 };
 

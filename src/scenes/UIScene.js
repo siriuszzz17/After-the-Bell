@@ -57,6 +57,8 @@ export class UIScene extends Phaser.Scene {
   showObjective() {
     const goal = objectiveFor(this.registry.get('story'), this.registry.get('mapId'), this.registry.get('core'));
     this.objective.setText(goal);
+    // Comprido demais para a tela: fica a meta principal (as missões estão no inventário).
+    if (this.objective.width > 560) this.objective.setText(goal.split(' · ')[0]);
     this.objectiveBox.clear();
     this.objectiveIcon.clear();
     this.objectiveLabel.setVisible(Boolean(goal));

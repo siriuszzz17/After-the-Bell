@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { POWERS } from '../data/powers.js';
+import { skillsFor } from '../data/skills.js';
 import { LIMBO_BACK, LIMBO_BEAT } from '../data/dialogues.js';
 import { applyBattleCheats } from '../logic/cheats.js';
 import { addStrike } from '../logic/limbo.js';
-import { castPower } from './powerFx.js';
-import { createBattle, enemyAct, playerAct, timingMultiplier } from '../logic/battle.js';
+import { castSkill } from './skillFx.js';
+import { createBattle, enemyAct, focusCost, playerAct, timingMultiplier } from '../logic/battle.js';
 import { stageIndexOf } from '../systems/CoreSystem.js';
 import { calm } from './aftermathFx.js';
 import { meter, PAL, panel, TEXT } from './uiKit.js';
@@ -33,7 +33,10 @@ export class BattleScene extends Phaser.Scene {
     audio.play('battleStart');
     audio.ambienceLevel(0.25);
     this.logic = applyBattleCheats(createBattle(stage, enemy, affinity), this.cheats());
-    this.menu = affinity ? ['Onda de Ícor', POWERS[affinity].name, 'Defender', 'Fugir'] : MENU;
+    this.skills = affinity ? skillsFor(affinity, stage) : [];
+    this.main = this.skills.length ? ['Onda de Ícor', 'Técnicas', 'Defender', 'Fugir'] : MENU;
+    this.menu = this.main;
+    this.skill = null;
     this.kind = 'wave';
     this.onDone = onDone;
     this.mode = 'busy';
@@ -49,9 +52,9 @@ export class BattleScene extends Phaser.Scene {
     this.add.ellipse(HERO.x, HERO.y - 4, 150, 22, 0x0b0612, 0.55);
     this.add.ellipse(FOE.x, FOE.y - 4, 60 * enemy.scale, 20, 0x0b0612, 0.55);
     this.hero = this.add
-      .image(HERO.x, HERO.y, look === 'hero-pure' ? 'hero-back-pure' : 'hero-back')
+      .image(HERO.x, HERO.y, `${look}-up-0`)
       .setOrigin(0.5, 1)
-      .setScale(2.4);
+      .setScale(3);
     this.enemy = this.add.image(FOE.x, FOE.y, enemy.frames[0]).setOrigin(0.5, 1).setScale(enemy.scale);
     let flip = 0;
     this.time.addEvent({ delay: 360, loop: true, callback: () => this.enemy.setTexture(enemy.frames[(flip ^= 1)]) });
@@ -73,10 +76,10 @@ export class BattleScene extends Phaser.Scene {
     text(30, PANEL_Y + 10, 'Você', '24px', '#fff6e0');
     this.playerBar = this.add.graphics();
     this.hpText = text(300, PANEL_Y + 10, '', '22px', '#d9c6ef').setOrigin(1, 0);
-    this.message = text(30, PANEL_Y + 62, '', '24px', '#e7ccff').setWordWrapWidth(310).setLineSpacing(2);
+    this.message = text(30, PANEL_Y + 50, '', '22px', '#e7ccff').setWordWrapWidth(310).setLineSpacing(0);
 
-    this.menuTexts = this.menu.map((label, i) => text(404, PANEL_Y + 8 + i * ROW, label, '26px', '#fff6e0'));
-    this.focusText = text(30, PANEL_Y + 96, '', '22px', '#9fe0f0');
+    this.menuTexts = [0, 1, 2, 3].map((i) => text(404, PANEL_Y + 8 + i * ROW, '', '26px', '#fff6e0'));
+    this.focusText = text(110, PANEL_Y + 13, '', '20px', '#9fe0f0');
     this.pointer = this.add.triangle(384, PANEL_Y + 24, 0, 0, 12, 7, 0, 14, 0xf2c14e).setOrigin(0);
     this.timing = this.add.graphics();
     this.timingHint = text(382, PANEL_Y + 14, '', '24px', '#fff6e0');
@@ -112,6 +115,7 @@ export class BattleScene extends Phaser.Scene {
 
   toMenu() {
     this.mode = 'menu';
+    this.openMenu(this.main);
     this.timing.clear();
     this.timingHint.setText('');
     this.setMenuVisible(true);
@@ -119,11 +123,22 @@ export class BattleScene extends Phaser.Scene {
     this.say('O que fazer?');
   }
 
+  openMenu(list) {
+    this.menu = list;
+    this.choice = Math.min(this.choice, list.length - 1);
+  }
+
+  // O que está aberto: o menu principal ou a lista de técnicas.
+  locked(label) {
+    const skill = this.skills.find((s) => s.name === label);
+    if (skill) return this.logic.player.focus < focusCost(this.logic, skill);
+    return label === 'Fugir' && !this.logic.enemy.canFlee;
+  }
+
   paintMenu() {
     this.menuTexts.forEach((t, i) => {
-      const label = this.menu[i];
-      const locked = (label === 'Fugir' && !this.logic.enemy.canFlee) || (i === 1 && this.menu.length === 4 && this.logic.player.focus < 1);
-      t.setColor(locked ? '#6d5f80' : i === this.choice ? '#f2c14e' : '#fff6e0');
+      const label = this.menu[i] ?? '';
+      t.setText(label).setColor(this.locked(label) ? '#6d5f80' : i === this.choice ? '#f2c14e' : '#fff6e0');
     });
     this.pointer.setY(PANEL_Y + 8 + this.choice * ROW + 6);
   }
@@ -133,6 +148,8 @@ export class BattleScene extends Phaser.Scene {
     audio.play('menuMove');
     this.choice = (this.choice + step + this.menu.length) % this.menu.length;
     this.paintMenu();
+    const skill = this.skills.find((s) => s.name === this.menu[this.choice]);
+    this.say(skill ? `${skill.desc} Foco: ${focusCost(this.logic, skill)}.` : 'O que fazer?');
   }
 
   press() {
@@ -142,7 +159,16 @@ export class BattleScene extends Phaser.Scene {
       if (label === 'Onda de Ícor') return this.startTiming('wave');
       if (label === 'Defender') return this.turn('guard');
       if (label === 'Fugir') return this.turn('flee');
-      if (this.logic.player.focus < 1) return this.say('Sem foco. Defenda para recuperar o fôlego.');
+      if (label === 'Técnicas') {
+        this.openMenu([...this.skills.map((s) => s.name), 'Voltar']);
+        this.choice = 0;
+        this.paintMenu();
+        return this.say(`${this.skills[0].desc} Foco: ${focusCost(this.logic, this.skills[0])}.`);
+      }
+      if (label === 'Voltar') return this.toMenu();
+      const skill = this.skills.find((s) => s.name === label);
+      if (this.locked(label)) return this.say('Sem foco. Defenda para recuperar o fôlego.');
+      this.skill = skill;
       return this.startTiming('power');
     }
     if (this.mode === 'timing') this.turn(this.kind, timingMultiplier(this.cursor));
@@ -212,7 +238,7 @@ export class BattleScene extends Phaser.Scene {
     const before = this.logic.enemy.hp;
     const hpBefore = this.logic.player.hp;
     this.logic = applyBattleCheats(this.logic, this.cheats());
-    const result = playerAct(this.logic, action, { timing });
+    const result = playerAct(this.logic, action, { timing, skill: action === 'power' ? this.skill : null });
     this.logic = result.state;
     this.say(result.lines.join(' '));
     const next = () => this.time.delayedCall(STEP_MS - 300, () => this.afterPlayer());
@@ -234,8 +260,9 @@ export class BattleScene extends Phaser.Scene {
         if (struck.limbo) return this.limbo(next);
         next();
       };
-      // O poder de afinidade tem animação própria (scenes/powerFx.js); a Onda é energia solta, só pontos que voam.
-      if (action !== 'power' || !castPower(this, this.logic.affinity, from, to, impact)) {
+      // Cada técnica tem animação própria (scenes/skillFx.js); a Onda é energia solta, só pontos que voam.
+      if (action === 'power') castSkill(this, this.skill, from, to, impact);
+      else {
         audio.play('wave');
         this.fly(from, to, crit ? 0xe7ccff : 0xb46bff, crit ? 22 : 12, impact);
       }

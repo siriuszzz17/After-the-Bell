@@ -138,7 +138,7 @@ function buildWilds() {
     ],
     doors: [
       { x: 8, y: 7, targetMap: 'elderhouse', targetX: 4, targetY: 6, facingDirection: 'up' },
-      ...[2, 3].map((x, i) => ({ x, y: 4, targetMap: 'bellhall', targetX: 7 + i, targetY: 11, facingDirection: 'up', requires: ['nobilisBack'] })),
+      ...[2, 3].map((x, i) => ({ x, y: 4, targetMap: 'bellhall', targetX: 7 + i, targetY: 11, facingDirection: 'up', requires: ['awakened'] })),
       ...[7, 8, 9].map((row, i) => ({
         x: WIDTH - 1, y: 30 + i, targetMap: 'street', targetX: 1, targetY: row, facingDirection: 'right',
       })),

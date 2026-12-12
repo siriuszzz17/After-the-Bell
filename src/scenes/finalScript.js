@@ -1,40 +1,23 @@
 import {
-  BELL_CRACK, BELL_FALL, BELL_FIGHT_START, BELL_STAGE, BONDS_NEEDED, bondsOf, END_CARD, END_CREDITS, ENDING_OPEN, ENDING_SEAL, ENDING_THREAD,
+  BELL_CRACK, BELL_FALL, BELL_FIGHT_START, BONDS_NEEDED, bondsOf, END_CARD, END_CREDITS, ENDING_OPEN, ENDING_SEAL, ENDING_THREAD,
   EPILOGUE, FINAL_CHOICES, FINAL_PROMPT, LOCKED_HINT,
 } from '../data/finale.js';
-import { enemyById } from '../data/enemies.js';
-import { stageIndexOf } from '../systems/CoreSystem.js';
+import { NOBILIS_TRUE, REFLEX_OFFER, ZACK_RETURNS } from '../data/saga.js';
 import { audio } from '../audio/index.js';
-import { shake } from './aftermathFx.js';
 
-const BELL_BACK = { mapId: 'wilds', x: 2, y: 5, facing: 'down' };
 const LIVING = { mapId: 'livingroom', x: 6, y: 8, facing: 'up' };
 const SCENES = { selar: ENDING_SEAL, abrir: ENDING_OPEN, lacos: ENDING_THREAD };
 
 // A Parte 2: o duelo com Nobilis no Salão do Sino, a decisão final e os três epílogos. São métodos do MapScene.
 export const finalScript = {
+  // Nobilis em duas formas e, por último, o Reflexo. Quem criou laços não luta sozinho.
   bellTrial() {
-    const core = this.registry.get('core');
-    if (!core || stageIndexOf(core.stage) < stageIndexOf(BELL_STAGE)) {
-      return this.say([{ speaker: 'Nobilis', text: 'Ainda não. A porta tem o tamanho de um núcleo Energizado, no mínimo.' }, { speaker: 'Você', text: 'Eu volto.' }], () => this.resume());
-    }
     this.scripted = true;
-    this.say(BELL_FIGHT_START, () => this.duel('nobilis-1', () => this.say(BELL_CRACK, () => this.duel('nobilis-2', () => this.say(BELL_FALL, () => this.finalChoice())))));
-  },
-
-  // Uma fase do duelo. Perder não custa Ícor: volta à entrada do Salão, com o fôlego curto.
-  duel(enemyId, next) {
-    this.scripted = true;
-    this.fight(enemyById(enemyId), (over) => {
-      if (over === 'won') {
-        shake(this, 350, 0.007);
-        return this.time.delayedCall(500, next);
-      }
-      this.say([{ speaker: 'Nobilis', text: 'Descanse. Eu espero. Eu sempre espero.' }], () => {
-        this.cameras.main.fadeOut(500);
-        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart(BELL_BACK));
-      });
-    });
+    const bonded = bondsOf(this.story) >= BONDS_NEEDED;
+    const reflex = () => this.say(REFLEX_OFFER, () => this.bossFight('reflexo', () => this.finalChoice()));
+    const second = () => this.say([...NOBILIS_TRUE, ...(bonded ? ZACK_RETURNS : [])], () =>
+      this.bossFight('nobilis2', () => this.say(BELL_FALL, reflex), { allies: bonded ? 2 : 1 }));
+    this.say(BELL_FIGHT_START, () => this.bossFight('nobilis1', () => this.say(BELL_CRACK, second), { allies: 1 }));
   },
 
   finalChoice() {

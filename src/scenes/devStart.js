@@ -101,6 +101,16 @@ Object.assign(AFTER, {
   nobilisvolta: { data: { mapId: 'square', x: 14, y: 7, facing: 'down' }, story: { ...ch4Rescued, ch4Rescued: true, ch4Done: true, momWoke: true, moonBase: 0, kills: { 'sombra-fraca': 18 }, seen: [...ch4Rescued.seen, 'ch4-nobilis'] }, core: neutral },
 });
 
+// A saga: os sinos, a traição, o cativeiro e o despertar.
+const parte2 = AFTER.salao.story;
+const allBells = ['hospital', 'metro', 'dam', 'drowned'];
+Object.assign(AFTER, {
+  sinos: { data: { mapId: 'square', x: 11, y: 7, facing: 'up' }, story: { ...parte2, seen: [...parte2.seen, 'square-arrive', 'square-awake', 'school-call', 'square-defend'] }, core: { ...neutral, stage: 'energizado' } },
+  hospital: { data: { mapId: 'hospital', x: 4, y: 11, facing: 'up' }, story: parte2, core: { ...neutral, stage: 'energizado' } },
+  traicao: { data: { mapId: 'square', x: 14, y: 7, facing: 'down' }, story: { ...parte2, bells: allBells, seen: [...parte2.seen, 'square-arrive', 'square-awake', 'school-call', 'square-defend'] }, core: { ...neutral, stage: 'energizado' } },
+  desperto: { data: { mapId: 'bellhall', x: 7, y: 11, facing: 'up' }, story: { ...parte2, bells: allBells, awakened: true }, core: { ...neutral, stage: 'puro' } },
+});
+
 const SPOTS = {
   rua: { mapId: 'street', x: 4, y: 6, facing: 'down' },
   escola: { mapId: 'hall', x: 3, y: 7, facing: 'up' },

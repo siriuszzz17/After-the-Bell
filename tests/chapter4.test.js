@@ -288,17 +288,16 @@ describe('Parte 2: o Salão do Sino e os finais', () => {
     expect(text).toMatch(/Nada que o sino deixe repetir/);
   });
 
-  it('só abre o Salão depois que Nobilis volta', () => {
+  it('só abre o Salão depois dos sinos e do cativeiro', () => {
     const arch = MAPS.wilds.doors.find((d) => d.targetMap === 'bellhall');
-    expect(arch.requires).toContain('nobilisBack');
+    expect(arch.requires).toContain('awakened');
     expect(MAPS.bellhall.doors.every((d) => d.targetMap === 'wilds')).toBe(true);
     expect(MAPS.wilds.objects.some((o) => o.type === 'bell-arch')).toBe(true);
   });
 
-  it('guia até o Salão e exige núcleo Energizado', () => {
-    expect(objectiveFor(after, 'wilds', core('puro'))).toMatch(/Salão do Sino/);
-    expect(objectiveFor(after, 'bellhall', core('puro'))).toMatch(/Nobilis/);
-    expect(objectiveFor(after, 'wilds', core('neutro'))).toMatch(/Energizado/);
+  it('guia pelos sinos e, desperto, até o Salão', () => {
+    expect(objectiveFor(after, 'wilds', core('puro'))).toMatch(/sinos \(0\/4\)/);
+    expect(objectiveFor({ ...after, awakened: true }, 'wilds', core('puro'))).toMatch(/Salão do Sino/);
     expect(objectiveFor({ ...after, ending: 'lacos' }, 'wilds', core('puro'))).toBe('');
   });
 

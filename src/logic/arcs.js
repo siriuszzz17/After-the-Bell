@@ -24,6 +24,8 @@ export const ARCS = [
   { id: 'puro', name: 'O Núcleo Puro', reached: (s, c) => s.farmOpen && atLeast(c, 'puro') },
   { id: 'supremo', name: 'O Núcleo Supremo', reached: (s, c) => s.farmOpen && atLeast(c, 'supremo') },
   { id: 'salao', name: 'O Salão do Sino', reached: (s) => s.nobilisBack },
+  ...[1, 2, 3, 4].map((n) => ({ id: 'sino-' + n, name: 'Os sinos (' + n + '/4)', reached: (s) => (s.bells?.length ?? 0) >= n })),
+  { id: 'desperto', name: 'O outro', reached: (s) => Boolean(s.awakened) },
   { id: 'fim', name: 'Depois do Sino', reached: (s) => Boolean(s.ending) },
 ];
 

@@ -141,6 +141,7 @@ export const AFTERMATH = {
       { id: 'school-call', type: 'chat', gather: CROWD, lines: 'SCHOOL_CALL', set: { schoolOpen: true }, when: (s) => s.farmOpen && !s.schoolOpen },
       { id: 'nobilis-sight', type: 'chat', lines: 'NOBILIS_SIGHT', when: (s) => s.ch4Rescued && !s.ch4Done },
       { id: 'nobilis-back-sight', type: 'chat', lines: 'NOBILIS_BACK_SIGHT', when: (s) => s.ch4Done && !s.nobilisBack && nightsLeft(s) === 0 },
+      { id: 'betrayal', type: 'chat', lines: 'BETRAYAL_CALL', then: 'betrayal', when: (s) => (s.bells?.length ?? 0) === 4 && !s.awakened },
       { id: 'square-defend', type: 'chat', gather: CROWD, lines: 'DEFEND_START', then: 'defendSquare', when: (s) => s.roofDone && !s.plazaDefended },
     ],
   }),
