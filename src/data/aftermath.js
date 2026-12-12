@@ -178,11 +178,12 @@ export const AFTERMATH = {
     return {
       ...base,
       objects: [
-        ...reword(base.objects, { mailbox: 'mailboxAfter', bench: 'benchAfter', 'school-sign': 'signAfter' }),
+        // Na manhã da investigação, a casa azul inteira responde: é a da vizinha.
+        ...reword(base.objects, { mailbox: 'mailboxAfter', bench: 'benchAfter', 'school-sign': 'signAfter' })
+          .map((o) => (o.type === 'house-blue' && story.dayTwo && !story.metElder ? { ...o, interact: 'neighbor' } : o)),
         ...PEOPLE,
         ...here.filter(standing).map(monsterObject),
         ...(story.homeward ? CHAPTER_STREET : []),
-        ...(story.dayTwo && !story.metElder ? [{ type: 'mailbox', x: 24, y: 6, interact: 'neighbor' }] : []),
       ],
       doors: [
         ...base.doors.filter(

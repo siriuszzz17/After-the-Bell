@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INTERACTIONS, TALKS, ELDER_FIRST } from '../src/data/dialogues.js';
+import { targetOf } from '../src/logic/interaction.js';
 import { elderStep } from '../src/logic/elderFlow.js';
 import { createStoryState, objectiveFor } from '../src/logic/StoryState.js';
 import { mapFor } from '../src/logic/world.js';
@@ -48,6 +49,11 @@ describe('o segundo dia tem o que investigar antes dos Campos', () => {
   });
   it('a vizinha só abre a janela depois do rádio', () => {
     expect(talk(morning, 'neighbor').heardOfElder).toBeFalsy();
+  });
+  it('quem bate na porta da casa azul fala com a vizinha', () => {
+    const facingDoor = (s) => targetOf(mapFor('street', s), { x: 12, y: 6, facing: 'up' })?.interact;
+    expect(facingDoor(morning)).toBe('neighbor');
+    expect(facingDoor({ ...morning, metElder: true })).toBeUndefined();
   });
   it('a saída para os Campos pede a pista, e quem já conhece o velho passa', () => {
     const door = (s) => mapFor('street', s).doors.find((d) => d.targetMap === 'wilds');
