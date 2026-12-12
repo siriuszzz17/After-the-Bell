@@ -2,8 +2,8 @@ import { REGROUP, TALKS } from '../data/dialogues.js';
 import { stepParty } from '../logic/followers.js';
 import { completeEvent } from '../logic/StoryState.js';
 import { pendingEvent } from '../logic/world.js';
-import { absorbEnergy, awakenCore } from '../systems/CoreSystem.js';
-import { absorb, alert, burst, releaseWave, shake } from './aftermathFx.js';
+import { createCore } from '../systems/CoreSystem.js';
+import { alert, burst, shake } from './aftermathFx.js';
 import { feet, STEP_MS, TILE } from './grid.js';
 import { audio } from '../audio/index.js';
 
@@ -159,45 +159,40 @@ export const escapeScript = {
     this.sprite.setTexture(this.heroTexture());
   },
 
+  // Não há poder ainda: é um truque de sobrevivência, com o mesmo minijogo de tempo.
   channel(event) {
     const view = this.cameras.main;
     this.scene.launch('channeling', {
       level: event.level,
+      trick: event.trick,
       chest: { x: this.sprite.x - view.scrollX, y: this.sprite.y - 20 - view.scrollY },
-      onDone: () => this.awaken(event),
+      onDone: () => this.escape(event),
     });
   },
 
-  awaken({ id, energy, after }) {
+  escape({ id, after, trick }) {
     const { sprite, twitch } = this.monsters.get(id);
-    const chest = { x: this.sprite.x, y: this.sprite.y - 22 };
-    const target = { x: sprite.x, y: sprite.y - 34 };
-    releaseWave(this, chest, target, () => {
-      twitch.remove();
-      this.monsters.delete(id);
-      audio.play('hitFoe');
-      shake(this, 500, 0.016);
-      burst(this, target.x, target.y, 60);
-      sprite.setTintFill(0x9a7ad0);
-      this.tweens.add({
-        targets: sprite,
-        alpha: 0,
-        scaleX: 1.5,
-        scaleY: 0.2,
-        duration: 600,
-        onComplete: () => sprite.destroy(),
-      });
-      this.time.delayedCall(450, () => {
-        absorb(this, target, this.sprite, () => {
-          const core = this.registry.get('core');
-          this.registry.set('core', core ? absorbEnergy(core, energy) : awakenCore(energy));
-          audio.play(id === 'boss' ? 'coreAwaken' : 'icor');
-          // O primeiro monstro desperta o núcleo; os outros só caem.
-          // Cada sombra do tutorial também conta como um golpe para o limbo.
-          this.setStory({ ...(id === 'boss' ? { ...this.story, coreAwakened: true } : completeEvent(this.story, `${id}-down`)), strikes: (this.story.strikes ?? 0) + 1 });
-          this.time.delayedCall(900, () => this.say(TALKS[after], () => this.resume()));
-        });
-      });
+    this.monsters.delete(id);
+    audio.play(trick.walksAway ? 'alert' : 'poof');
+    if (!trick.walksAway) burst(this, sprite.x, sprite.y - 30, 40);
+    shake(this, 300, 0.01);
+    this.tweens.add({
+      targets: sprite,
+      alpha: 0,
+      x: sprite.x + (trick.walksAway ? 180 : 0),
+      scaleY: trick.walksAway ? 1 : 0.2,
+      duration: trick.walksAway ? 1400 : 700,
+      onComplete: () => {
+        twitch.remove();
+        sprite.destroy();
+      },
+    });
+    this.time.delayedCall(1100, () => {
+      // Algo acordou no peito dele, mas ele não sabe e não manda nisso.
+      if (!this.registry.get('core')) this.registry.set('core', createCore());
+      if (id === 'boss') audio.play('heartbeat');
+      this.setStory(id === 'boss' ? { ...this.story, coreAwakened: true } : completeEvent(this.story, `${id}-down`));
+      this.say(TALKS[after], () => this.resume());
     });
   },
 

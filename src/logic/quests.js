@@ -1,3 +1,4 @@
+import { CORE_STAGES, ITEM_NAMES, REFINEMENTS } from '../systems/CoreSystem.js';
 import { SIDE_QUESTS, SIDE_QUESTS_FOR } from '../data/sideQuests.js';
 // As missões de história que o refino exige, além de energia e itens.
 export const ECHOES = ['eco-1', 'eco-2', 'eco-3'];
@@ -39,3 +40,16 @@ export function questsMissing(story, core) {
 
 // A próxima lição do velho, ou null se o núcleo não está em treino.
 export const nextLesson = (story, core) => (core.stage === 'corrompido' ? (questsMissing(story, core)[0] ?? null) : null);
+
+// Tudo o que o próximo refino pede, cumprido ou não, para a mesa do refino. null no Supremo.
+export function refinementPlan(story, core) {
+  const plan = REFINEMENTS[core.stage];
+  if (!plan) return null;
+  const needs = (REQUIRED[core.stage] ?? []).map((id) => ({
+    label: ECHOES.includes(id) ? `Eco da Fenda ${ECHOES.indexOf(id) + 1}` : questLabel(story, id),
+    done: questDone(story, id),
+  }));
+  if (plan.energy) needs.push({ label: `Ícor ${Math.min(core.rawEnergy, plan.energy)}/${plan.energy}`, done: core.rawEnergy >= plan.energy });
+  for (const [id, count] of Object.entries(plan.items)) needs.push({ label: ITEM_NAMES[id], done: (core.items[id] ?? 0) >= count });
+  return { stage: core.stage, next: CORE_STAGES[CORE_STAGES.indexOf(core.stage) + 1], needs, ready: needs.every((n) => n.done) };
+}

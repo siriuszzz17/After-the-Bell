@@ -30,12 +30,13 @@ Todo o texto do jogo é em português do Brasil.
 4. **Escola:** corredor, sala de aula e a carteira junto à janela.
 5. **Clímax:** transição para uma cena ilustrada em primeira pessoa; pela janela, a fenda se abre.
 6. **Sala pós-fenda:** véu roxo, colegas caídos; só o protagonista, Zack e Emy de pé.
-7. **Fuga:** Zack e Emy seguem o jogador; Distorcidos surgem no corredor e um maior fecha a saída.
-8. **Despertar:** minigame de canalização, Onda de Energia Roxa e o primeiro Núcleo Quebrado.
-9. **A volta:** rua pós-fenda até em casa, com pessoas caídas, um vigia e um guardião na porta.
+7. **Fuga:** Zack e Emy seguem o jogador; Distorcidos surgem no corredor e um maior fecha a saída. **Sem magia:** o herói cega a coisa com o extintor (minijogo de tempo, `trick` no evento); ao tocá-lo no peito, ela recua.
+8. **O que acordou:** o herói não sabe o que é e não manda nisso. A palavra "núcleo" **não é dita antes do velho** (`tests/beginning.test.js`). O `core` é criado calado.
+9. **A volta:** rua pós-fenda até em casa, com pessoas caídas, um vigia e um guardião na porta, distraído pelo alarme de um carro.
 10. **Casa:** a mãe desmaiada na cozinha, levada ao sofá da sala.
 11. **A noite:** jantar no chão com Zack e Emy, conversas, vigília e amanhecer.
-12. **Segundo dia:** despedida de Zack e Emy; a rua abre a saída oeste para os **Campos da Fenda**.
+12. **Segundo dia (investigação):** a mãe tem febre → água na geladeira → cuidar dela → rádio na TV → a vizinha da casa azul conta do homem a oeste (`momFever`, `hasWater`, `momTended`, `heardRadio`, `heardOfElder`). Na rua, uma sombra passa e o herói não consegue fazer nada (`FIRST_TRY`). Só então abre a saída para os Campos.
+12b. **O velho e o primeiro treino:** ele dá o nome ao núcleo e ao Ícor, ensina a soltar (canalização) e solta a Sombra Amarrada (`treino-onda`, `elderStep` → `firstTraining`). **Só depois disso há combate e poder.**
 13. **Campos:** mapa aberto, poucas sombras escondidas, três **Ecos da Fenda** e a casa do velho.
 14. **Refino grátis (Quebrado e Corrompido):** sem farm. Quebrado→Corrompido pede só os 3 Ecos; o Corrompido tem **três lições** do velho
     (respirar, **escolher a afinidade** no meio, controlar numa sombra amarrada) e o ritual que fecha a classe. Os Campos não têm sombras até a farm abrir.
@@ -128,7 +129,7 @@ Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
 | 11 | Parte 2: Salão do Sino, Nobilis de máscara em duas fases, três finais e epílogos | implementada, aguarda teste |
 | extra | Som procedural, fiapos de Ícor em quem está desmaiado, publicação no GitHub Pages | feito, aguarda teste |
 
-Atalhos de teste (só com `npm run dev`): `?cena=rua`, `escola`, `sala`, `janela`, `fenda`, `fuga`, `despertar`,
+Atalhos de teste (só com `npm run dev`): `?cena=manha` (a investigação do segundo dia), `rua`, `escola`, `sala`, `janela`, `fenda`, `fuga`, `despertar`,
 `volta`, `guardiao`, `casa`, `noite`, `campos`, `velho` (já com os 3 Ecos), `espelho`; etapa 8: `treino`, `afinidade`, `ritual2`, `retorno`,
 `reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`; etapa 10: `avenida`, `mercado`, `posto`, `floresta`, `acampamento`, `nobilis`, `lia`, `mae`, `nobilisvolta`; etapa 11: `arco` (entrada do Salão), `salao` (dentro, com núcleo Puro); saga: `sinos`, `hospital`, `traicao`, `desperto`.
 Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para trocar a classe do núcleo
@@ -137,7 +138,7 @@ Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para tro
 ## Stack
 
 - Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
-- Testes com Vitest 5 (`npm test`: 36 arquivos, 391 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Testes com Vitest 5 (`npm test`: 40 arquivos, 412 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
 - Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
   em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
 - `window.game` e `window.audio` só existem com `npm run dev`.
@@ -265,6 +266,8 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 - Poderes (`data/powers.js`): `sombras` Dreno Sombrio (drena), `luz` Lâmina de Luz (cura), `chamas` Brasa Viva (queima), `gelo` Geada (trava),
   `relampago` Faísca Seca (paralisa), `vento` Corte de Vento (esquiva). `AFFINITY_INFO` traz o texto da escolha.
 - Menu de pausa (`PauseScene`) e inventário (`InventoryScene`) abrem por cima do mapa, que fica parado e volta de onde parou.
+- **Mesa do refino** (`RefineScene`, `refinementPlan` em `logic/quests.js`): a escada das seis classes, o núcleo de agora, o próximo e a lista do que falta. O velho a abre depois de falar; o ritual só começa se o jogador confirmar. Na canalização do ritual o núcleo aparece e vira o próximo a cada acerto. Arte em `graphics/coreArt.js`.
+- **Afinidade:** `AffinityScene` tem seis cartas com símbolo próprio (`graphics/affinityArt.js`), setas ou toque, com as três técnicas de cada uma.
 
 ## Cheats (só para testar)
 
@@ -284,7 +287,7 @@ O refino é uma **missão secundária constante**: antes de Ícor e item, o velh
 
 ## Limbo (15º golpe)
 
-`logic/limbo.js`: `addStrike` conta cada golpe (`BattleScene` no impacto, e cada sombra do tutorial em `escapeScript.awaken`). No 15º, somando todas as lutas, o herói cai de joelhos
+`logic/limbo.js`: `addStrike` conta cada golpe (cada acerto na `ArenaScene`). No 15º, somando todas as lutas, o herói cai de joelhos
 (batidas do coração, escuro nas bordas, tremor), a tela escurece e abre a `LimboScene`: cristais sombrios, um cristal enorme e o **reflexo** (`portrait-reflex` em `portraitArt.js`:
 cabelo branco, olhos vermelhos, cicatrizes, roupa em farrapos, boca séria) que o manda tomar cuidado. Falas em `LIMBO_LINES` (`dialogues.js`). Uma vez só (`seen: 'limbo'`);
 depois a luta continua. `estimateStrikes`: save sem contador vale 15 do Corrompido em diante (vê a cena no próximo golpe), 4 se só passou o tutorial.
@@ -292,12 +295,10 @@ O reflexo é o próprio herói; não é um vilão e não revela nada da trama (i
 
 ## Batalha e inimigos
 
-`src/logic/battle.js` (turnos, sem Phaser) e `BattleScene`. Ataque com cursor de timing, Defender (reduz o golpe e cura um pouco),
-Fugir (não vale contra a Sombra Ancestral nem a Sombra Interior). Perder custa 20% do Ícor e volta à entrada dos Campos.
-**Traços** (`traits`, `logic/battle.js`): `carapaca` (a Onda rende metade, só o poder de afinidade atravessa) e `carga` (um turno junta Ícor sem bater, o seguinte vale 2,2 vezes: é hora de Defender). Sombra Carapaça, Sombra Espreitadora e a Sentinela da Mata (guarda da clareira da Floresta, deixa o Selo Cinza) usam isso.
-Inimigos em `src/data/enemies.js` (chaves `sombra-fraca`, `sombra-densa`, `sombra-treino`, `sombra-ancestral`; `innerShadow(stage)`): Sombra Amarrada (lição 3, quase inofensiva), Sombra Errante, Sombra Densa, Sombra Ancestral (guarda o Selo Cinza, nunca volta) e Sombra Interior.
-Arte da batalha em `src/graphics/battleArt.js`.
-**Animação:** a Onda de Energia é Ícor solto (pontos que voam tortos, `BattleScene.fly`). O poder de afinidade bate de 1,7 a 2,0 vezes a Onda (`POWER_EDGE` em `logic/battle.js`), fora o efeito. As técnicas animam em `src/scenes/skillFx.js` (`castSkill`), com formas por afinidade em `graphics/skillArt.js`. Sem clarão nem modo de mistura; com "reduzir movimento" há menos partículas.
+**Toda luta é em tempo real, na arena** (`ArenaScene`, `logic/arena.js`); não há mais luta por turnos. `wildsScript.fight(enemy, onDone)` devolve `won`, `lost` ou `fled` (tecla `F`, só com `canFlee`).
+`data/foes.js` transforma cada inimigo de `data/enemies.js` em corpo, vida, golpes e cenário; `graphics/foeArt.js` pinta as sombras em partes (Nobilis usa o corpo de chefe). Sem afinidade não há técnica: só o golpe.
+**Carapaça** corta o golpe comum pela metade. Perder contra sombra comum chama a consequência de quem iniciou (perde Ícor, volta); contra chefe, "Levante." e repete. O limbo (15º golpe) acontece dentro da arena.
+`logic/battle.js` ainda tem a regra antiga por turnos, usada só por `rewardFor` e por testes: pode ser removida numa limpeza.
 
 ## Campos da Fenda
 
@@ -325,7 +326,7 @@ As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite nã
 - `src/audio/`: `recipes.js`, `AudioEngine.js`, `index.js` (sem Phaser).
 - `src/graphics/`: `TextureGenerator` (personagens e base), `sculpt`, `artKit`, `indoorArt`, `outdoorArt`, `worldTextures`, `upload`, `wildsTextures`, `aftermathTextures`,
   `ambientTextures`, `battleArt`, `bustArt`, `portraitArt`, `cutsceneArt`, `symbolArt`, `pixels` (helpers).
-- `src/scenes/`: `Boot`, `Title`, `Map`, `Cutscene`, `Channeling`, `Battle`, `Affinity`, `Portrait`, `UI`, `Pause`, `Inventory`, `Choice`; scripts do mapa
+- `src/scenes/`: `Boot`, `Title`, `Map`, `Cutscene`, `Channeling`, `Arena`, `Affinity`, `Refine`, `Portrait`, `UI`, `Pause`, `Inventory`, `Choice`; scripts do mapa
   (`escapeScript`, `homeScript`, `wildsScript`, `chapterScript`, `lifeScript`), `aftermathFx` (véu, tremor, fiapos), `uiKit` (painéis, barras, paleta `PAL`),
   `grid` (`TILE`=32, `STEP_MS`, `feet`), `saveStore` (armazenamento), `devStart` (atalhos `?cena=`).
 - `tests/`: um arquivo por assunto (audio, battle, save, arcs, chapter, chapter3, wilds, elder, quests, followers, maps, wisps etc.).

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { createChanneling, cursorOf, GOAL, isDone, press, tick, zoneOf } from '../logic/channeling.js';
 import { calm, shake } from './aftermathFx.js';
+import { CORE_STAGES } from '../systems/CoreSystem.js';
 import { PAL, panel } from './uiKit.js';
 import { FONT } from './UIScene.js';
 import { audio } from '../audio/index.js';
@@ -19,7 +20,9 @@ export class ChannelingScene extends Phaser.Scene {
     super('channeling');
   }
 
-  create({ chest, onDone, level = 0 }) {
+  create({ chest, onDone, level = 0, trick = null, core = null }) {
+    this.trick = trick;
+    this.coreStage = core;
     this.state = createChanneling(level);
     this.chest = chest;
     this.onDone = onDone;
@@ -37,13 +40,20 @@ export class ChannelingScene extends Phaser.Scene {
 
     const text = (ty, value, size, color) =>
       this.add.text(320, ty, value, { fontFamily: FONT, fontSize: size, color }).setOrigin(0.5);
-    text(y + 24, 'Canalize o Ícor', '30px', '#fff6e0');
-    this.message = text(y + h - 14, 'Espaço ou Enter quando a luz estiver na zona roxa', '20px', '#d9c6ef');
+    text(y + 24, trick?.title ?? 'Canalize o Ícor', '30px', '#fff6e0');
+    this.message = text(y + h - 14, trick?.hint ?? 'Espaço ou Enter quando a luz estiver na zona roxa', '20px', '#d9c6ef');
     this.bar = this.add.graphics();
     this.reduced = calm();
     this.lit = [0, 0, 0]; // 0 apagado, 1 meia carga, 2 aceso
     this.slots = SLOTS.map(({ key, x, y }) => this.add.image(x, y, key).setScale(1.25).setDepth(2));
     this.paintSlots(false);
+    if (trick || core) this.slots.forEach((slot) => slot.setVisible(false));
+    // No ritual, o próprio núcleo aparece: a classe nova vai tomando a antiga a cada acerto.
+    if (core) {
+      const next = CORE_STAGES[CORE_STAGES.indexOf(core) + 1];
+      this.add.image(320, 180, `core-${core}`).setScale(0.5).setDepth(2);
+      this.rising = this.add.image(320, 180, `core-${next}`).setScale(0.5).setDepth(3).setAlpha(0);
+    }
 
     const onPress = (event) => {
       if (!event.repeat) this.strike();
@@ -82,7 +92,7 @@ export class ChannelingScene extends Phaser.Scene {
     this.state = state;
     this.wait = PAUSE_MS;
     audio.play(hit ? 'channelHit' : 'channelMiss');
-    this.message.setText(hit ? 'Firme!' : 'O Ícor escapou. Tente de novo.');
+    this.message.setText(hit ? 'Firme!' : this.trick?.fail ?? 'O Ícor escapou. Tente de novo.');
     this.message.setColor(hit ? '#e7ccff' : '#ff9db0');
     this.paintSlots(true);
     if (!hit) {
@@ -114,6 +124,10 @@ export class ChannelingScene extends Phaser.Scene {
     const cx = BAR.x + cursorOf(this.state) * BAR.w;
     g.fillStyle(0x0b0612).fillRect(cx - 5, BAR.y - 10, 10, BAR.h + 20);
     g.fillStyle(0xffffff).fillRect(cx - 3, BAR.y - 8, 6, BAR.h + 16);
+
+    // truque sem magia: nada de símbolos nem de brilho no peito
+    if (this.trick) return void this.aura.clear();
+    if (this.rising) return void this.rising.setAlpha(this.state.charge / GOAL);
 
     // o encanto dos símbolos: soquetes, elos entre eles e o halo de quem está aceso
     SLOTS.forEach(({ x, y }, i) => {

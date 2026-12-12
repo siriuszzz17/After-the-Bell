@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateCrack, visibleSegments } from '../src/logic/crack.js';
+import { generateCrack, riftOutline, shatter, visibleSegments } from '../src/logic/crack.js';
 
 const options = { seed: 7, start: [360, 0], end: [300, 320] };
 const crack = generateCrack(options);
@@ -40,5 +40,25 @@ describe('visibleSegments', () => {
     const [first] = crack;
     const half = visibleSegments(crack, (first.at + first.until) / 2)[0];
     expect(half.to[1]).toBeCloseTo((first.from[1] + first.to[1]) / 2);
+  });
+});
+
+describe('a fenda aberta e o vidro trincado', () => {
+  const trunk = crack.filter((s) => s.depth === 0);
+  it('o contorno acompanha o tronco e afina nas pontas', () => {
+    const shape = riftOutline(trunk, 60);
+    const n = trunk.length + 1;
+    expect(shape).toHaveLength(n * 2);
+    const widthAt = (i) => Math.hypot(shape[i].x - shape.at(-1 - i).x, shape[i].y - shape.at(-1 - i).y);
+    expect(widthAt(0)).toBeLessThan(2);
+    expect(widthAt(Math.floor(n / 2))).toBeGreaterThan(60);
+    expect(riftOutline(trunk, 60)).toEqual(shape);
+  });
+  it('o estilhaço tem raios saindo do impacto e anéis entre eles, sempre iguais', () => {
+    const web = shatter({ seed: 3, center: [100, 100], radius: 80, rays: 9, rings: 3 });
+    expect(web.rays).toHaveLength(9);
+    expect(web.rings).toHaveLength(3);
+    for (const ray of web.rays) expect(ray[0]).toEqual([100, 100]);
+    expect(shatter({ seed: 3, center: [100, 100], radius: 80, rays: 9, rings: 3 })).toEqual(web);
   });
 });

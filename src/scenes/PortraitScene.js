@@ -9,13 +9,15 @@ export class PortraitScene extends Phaser.Scene {
   }
 
   create({ pure, onDone }) {
+    // depois da fenda o espelho não sorri mais
+    const after = this.registry.get('story')?.riftOpened;
     this.onDone = onDone;
     this.done = false;
     this.add.rectangle(0, 0, 640, 480, 0x0b0612, 0.82).setOrigin(0);
-    const image = this.add.image(48, 16, pure ? 'portrait-pure' : 'portrait').setOrigin(0).setScale(2).setAlpha(0);
+    const image = this.add.image(48, 16, pure ? 'portrait-pure' : after ? 'portrait-after' : 'portrait').setOrigin(0).setScale(2).setAlpha(0);
     this.tweens.add({ targets: image, alpha: 1, duration: 500 });
 
-    const lines = PORTRAIT_TEXT[pure ? 'pure' : 'normal'];
+    const lines = PORTRAIT_TEXT[pure ? 'pure' : after ? 'after' : 'normal'];
     const text = this.add
       .text(438, 120, lines.join('\n'), { fontFamily: FONT, fontSize: '26px', color: '#fff6e0', lineSpacing: 6 })
       .setAlpha(0);

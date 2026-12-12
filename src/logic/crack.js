@@ -64,3 +64,42 @@ export function visibleSegments(segments, progress) {
       return { ...s, to };
     });
 }
+
+// O buraco que a fenda vira quando se abre: os pontos do tronco afastados para os dois lados,
+// finos nas pontas e largos no meio, com a borda dentada.
+export function riftOutline(trunk, width) {
+  const points = [trunk[0].from, ...trunk.map((s) => s.to)];
+  const next = random(19);
+  const left = [];
+  const right = [];
+  points.forEach(([x, y], i) => {
+    const t = i / (points.length - 1);
+    const [ax, ay] = points[Math.max(0, i - 1)];
+    const [bx, by] = points[Math.min(points.length - 1, i + 1)];
+    const length = Math.hypot(bx - ax, by - ay) || 1;
+    const [nx, ny] = [(by - ay) / length, -(bx - ax) / length];
+    const belly = Math.sin(Math.PI * t) ** 0.8 * width;
+    const [a, b] = [belly * (0.75 + next() * 0.6), belly * (0.75 + next() * 0.6)];
+    left.push({ x: x - nx * a, y: y - ny * a });
+    right.push({ x: x + nx * b, y: y + ny * b });
+  });
+  return [...left, ...right.reverse()];
+}
+
+// Vidro estilhaçado a partir de um ponto de impacto: raios tortos e anéis que os ligam.
+export function shatter({ seed, center, radius, rays, rings }) {
+  const next = random(seed);
+  const lines = Array.from({ length: rays }, (_, i) => {
+    const angle = ((i + next() * 0.6) / rays) * Math.PI * 2;
+    const reach = radius * (0.55 + next() * 0.45);
+    const path = [center];
+    for (let step = 1; step <= rings + 1; step++) {
+      const r = (reach * step) / (rings + 1);
+      const bend = angle + (next() - 0.5) * 0.22;
+      path.push([Math.round(center[0] + Math.cos(bend) * r), Math.round(center[1] + Math.sin(bend) * r)]);
+    }
+    return path;
+  });
+  const loops = Array.from({ length: rings }, (_, ring) => lines.map((path) => path[ring + 1]));
+  return { rays: lines, rings: loops };
+}

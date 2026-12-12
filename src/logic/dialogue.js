@@ -1,5 +1,13 @@
+import { parseFaces } from './faces.js';
+
+// As marcas de expressão saem do texto aqui, uma vez, e viram `faces` na fala.
+const withFaces = (line) => {
+  const { text, faces } = parseFaces(line.text);
+  return faces.length ? { ...line, text, faces } : line;
+};
+
 export function createDialogue(lines) {
-  return { lines, index: 0, shown: 0 };
+  return { lines: lines.map(withFaces), index: 0, shown: 0 };
 }
 
 export const currentLine = (state) => state.lines[state.index];

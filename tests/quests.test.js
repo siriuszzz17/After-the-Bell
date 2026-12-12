@@ -43,9 +43,9 @@ describe('the lessons of the corrupted core', () => {
 });
 
 describe('the second day goals, story first', () => {
-  it('sends the player to the old man before anything else', () => {
-    expect(objectiveFor(day, 'street', core(0))).toMatch(/velho/);
-    expect(objectiveFor(day, 'street', core(999))).toMatch(/velho/);
+  it('sends the player to investigate at home, then west to the Fields', () => {
+    expect(objectiveFor(day, 'street', core(0))).toMatch(/mãe/);
+    expect(objectiveFor({ ...day, heardOfElder: true }, 'street', core(999))).toMatch(/Campos/);
   });
 
   it('then asks for the Echoes, counting them', () => {

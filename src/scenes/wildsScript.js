@@ -1,17 +1,18 @@
 import {
   CORE_UP, DROP_LINES, ELDER_CRYSTAL, ELDER_FIRST, ELDER_LESSONS, ELDER_LOST, ELDER_READY, ELDER_SEND_HOME, elderGoHome, elderIdle,
   elderWaitEcho, elderWaitEnergy, elderWaitQuest, elderWaitItem, ITEM_HINTS, LESSON_BREATH, LESSON_BREATH_DONE, LESSON_CHOICE,
-  LESSON_CONTROL, LESSON_CONTROL_DONE, LESSON_CONTROL_LOST, lessonChosen, LOST_BATTLE, PURE_CHANGE, RITUAL_SHADOW, victoryLines,
+  FIRST_TRAINING, FIRST_TRAINING_DONE, FIRST_TRAINING_DUMMY, FIRST_TRAINING_LOST, LESSON_CONTROL, LESSON_CONTROL_DONE, LESSON_CONTROL_LOST, lessonChosen, LOST_BATTLE, PURE_CHANGE, RITUAL_SHADOW, victoryLines,
 } from '../data/dialogues.js';
 import { enemyById, innerShadow } from '../data/enemies.js';
-import { isPure, heroLook } from '../logic/appearance.js';
+import { isPure } from '../logic/appearance.js';
 import { rewardFor } from '../logic/battle.js';
+import { foeFor } from '../data/foes.js';
 import { nearbyEnemy, revealedEnemies } from '../logic/encounter.js';
-import { echoesFound, questLabel, questsMissing } from '../logic/quests.js';
+import { echoesFound, questLabel, questsMissing, refinementPlan } from '../logic/quests.js';
 import { elderStep } from '../logic/elderFlow.js';
 import { completeEvent } from '../logic/StoryState.js';
 import {
-  absorbEnergy, addItem, canRefine, chooseAffinity, ITEM_NAMES, missingForRefinement, REFINEMENTS, refineCore, STAGE_NAMES, stageIndexOf,
+  absorbEnergy, addItem, canRefine, chooseAffinity, createCore, ITEM_NAMES, missingForRefinement, REFINEMENTS, refineCore, STAGE_NAMES, stageIndexOf,
 } from '../systems/CoreSystem.js';
 import { AFFINITY_LABELS as AFFINITY_NAMES } from '../data/powers.js';
 import { alert, burst } from './aftermathFx.js';
@@ -59,14 +60,15 @@ export const wildsScript = {
     return true;
   },
 
+  // Toda luta é em tempo real, na arena.
   fight(enemy, onDone) {
     const core = this.registry.get('core');
     this.scene.setVisible(false, 'ui');
-    this.scene.launch('battle', {
-      enemy,
+    this.scene.launch('arena', {
+      foe: { ...foeFor(enemy), canFlee: enemy.canFlee },
       stage: core.stage,
-      look: heroLook(this.story, core),
       affinity: core.affinity,
+      pure: isPure(core),
       onDone: (over) => {
         this.scene.setVisible(true, 'ui');
         onDone(over);
@@ -130,15 +132,19 @@ export const wildsScript = {
     switch (step) {
       case 'meet':
         return this.say(ELDER_FIRST, () => {
+          if (!core) this.registry.set('core', createCore());
           this.setStory({ ...this.story, metElder: true });
           this.ui.toast('Núcleo e itens: tecla I ou Esc');
+          this.firstTraining();
         });
+      case 'firstTraining':
+        return this.firstTraining();
       case 'crystal':
         return this.say(ELDER_CRYSTAL, () => done('elder-crystal'));
       case 'idle':
         return this.say(elderIdle(STAGE_NAMES[core.stage]));
       case 'waitEcho':
-        return this.say(elderWaitEcho(echoesFound(this.story)));
+        return this.say(elderWaitEcho(echoesFound(this.story)), () => this.refineTable());
       case 'lesson-licao-respirar':
         return this.say(LESSON_BREATH, () => this.practice(() => this.say(LESSON_BREATH_DONE, () => done('licao-respirar'))));
       case 'lesson-licao-afinidade':
@@ -148,17 +154,46 @@ export const wildsScript = {
       case 'goHome':
         return this.say(elderGoHome);
       case 'waitQuest':
-        return this.say(elderWaitQuest(questsMissing(this.story, core).map((id) => questLabel(this.story, id)).join('; ')));
+        return this.say(elderWaitQuest(questsMissing(this.story, core).map((id) => questLabel(this.story, id)).join('; ')), () => this.refineTable());
       case 'waitEnergy':
-        return this.say(elderWaitEnergy(core, REFINEMENTS[core.stage].energy));
+        return this.say(elderWaitEnergy(core, REFINEMENTS[core.stage].energy), () => this.refineTable());
       case 'waitItem': {
         const missing = missingForRefinement(core);
         const names = missing.items.map((id) => ITEM_NAMES[id]).join(' e ');
-        return this.say(elderWaitItem(names, ITEM_HINTS[missing.items[0]]));
+        return this.say(elderWaitItem(names, ITEM_HINTS[missing.items[0]]), () => this.refineTable());
       }
       default:
-        return this.say(ELDER_READY, () => this.ritual());
+        return this.say(ELDER_READY, () => this.refineTable());
     }
+  },
+
+  // A mesa do refino mostra o caminho; o ritual só começa se o jogador confirmar.
+  refineTable() {
+    const plan = refinementPlan(this.story, this.registry.get('core'));
+    if (!plan) return this.resume();
+    this.scripted = true;
+    this.scene.setVisible(false, 'ui');
+    this.scene.launch('refine', {
+      plan,
+      onClose: (start) => {
+        this.scene.setVisible(true, 'ui');
+        if (start) this.ritual();
+        else this.resume();
+      },
+    });
+  },
+
+  // O primeiro treino: sentir, soltar e usar contra uma sombra presa. Só depois disso o poder é dele.
+  firstTraining() {
+    this.scripted = true;
+    this.say(FIRST_TRAINING, () => this.practice(() => this.say(FIRST_TRAINING_DUMMY, () => {
+      this.scripted = true;
+      this.fight(enemyById('sombra-treino'), (over) => {
+        if (over !== 'won') return this.say(FIRST_TRAINING_LOST, () => this.resume());
+        this.setStory(completeEvent(this.story, 'treino-onda'));
+        this.say(FIRST_TRAINING_DONE, () => this.resume());
+      });
+    })));
   },
 
   // Primeira lição: uma canalização calma, sem sombra no fim.
@@ -211,6 +246,7 @@ export const wildsScript = {
     const view = this.cameras.main;
     this.scene.launch('channeling', {
       level: stageIndexOf(core.stage),
+      core: core.stage,
       chest: { x: this.sprite.x - view.scrollX, y: this.sprite.y - 20 - view.scrollY },
       onDone: () => this.say(RITUAL_SHADOW, () => this.fight(innerShadow(core.stage), (over) => this.afterRitual(over))),
     });

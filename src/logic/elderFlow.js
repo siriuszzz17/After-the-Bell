@@ -2,9 +2,11 @@ import { missingForRefinement } from '../systems/CoreSystem.js';
 import { nextLesson, questsMissing } from './quests.js';
 
 // O que o velho faz quando o jogador fala com ele. Sem Phaser, para poder testar.
-// 'meet' | 'crystal' | 'waitEcho' | 'lesson-<id>' | 'ritual' | 'goHome' | 'waitQuest' | 'waitEnergy' | 'waitItem' | 'idle'
+// 'meet' | 'firstTraining' | 'crystal' | 'waitEcho' | 'lesson-<id>' | 'ritual' | 'goHome' | 'waitQuest' | 'waitEnergy' | 'waitItem' | 'idle'
 export function elderStep(story, core) {
   if (!story.metElder) return 'meet';
+  // Nada se usa sem treino: o primeiro é com ele, antes de qualquer missão.
+  if (core.stage === 'quebrado' && !story.seen.includes('treino-onda')) return 'firstTraining';
   if ((core.items?.['cristal-ciano'] ?? 0) > 0 && !story.seen.includes('elder-crystal')) return 'crystal';
   const missing = missingForRefinement(core);
   if (!missing) return 'idle';

@@ -42,13 +42,15 @@ Object.assign(AFTER, {
 // O segundo dia: a mãe no sofá, os Campos da Fenda abertos.
 const dayTwo = { ...night, night: false, meditated: true, dayTwo: true, seen: [...night.seen, 'night-start'] };
 Object.assign(AFTER, {
+  // a manhã do segundo dia, antes da investigação
+  manha: { data: { mapId: 'livingroom', x: 6, y: 8, facing: 'up' }, story: dayTwo, core },
   campos: { data: { mapId: 'wilds', ...WILDS_ENTRY, facing: 'left' }, story: dayTwo, core },
-  velho: { data: { mapId: 'elderhouse', x: 4, y: 6, facing: 'up' }, story: { ...dayTwo, seen: [...dayTwo.seen, ...ECHOES] }, core: awakenCore(330) },
+  velho: { data: { mapId: 'elderhouse', x: 4, y: 6, facing: 'up' }, story: { ...dayTwo, seen: [...dayTwo.seen, 'treino-onda', ...ECHOES] }, core: awakenCore(330) },
   espelho: { data: { mapId: 'bedroom', x: 7, y: 3, facing: 'up' }, story: ready, core },
 });
 
 // O capítulo 2: do velho de volta à cidade, casas dos amigos, praça e torre.
-const echoes = { ...dayTwo, metElder: true, seen: [...dayTwo.seen, ...ECHOES] };
+const echoes = { ...dayTwo, metElder: true, seen: [...dayTwo.seen, 'treino-onda', ...ECHOES] };
 const trained = { ...echoes, seen: [...echoes.seen, 'licao-respirar', 'licao-afinidade', 'licao-controle'] };
 const homeward = { ...trained, homeward: true };
 const neutral = { ...awakenCore(55), stage: 'neutro', affinity: 'chamas' };

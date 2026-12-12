@@ -22,6 +22,11 @@ export function createStoryState() {
     meditated: false,
     dayTwo: false,
     metElder: false,
+    momFever: false, // a investigação do segundo dia, em ordem
+    hasWater: false,
+    momTended: false,
+    heardRadio: false,
+    heardOfElder: false, // a vizinha contou onde mora quem entende do assunto
     homeward: false, // o velho mandou voltar para casa
     reunited: false, // reencontro com Zack e Emy
     zackVisited: false,
@@ -135,8 +140,18 @@ function afterNobilisGoal(story, goal) {
 
 // O segundo dia em diante: lições com o velho, refino grátis nas duas primeiras classes e,
 // só mais tarde, a farm de energia.
+function searchObjective(story) {
+  if (story.heardOfElder) return 'Siga para os Campos da Fenda, a oeste da rua';
+  if (story.heardRadio) return 'Pergunte à vizinha da casa azul, na rua';
+  if (story.momTended) return 'Ligue a TV da sala: alguém pode estar avisando';
+  if (story.hasWater) return 'Leve a água à sua mãe';
+  return story.momFever ? 'Busque água na cozinha' : 'Veja como a sua mãe passou a noite';
+}
+
 function dayTwoObjective(story, core, mapId) {
   if (story.ending) return '';
+  // Antes de conhecer o velho ninguém sabe o que há no peito: é a investigação da manhã.
+  if (!story.metElder) return ['wilds', 'elderhouse'].includes(mapId) ? 'Procure quem mora perto da fenda' : searchObjective(story);
   // A saga dos sinos manda; uma missão de refino em aberto vem junto.
   if (story.nobilisBack) return [sagaObjective(story), story.awakened ? '' : refineGoal(story, core, mapId)].filter(Boolean).join(' · ');
   if (story.plazaDefended && !story.ch4Done) return ch4Objective(story, mapId);
@@ -150,7 +165,6 @@ function refineGoal(story, core, mapId) {
   const plan = REFINEMENTS[core.stage];
   if (story.homeward && !story.farmOpen) return chapterObjective(story, mapId);
   if (story.farmOpen && !story.plazaDefended) return roofObjective(story, mapId);
-  if (!story.metElder) return 'Procure o velho que mora perto da fenda';
   if (core.stage === 'quebrado' && questsMissing(story, core).length) return `Encontre os Ecos da Fenda (${echoesFound(story)}/${ECHOES.length})`;
   const lesson = nextLesson(story, core);
   if (lesson) return LESSON_GOALS[lesson];

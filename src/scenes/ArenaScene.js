@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { createArena, PLATFORMS, step } from '../logic/arena.js';
 import { BOSSES } from '../data/bosses.js';
+import { LIMBO_BACK, LIMBO_BEAT } from '../data/dialogues.js';
+import { addStrike } from '../logic/limbo.js';
 import { drawHero } from '../graphics/arenaArt.js';
 import { arenaTextures } from '../graphics/arenaBackdrop.js';
 import { createBossRig } from './bossRig.js';
@@ -23,10 +25,14 @@ export class ArenaScene extends Phaser.Scene {
 
   create(data) {
     this.args = data;
-    const { boss, stage, affinity, allies = 0, pure = false, onDone } = data;
+    const { boss, foe = null, stage, affinity, allies = 0, pure = false, onDone } = data;
+    // `foe` é uma sombra comum: perder devolve a derrota e, se der, dá para fugir.
+    this.foe = foe;
+    const enemy = foe ?? BOSSES[boss];
     this.onDone = onDone;
     this.pure = pure;
-    this.logic = createArena({ boss: BOSSES[boss], stage, affinity: affinity ?? 'sombras', allies });
+    this.logic = createArena({ boss: enemy, stage, affinity, allies });
+    this.affinity = affinity;
     this.acc = 0;
     this.stride = 0;
     this.effects = [];
@@ -45,7 +51,7 @@ export class ArenaScene extends Phaser.Scene {
       lifespan: 8000, scale: { min: 0.4, max: 1 }, alpha: { values: [0, 0.5, 0] }, frequency: this.reduced ? 700 : 180, advance: 8000,
     });
     // ordem: parede, chefe, chão (esconde o que afunda), plataformas, herói, efeitos
-    this.rig = createBossRig(this, boss, 1);
+    this.rig = createBossRig(this, foe?.art ?? boss, 1);
     this.add.image(0, 408, art.floor).setOrigin(0).setScale(2).setDepth(2);
     for (const p of PLATFORMS) this.add.image(p.x - 4, p.y - 4, art.ledge).setOrigin(0).setScale(2).setDepth(3);
     this.stage = this.add.graphics().setDepth(4);
@@ -57,7 +63,8 @@ export class ArenaScene extends Phaser.Scene {
     const title = this.add.text(320, 434, this.logic.boss.name, { fontFamily: FONT, fontSize: '24px', color: TEXT.cream }).setOrigin(0.5).setDepth(11);
     this.skillTexts = this.logic.skills.map((s, i) =>
       this.add.text(14 + i * 170, 52, `${i + 1} ${s.name}`, { fontFamily: FONT, fontSize: '18px', color: TEXT.cream }).setDepth(11));
-    const hint = this.add.text(320, 466, HINT, { fontFamily: FONT, fontSize: '16px', color: TEXT.dim }).setOrigin(0.5).setDepth(11);
+    const flee = foe?.canFlee ? ' · F fugir' : '';
+    const hint = this.add.text(320, 466, (this.logic.skills.length ? HINT : HINT.replace(' · 1 2 3 técnicas', '')) + flee, { fontFamily: FONT, fontSize: '16px', color: TEXT.dim }).setOrigin(0.5).setDepth(11);
     this.time.delayedCall(9000, () => this.tweens.add({ targets: hint, alpha: 0, duration: 800 }));
 
     this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,A,D,W,S,J,E');
@@ -69,6 +76,7 @@ export class ArenaScene extends Phaser.Scene {
       if ([K.K, K.SHIFT, K.I].includes(code)) this.pressed.dash = true;
       const skill = [K.ONE, K.TWO, K.THREE].indexOf(code);
       if (skill >= 0) this.pressed.skill = skill;
+      if (code === K.F && this.foe?.canFlee && !this.ended) this.flee();
     });
     this.input.on('pointerdown', () => { this.pressed.click = true; });
     if (window.matchMedia('(pointer: coarse)').matches) this.touchButtons();
@@ -85,6 +93,7 @@ export class ArenaScene extends Phaser.Scene {
     };
     button(590, 370, 'Pulo', () => { this.pressed.jump = true; });
     button(530, 385, 'Esq', () => { this.pressed.dash = true; });
+    if (this.foe?.canFlee) button(46, 385, 'Fugir', () => this.flee());
     this.logic.skills.forEach((_, i) => button(590 - i * 56, 310, String(i + 1), () => { this.pressed.skill = i; }));
   }
 
@@ -104,6 +113,14 @@ export class ArenaScene extends Phaser.Scene {
     return input;
   }
 
+  flee() {
+    if (this.ended) return;
+    this.ended = true;
+    audio.play('flee');
+    this.cameras.main.fadeOut(350, 5, 3, 12);
+    this.time.delayedCall(380, () => this.leave('fled'));
+  }
+
   update(_, delta) {
     if (this.ended) return;
     const speed = this.registry.get('cheats')?.speed ?? 1;
@@ -116,6 +133,7 @@ export class ArenaScene extends Phaser.Scene {
       if (cheats.godMode) this.logic.hero.hp = this.logic.hero.maxHp;
       if (cheats.oneHit && out.events.some((e) => e.type === 'hit')) this.logic.boss.hp = 0;
       out.events.forEach((e) => this.react(e));
+      if (this.limboDue && !this.logic.over) return this.limbo();
     }
     this.draw(delta / 1000);
     if (this.logic.over) this.finish(this.logic.over);
@@ -132,6 +150,10 @@ export class ArenaScene extends Phaser.Scene {
       }
     };
     if (e.type === 'hit') {
+      // Cada golpe conta para o limbo: no 15º, somando todas as lutas, o herói cai de joelhos.
+      const struck = addStrike(this.registry.get('story'));
+      this.registry.set('story', struck.story);
+      this.limboDue ||= struck.limbo;
       spark(e.x, e.y - 8, 0xd9c8ff, 10);
       this.number(e.x + (Math.random() - 0.5) * 40, e.y - 50 - Math.random() * 24, e.damage, '#f2e6a0');
       shake(70, 0.003);
@@ -159,6 +181,28 @@ export class ArenaScene extends Phaser.Scene {
       else if (skill.kind === 'ward') nova(e.x, e.y, 0.8, 70, true);
       else nova(e.x, e.y, 0.3, 40, true);
     }
+  }
+
+  // O 15º golpe: o coração bate na cabeça, o escuro fecha e o reflexo fala. Depois a luta continua.
+  limbo() {
+    this.limboDue = false;
+    this.ended = true;
+    audio.play('heartbeat');
+    audio.play('heartbeat', { delay: 0.65 });
+    const beat = this.add.text(320, 140, LIMBO_BEAT, { fontFamily: FONT, fontSize: '34px', color: TEXT.cream }).setOrigin(0.5).setDepth(31);
+    this.cameras.main.fadeOut(1700, 3, 2, 8);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      beat.destroy();
+      this.scene.launch('limbo', {
+        onDone: () => {
+          this.pressed = {};
+          this.ended = false;
+          this.cameras.main.fadeIn(700, 3, 2, 8);
+          this.number(320, 170, LIMBO_BACK, '#d9c6ef');
+        },
+      });
+      this.scene.bringToTop('limbo');
+    });
   }
 
   number(x, y, value, color) {
@@ -267,6 +311,8 @@ export class ArenaScene extends Phaser.Scene {
       return;
     }
     audio.play('lose');
+    // Contra sombra comum, cair tem preço: quem chamou decide qual.
+    if (this.foe) return void this.time.delayedCall(900, () => this.leave('lost'));
     this.add.rectangle(0, 0, 640, 480, 0x05030a, 0.75).setOrigin(0).setDepth(30);
     this.add.text(320, 210, 'Levante.', { fontFamily: FONT, fontSize: '56px', color: TEXT.cream }).setOrigin(0.5).setDepth(31);
     this.add.text(320, 268, 'E para tentar de novo', { fontFamily: FONT, fontSize: '24px', color: TEXT.dim }).setOrigin(0.5).setDepth(31);

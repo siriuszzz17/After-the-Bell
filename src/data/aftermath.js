@@ -55,14 +55,16 @@ const AMBUSHES = [
 // O grande fecha os dois tiles na frente da saída.
 const BOSS = {
   id: 'boss', type: 'boss', area: westOf(7), monster: { x: 3, y: 7, w: 2, big: true },
-  level: 0, cornered: 'CORNERED', after: 'AWAKENED', energy: 0, // as sombras do tutorial não rendem energia
+  level: 0, cornered: 'CORNERED', after: 'ESCAPED', energy: 0,
+  trick: { title: 'Segure o extintor', hint: 'Espaço ou Enter quando a mira estiver na zona', fail: 'O jato passou longe. De novo.' },
 };
 
 // A rua: conversas pelo caminho, um vigia e o guardião parado diante da porta de casa.
 const SENTINEL = { id: 'street-sentinel', type: 'ambush', area: area(24), monster: { x: 22, y: 6 }, lines: 'STREET_SENTINEL' };
 const GUARDIAN = {
   id: 'guardian', type: 'boss', area: area(12), monster: { x: 4, y: 6, w: 2, big: true },
-  level: 1, cornered: 'GUARDIAN_CORNERED', after: 'AFTER_GUARDIAN', energy: 0,
+  level: 1, cornered: 'GUARDIAN_CORNERED', after: 'GUARDIAN_GONE', energy: 0,
+  trick: { title: 'Espere a hora de correr', hint: 'Espaço ou Enter quando ela estiver longe da porta', fail: 'Cedo demais! Volte para trás do carro.', walksAway: true },
 };
 const STREET_EVENTS = [
   { id: 'finale', type: 'chat', lines: 'FINALE' },
@@ -180,17 +182,21 @@ export const AFTERMATH = {
         ...PEOPLE,
         ...here.filter(standing).map(monsterObject),
         ...(story.homeward ? CHAPTER_STREET : []),
+        ...(story.dayTwo && !story.metElder ? [{ type: 'mailbox', x: 24, y: 6, interact: 'neighbor' }] : []),
       ],
       doors: [
         ...base.doors.filter(
           (d) => d.targetMap === 'kitchen' || (story.dayTwo && d.targetMap === 'wilds') || (story.reunited && CHAPTER_TARGETS.includes(d.targetMap)),
-        ),
+        ).map((d) => (d.targetMap === 'wilds' && !story.metElder ? { ...d, requires: [...(d.requires ?? []), 'heardOfElder'] } : d)),
         // Capítulo 3: a porta da escola agora leva ao telhado.
         ...(story.schoolOpen
           ? base.doors.filter((d) => d.targetMap === 'hall').map((d, i) => ({ ...d, targetMap: 'schoolroof', targetX: 6 + i, targetY: 8, facingDirection: 'up' }))
           : []),
       ],
-      events: [...STREET_EVENTS, RETURN_EVENT],
+      events: [
+        ...STREET_EVENTS, RETURN_EVENT,
+        { id: 'first-try', type: 'chat', area: area(9), lines: 'FIRST_TRY', when: (s) => s.heardOfElder && !s.metElder },
+      ],
     };
   },
 
@@ -208,6 +214,8 @@ export const AFTERMATH = {
     npcs: [],
     events: [{ id: 'home-arrive', type: 'chat', lines: 'HOME_ARRIVE' }],
   }),
+
+  wilds: (base) => ({ ...base, events: [{ id: 'wilds-arrive', type: 'chat', lines: 'WILDS_ARRIVE', when: (s) => s.dayTwo && !s.metElder }] }),
 
   // Capítulo 4: Zack e Emy comentam cada lugar novo.
   avenue: (base) => ({ ...base, events: [{ id: 'avenue-arrive', type: 'chat', lines: 'AVENUE_ARRIVE', when: (s) => s.ch4Open }] }),

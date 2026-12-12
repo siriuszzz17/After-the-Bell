@@ -5,7 +5,7 @@ import { ECHOES, LESSONS } from '../src/logic/quests.js';
 import { createStoryState } from '../src/logic/StoryState.js';
 import { addItem, awakenCore } from '../src/systems/CoreSystem.js';
 
-const story = (extra = {}) => ({ ...createStoryState(), metElder: true, ...extra });
+const story = (extra = {}) => ({ ...createStoryState(), metElder: true, ...extra, seen: ['treino-onda', ...(extra.seen ?? [])] });
 const core = (stage, energy = 0) => ({ ...awakenCore(energy), stage });
 
 describe('the old man', () => {

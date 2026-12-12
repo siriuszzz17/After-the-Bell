@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { advance, createDialogue, currentLine, isComplete, type, visibleText } from '../logic/dialogue.js';
-import { BUST_OF } from '../graphics/bustArt.js';
+import { BUST_OF, bustKey } from '../graphics/bustArt.js';
+import { faceAt } from '../logic/faces.js';
 import { isPure } from '../logic/appearance.js';
 import { objectiveFor } from '../logic/StoryState.js';
 import { calm } from './aftermathFx.js';
@@ -129,8 +130,10 @@ export class UIScene extends Phaser.Scene {
     audio.play('dialogueOpen');
     this.onClose = onClose;
     this.dialogue = createDialogue(lines);
+    this.calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.startLine();
     this.window.setVisible(true);
+    this.animateFace(this.time.now);
   }
 
   next() {
@@ -174,6 +177,7 @@ export class UIScene extends Phaser.Scene {
       this.cardKey = null;
       return;
     }
+    this.face = null;
     if (name === this.cardKey) return;
     this.cardKey = name;
     const [w, h, y] = [140, 176, this.cardTop ?? 172];
@@ -182,9 +186,24 @@ export class UIScene extends Phaser.Scene {
     this.cardFrame.fillStyle(PAL.ink, 0.7).fillRect(x + 6, y + 6, w - 12, h - 12);
     this.cardFrame.fillStyle(PAL.edge, 0.35).fillRect(x + 6, y + 6, w - 12, 46);
     this.cardFrame.fillStyle(PAL.edge, 0.2).fillRect(x + 6, y + 52, w - 12, 46);
-    this.cardImage.setTexture(`bust-${name}`).setPosition(x + 6, y + 8);
+    this.cardY = y + 8;
+    this.cardImage.setPosition(x + 6, this.cardY);
     this.card.setVisible(true).setAlpha(0);
     this.tweens.add({ targets: this.card, alpha: 1, duration: 180 });
+  }
+
+  // O rosto acompanha a fala: troca na marca, mexe a boca enquanto digita e pisca.
+  animateFace(time) {
+    if (!this.cardKey) return;
+    const line = currentLine(this.dialogue);
+    const face = faceAt(line, visibleText(this.dialogue).length);
+    const talk = !isComplete(this.dialogue) && line.speaker !== undefined && Math.floor(time / 110) % 2 === 0;
+    const blink = (time + 900) % 3400 < 130;
+    this.cardImage.setTexture(bustKey(this, this.cardKey, face, { talk, blink }));
+    if (this.face === face) return;
+    // um pequeno solavanco marca a mudança de expressão
+    if (this.face && !this.calm) this.tweens.add({ targets: this.cardImage, y: { from: this.cardY - 5, to: this.cardY }, duration: 220, ease: 'Back.easeOut' });
+    this.face = face;
   }
 
   render() {
@@ -192,8 +211,10 @@ export class UIScene extends Phaser.Scene {
     this.more.setVisible(isComplete(this.dialogue));
   }
 
-  update(_, delta) {
-    if (!this.dialogue || isComplete(this.dialogue)) return;
+  update(time, delta) {
+    if (!this.dialogue) return;
+    this.animateFace(time);
+    if (isComplete(this.dialogue)) return;
     this.dialogue = type(this.dialogue, (delta / 1000) * CHARS_PER_SECOND);
     this.render();
     // um tique de voz a cada poucas letras, no tom de quem fala

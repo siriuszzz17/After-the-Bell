@@ -182,3 +182,22 @@ describe('engine', () => {
     expect(e.live.key).toBe('night');
   });
 });
+
+describe('vidro quebrando e sala com eco', () => {
+  it('a fenda tem sons de quebra próprios', () => {
+    for (const name of ['glassTick', 'glassCrack', 'glassShatter', 'tear', 'eyeOpen', 'whispers']) expect(SOUND_NAMES).toContain(name);
+    expect(SOUNDS.glassShatter.layers.length).toBeGreaterThan(20);
+    expect(SOUNDS.glassShatter.verb).toBeGreaterThan(0);
+  });
+  it('manda para o eco e distorce quando o navegador sabe fazer isso', () => {
+    const ctx = fakeContext();
+    const made = { convolver: 0, shaper: 0 };
+    const node = (extra) => ({ connect: (to) => to, ...extra });
+    ctx.createConvolver = () => (made.convolver++, node({}));
+    ctx.createWaveShaper = () => (made.shaper++, node({}));
+    const e = engine(ctx);
+    e.play('tear');
+    expect(made.convolver).toBe(1);
+    expect(made.shaper).toBeGreaterThan(0);
+  });
+});

@@ -6,7 +6,8 @@ import { BUSTS } from './bustArt.js';
 const W = 96;
 const H = 112;
 const LOOKS = {
-  portrait: { bust: BUSTS.hero },
+  portrait: { bust: BUSTS.hero, face: 'sorriso' },
+  'portrait-after': { bust: BUSTS.hero, face: 'triste' },
   'portrait-pure': { bust: BUSTS['hero-pure'] },
   // O reflexo do limbo: o desperto com cicatrizes, dentro de um cristal escuro em vez de um espelho.
   'portrait-reflex': { bust: { ...BUSTS['hero-pure'], skin: '#d9c4bd', scars: true }, reflex: true },
@@ -48,7 +49,7 @@ function portrait(scene, key, look) {
   if (scene.textures.exists(key)) return;
   canvas(scene, key, W, H, (r) => (look.reflex ? crystalFrame(r) : mirrorFrame(r)));
   // o busto entra por cima, encostado na base da moldura, pixel a pixel
-  const bust = drawBust(look.bust);
+  const bust = drawBust(look.bust, look.face);
   const texture = scene.textures.get(key);
   const ctx = texture.getContext();
   const [left, top] = [W - bust.w / 2, H * 2 - bust.h - 12];

@@ -80,6 +80,18 @@ const AMBIENCE = {
   },
 };
 
+// Distorção suave: quanto maior `amount`, mais a onda é achatada.
+const curves = new Map();
+function driveCurve(amount) {
+  if (!curves.has(amount)) {
+    curves.set(amount, Float32Array.from({ length: 256 }, (_, i) => {
+      const x = i / 127.5 - 1;
+      return ((1 + amount) * x) / (1 + amount * Math.abs(x));
+    }));
+  }
+  return curves.get(amount);
+}
+
 // Motor de som sobre Web Audio. Nunca lança: sem suporte, sem gesto do jogador ou mudo, só fica quieto.
 export class AudioEngine {
   constructor({ createContext = defaultContext, storage = defaultStorage(), random = Math.random } = {}) {
@@ -145,6 +157,23 @@ export class AudioEngine {
     this.noise = ctx.createBuffer(1, length, ctx.sampleRate);
     const data = this.noise.getChannelData(0);
     for (let i = 0; i < length; i++) data[i] = this.random() * 2 - 1;
+    this.buildRoom(squeeze);
+  }
+
+  // O eco: uma sala de mentira, feita de ruído que morre em dois segundos.
+  buildRoom(out) {
+    const { ctx } = this;
+    if (!ctx.createConvolver) return;
+    const length = Math.floor(ctx.sampleRate * 2.2);
+    const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let channel = 0; channel < 2; channel++) {
+      const data = impulse.getChannelData(channel);
+      for (let i = 0; i < length; i++) data[i] = (this.random() * 2 - 1) * (1 - i / length) ** 3;
+    }
+    const room = ctx.createConvolver();
+    room.buffer = impulse;
+    this.room = ctx.createGain();
+    this.room.connect(room).connect(out);
   }
 
   get running() {
@@ -160,13 +189,19 @@ export class AudioEngine {
     this.recent.set(name, now);
     try {
       const jitter = 1 + (this.random() * 2 - 1) * (recipe.vary ?? 0);
-      for (const layer of recipe.layers) this.layer(layer, now + delay, volume, pitch * jitter);
+      let send = null;
+      if (recipe.verb && this.room) {
+        send = this.ctx.createGain();
+        send.gain.value = recipe.verb;
+        send.connect(this.room);
+      }
+      for (const layer of recipe.layers) this.layer(layer, now + delay, volume, pitch * jitter, send);
     } catch {
       // um nó recusado não pode derrubar o jogo
     }
   }
 
-  layer(layer, start, volume, pitch) {
+  layer(layer, start, volume, pitch, send) {
     const { ctx } = this;
     const t0 = start + (layer.at ?? 0);
     const t1 = t0 + layer.dur;
@@ -188,6 +223,12 @@ export class AudioEngine {
       source.loopStart = this.random() * 1.5;
     }
     let node = source;
+    if (layer.drive && ctx.createWaveShaper) {
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = driveCurve(layer.drive);
+      node.connect(shaper);
+      node = shaper;
+    }
     if (layer.filter) {
       const filter = ctx.createBiquadFilter();
       filter.type = layer.filter.type;
@@ -199,6 +240,7 @@ export class AudioEngine {
     }
     node.connect(gain);
     gain.connect(this.sfx);
+    if (send) gain.connect(send);
     if (layer.kind === 'noise') source.start(t0, source.loopStart, layer.dur + 0.05);
     else source.start(t0);
     if (layer.kind === 'tone') source.stop(t1 + 0.05);

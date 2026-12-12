@@ -1,4 +1,3 @@
-import { CORE_LOOK } from '../data/coreLook.js';
 import { canvas, INK, noise, SHADOW } from './pixels.js';
 
 const VOID = '#120a1e';
@@ -104,34 +103,8 @@ function echoStone(scene) {
   });
 }
 
-// Ícones do HUD: um por classe de núcleo.
-function coreIcons(scene) {
-  for (const [stage, look] of Object.entries(CORE_LOOK)) {
-    canvas(scene, `core-${stage}`, 12, 12, (r) => {
-      r(3, 0, 6, 12, look.ring);
-      r(0, 3, 12, 6, look.ring);
-      r(1, 1, 10, 10, look.ring);
-      r(3, 1, 6, 10, look.inner);
-      r(1, 3, 10, 6, look.inner);
-      r(2, 2, 8, 8, look.inner);
-      if (stage === 'quebrado') {
-        for (const [x, y, w, h] of [[5, 2, 1, 3], [6, 4, 1, 2], [4, 6, 2, 1], [7, 7, 1, 3], [3, 8, 1, 2]]) r(x, y, w, h, look.mark);
-      } else if (stage === 'energizado') {
-        for (const [x, y] of [[6, 2], [5, 3], [6, 4], [5, 5], [6, 6], [7, 7]]) r(x, y, 1, 1, look.mark);
-      } else if (stage === 'supremo') {
-        for (const [x, y] of [[6, 2], [5, 3], [6, 4], [5, 5]]) r(x, y, 1, 1, look.mark);
-        for (const [x, y] of [[7, 5], [6, 6], [7, 7], [6, 8]]) r(x, y, 1, 1, '#0d0a12');
-      } else {
-        r(4, 3, 2, 1, look.mark);
-        r(3, 4, 1, 2, look.mark);
-      }
-    });
-  }
-}
-
 export function wildsTextures(scene) {
   grounds(scene);
   scenery(scene);
   echoStone(scene);
-  coreIcons(scene);
 }

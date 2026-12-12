@@ -204,8 +204,6 @@ function face(g, l, facing, b, blink) {
   if (l.pure) g.rect(mouth, 23 + b, side ? 3 : 3, 1, '#7a3a44');
   else {
     g.rect(mouth, 23 + b, 2, 1, '#a4524e');
-    g.set(mouth - 1, 22 + b, '#c2766a');
-    if (!side) g.set(17, 22 + b, '#c2766a');
     for (const x of side ? [12] : [9, 21]) g.rect(x, 21 + b, 2, 1, mix(skin, '#e8707a', 0.45));
   }
   if (l.pure) {
@@ -311,7 +309,62 @@ export function drawSprite(look, facing, frame) {
 
 // ---------------------------------------------------------------- busto 128x160
 
-export function drawBust(c) {
+// Cada expressão: sobrancelha [ponta de fora, ponta de dentro] (positivo desce), abertura do olho,
+// tamanho da pupila e a boca. Os retratos só sorriem quando a fala pede.
+const EXPRESSIONS = {
+  neutro: { brow: [0, 0], open: 1, mouth: 'flat' },
+  sorriso: { brow: [-1, -1], open: 0.92, mouth: 'curve', blush: true },
+  feliz: { brow: [-3, -2], open: 0.85, mouth: 'grin', blush: true },
+  triste: { brow: [2, -5], open: 0.72, mouth: 'frown' },
+  choro: { brow: [3, -7], open: 0.55, mouth: 'sob', tears: true },
+  preocupado: { brow: [1, -4], open: 0.92, mouth: 'wavy', pupil: 0.85 },
+  medo: { brow: [-3, -7], open: 1.15, mouth: 'gasp', pupil: 0.55, sweat: true },
+  susto: { brow: [-7, -7], open: 1.2, mouth: 'round', pupil: 0.7 },
+  serio: { brow: [-1, 3], open: 0.78, mouth: 'line' },
+  raiva: { brow: [-4, 7], open: 0.75, mouth: 'teeth', pupil: 0.8, vein: true },
+  dor: { brow: [-1, 5], open: 0, mouth: 'teeth', sweat: true },
+};
+
+function bustMouth(g, type, talk, s2) {
+  const LIP = '#7a2a34';
+  const curve = (depth) => {
+    for (let x = 56; x <= 72; x++) g.rect(x, 91 + Math.round(depth * (1 - ((x - 64) / 8) ** 2)), 1, 2, '#9c4248');
+  };
+  if (type === 'grin') {
+    g.layer((t) => t.poly([[53, 88], [75, 88], [70, talk ? 99 : 96], [64, talk ? 101 : 98], [58, talk ? 99 : 96]], LIP), '#8a3a40');
+    g.rect(55, 89, 18, 3, '#ffffff');
+    g.rect(60, 95, 8, 1, '#d9686a');
+    return;
+  }
+  if (type === 'teeth') {
+    const low = talk ? 99 : 95;
+    g.layer((t) => t.poly([[54, 89], [74, 89], [71, low], [57, low]], LIP), '#8a3a40');
+    g.rect(56, 90, 16, 2, '#ffffff');
+    for (let x = 59; x < 72; x += 4) g.rect(x, 90, 1, 2, '#c9bfc4');
+    return;
+  }
+  if (type === 'round' || type === 'gasp' || type === 'sob') {
+    const [rx, ry] = type === 'round' ? [6, 7] : type === 'gasp' ? [7, 4] : [8, 4];
+    g.ellipse(64, 93, rx, ry + (talk ? 2 : 0), LIP);
+    g.ellipse(64, 95, rx - 3, 2, '#d9686a');
+    if (type === 'sob') g.rect(58, 89, 12, 2, '#ffffff');
+    return;
+  }
+  if (talk) {
+    g.ellipse(64, 93, 6, 3.5, LIP);
+    g.ellipse(64, 94, 3, 1.5, '#d9686a');
+    return;
+  }
+  if (type === 'curve') curve(3);
+  else if (type === 'frown') curve(-4);
+  else if (type === 'wavy') for (let x = 56; x <= 72; x++) g.rect(x, 91 + (Math.floor((x - 56) / 4) % 2), 1, 2, '#9c4248');
+  else if (type === 'line') g.rect(55, 91, 18, 2, '#6a2a34');
+  else g.rect(58, 91, 12, 2, '#8a3a40');
+  if (type === 'flat' || type === 'line') g.rect(60, 95, 8, 1, s2);
+}
+
+export function drawBust(c, face = 'neutro', { blink = false, talk = false } = {}) {
+  const e = EXPRESSIONS[face] ?? EXPRESSIONS.neutro;
   const g = grid(128, 160);
   const skin = c.skin;
   const s1 = dark(skin, 0.14);
@@ -365,43 +418,55 @@ export function drawBust(c) {
   // olhos
   const grim = c.mood === 'grim';
   // Olhar estreito para quem é velho, duro ou já quebrou.
-  const open = c.style === 'old' || grim || c.pure ? 0.68 : 1;
+  const narrow = c.style === 'old' || grim || c.pure ? 0.7 : 1;
+  const open = blink ? 0 : e.open * narrow;
+  const pupil = e.pupil ?? 1;
   const eye = (x, flip, red, color) => {
     const m = (dx) => (flip ? x + 19 - dx : x + dx);
     const Y = (dy) => Math.round(66 + (dy - 66) * open);
     const P = (pts) => pts.map(([dx, dy]) => [m(dx), Y(dy)]);
+    if (open === 0) {
+      // olho fechado: um arco, apertado na dor
+      const lid = face === 'dor' && !blink ? [[0, 62], [10, 68], [20, 63], [10, 71]] : [[0, 65], [10, 69], [20, 65], [10, 72]];
+      g.poly(lid.map(([dx, dy]) => [m(dx), dy]), OUT);
+      return;
+    }
     g.poly(P([[0, 63], [5, 58], [15, 57], [20, 61], [18, 72], [10, 75], [3, 72]]), red ? SCLERA : '#ffffff');
-    g.ellipse(x + 10, 66.5, red ? 4 : 6, (red ? 5 : 8) * open, red ? RED : color);
-    g.ellipse(x + 10, 67, red ? 2 : 4, (red ? 2 : 5) * open, red ? '#ff6a55' : dark(color, 0.35));
-    g.ellipse(x + 10, 66, red ? 1 : 2, (red ? 2 : 3) * open, red ? SCLERA : OUT);
-    g.rect(x + 7, Y(62), 2, 2, '#ffffff');
-    if (!red) g.rect(x + 13, Y(70), 2, 2, lite(color, 0.55));
+    const tall = Math.min(open, 1) * pupil;
+    g.ellipse(x + 10, 66.5, (red ? 4 : 6) * pupil, (red ? 5 : 8) * tall, red ? RED : color);
+    g.ellipse(x + 10, 67, (red ? 2 : 4) * pupil, (red ? 2 : 5) * tall, red ? '#ff6a55' : dark(color, 0.35));
+    g.ellipse(x + 10, 66, (red ? 1 : 2) * pupil, (red ? 2 : 3) * tall, red ? SCLERA : OUT);
+    g.rect(x + 7, Y(63), 2, 2, '#ffffff');
+    if (!red && pupil === 1) g.rect(x + 13, Y(70), 2, 2, lite(color, 0.55));
     g.poly(P([[-2, 62], [5, 55], [16, 55], [22, 60], [15, 58], [6, 59], [1, 65]]), OUT); // cílio
     if (female) g.poly(P([[-2, 62], [-6, 58], [2, 59]]), OUT);
     g.poly(P([[4, 75], [15, 75], [10, 77]]), s2);
   };
   eye(42, false, c.pure, c.veins ? '#c58bff' : c.eye);
   eye(67, true, false, c.pure ? '#8f8a9c' : c.eye);
-  // sobrancelhas
-  const tilt = grim || c.pure ? 4 : c.mood === 'soft' ? -2 : 0;
-  g.poly([[41, 50 - tilt / 2], [61, 50 + tilt], [61, 53 + tilt], [42, 52 - tilt / 2]], c.brow);
-  g.poly([[87, 50 - tilt / 2], [67, 50 + tilt], [67, 53 + tilt], [86, 52 - tilt / 2]], c.brow);
+  // sobrancelhas: a base é de quem fala, a expressão empurra as pontas
+  const [outer, inner] = e.brow;
+  const tilt = grim || c.pure ? 2 : 0;
+  g.poly([[41, 49 + outer], [61, 50 + inner + tilt], [61, 53 + inner + tilt], [42, 52 + outer]], c.brow);
+  g.poly([[87, 49 + outer], [67, 50 + inner + tilt], [67, 53 + inner + tilt], [86, 52 + outer]], c.brow);
   // nariz
   g.poly([[64, 70], [67, 82], [62, 83], [65, 80]], s2);
   g.rect(62, 74, 2, 6, lite(skin, 0.3));
   // bochechas
-  if (!grim && !c.pure) for (const x of [46, 82]) for (let i = 0; i < 4; i++) g.rect(x - 6 + i * 3, 79 + (i % 2), 2, 1, mix(skin, '#e8606a', 0.5));
-  // boca
-  if (c.pure || grim) {
-    g.rect(56, 92, 16, 1, '#6a2a34');
-    g.rect(59, 94, 9, 1, s2);
-  } else if (c.mood === 'smile') {
-    g.layer((t) => t.poly([[53, 88], [75, 88], [70, 96], [64, 98], [58, 96]], '#7a2a34'), '#8a3a40');
-    g.rect(55, 89, 18, 3, '#ffffff');
-    g.rect(60, 95, 8, 1, '#d9686a');
-  } else {
-    for (let x = 55; x <= 73; x++) g.rect(x, 90 + Math.round(3 * (1 - ((x - 64) / 9) ** 2)), 1, 2, '#9c4248');
+  if (e.blush && !grim && !c.pure) for (const x of [46, 82]) for (let i = 0; i < 4; i++) g.rect(x - 6 + i * 3, 79 + (i % 2), 2, 1, mix(skin, '#e8606a', 0.5));
+  if (!c.beard) bustMouth(g, e.mouth, talk, s2);
+  if (e.tears) {
+    for (const x of [47, 79]) {
+      g.rect(x, 74, 3, 16, '#9fd4f2');
+      g.rect(x, 74, 1, 16, '#e8f8ff');
+      g.ellipse(x + 1.5, 91, 2.5, 3, '#9fd4f2');
+    }
   }
+  if (e.sweat) {
+    g.ellipse(89, 57, 3, 4, '#bfe4f8');
+    g.poly([[86, 55], [89, 47], [92, 55]], '#bfe4f8');
+  }
+  if (e.vein) for (const [x, y, w, h] of [[80, 38, 8, 2], [83, 35, 2, 8]]) g.rect(x, y, w, h, '#c4353f');
 
   if (c.pure) {
     // veias que saem do olho negro
@@ -437,7 +502,7 @@ export function drawBust(c) {
   if (c.beard) {
     g.layer((t) => t.poly([[38, 76], [52, 86], [64, 84], [76, 86], [90, 76], [88, 100], [78, 118], [64, 130], [50, 118], [40, 100]], h));
     for (const [x, y] of [[50, 98], [58, 108], [70, 104], [76, 94], [64, 116]]) g.rect(x, y, 2, 8, hs);
-    g.rect(57, 91, 14, 2, '#8a3a40');
+    bustMouth(g, e.mouth, talk, s2);
   }
   if (c.glasses) {
     for (const x of [39, 67]) for (const [dx, dy, w, hh] of [[0, 0, 24, 2], [0, 22, 24, 2], [0, 0, 2, 23], [22, 0, 2, 23]]) g.rect(x + dx, 54 + dy, w, hh, '#3a2a44');

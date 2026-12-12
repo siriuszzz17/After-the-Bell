@@ -2,6 +2,7 @@ import { paintGrid } from './pixels.js';
 import { drawBust } from './charArt.js';
 
 // Retratos de quem fala nas conversas: busto de 128x160 (desenhado em charArt.js).
+// `mood: 'grim'` é o rosto de base de quem é duro; o resto da expressão vem de cada fala.
 export const BUSTS = {
   // Protagonista no estilo do Kaneki antes de acordar: franja preta bagunçada, olhos escuros e um sorriso tímido.
   hero: { skin: '#f6d6bf', hair: '#14111a', style: 'shaggy', eye: '#2a2833', brow: '#14111a', shirt: '#f1f0ea', trim: '#2f4a7d', mood: 'gentle' },
@@ -26,6 +27,13 @@ export const BUSTS = {
 
 export function bustTextures(scene) {
   for (const [name, look] of Object.entries(BUSTS)) paintGrid(scene, `bust-${name}`, drawBust(look));
+}
+
+// A textura de um rosto, pintada na primeira vez que aparece.
+export function bustKey(scene, name, face = 'neutro', { blink = false, talk = false } = {}) {
+  const key = face === 'neutro' && !blink && !talk ? `bust-${name}` : `bust-${name}-${face}-${+blink}${+talk}`;
+  if (!scene.textures.exists(key)) paintGrid(scene, key, drawBust(BUSTS[name], face, { blink, talk }));
+  return key;
 }
 
 // Quem fala em cada fala (o nome que aparece na caixa) e o busto dele.

@@ -11,18 +11,19 @@ const RUN = 240;
 const JUMP = -590;
 const DASH = 640;
 
-export function createArena({ boss, stage, affinity = 'sombras', allies = 0 }) {
+export function createArena({ boss, stage, affinity = null, allies = 0 }) {
   const rank = Math.max(0, CORE_STAGES.indexOf(stage));
   const hp = 90 + rank * 22;
   const focus = 3 + Math.floor(rank / 2);
-  const skills = skillsFor(affinity, stage);
+  // Sem afinidade escolhida não há técnica: só o golpe.
+  const skills = affinity ? skillsFor(affinity, stage) : [];
   return {
     time: 0, over: null, rank, affinity, skills, allies, allyClock: 3,
     hero: {
       x: 228, y: FLOOR, vx: 0, vy: 0, face: 1, hp, maxHp: hp, focus, maxFocus: focus, power: 22 + rank * 6,
       jumps: 2, dash: 0, dashCool: 0, swing: 0, swingCool: 0, swingDir: 0, invuln: 0, ward: 0, cool: [0, 0, 0],
     },
-    boss: { ...boss, x: 500, y: boss.home, vx: 0, vy: 0, maxHp: boss.hp, phase: 1, turn: 0, rest: 1.6, act: null, t: 0, hurt: 0 },
+    boss: { ...boss, x: 500, y: boss.home, vx: 0, vy: 0, maxHp: boss.hp, base: boss.rest, phase: 1, turn: 0, rest: boss.rest ?? 1.6, act: null, t: 0, hurt: 0 },
     shots: [],
     hazards: [],
   };
@@ -131,7 +132,8 @@ function moveHero(state, input, dt, events) {
     const at = heroCenter(h);
     const reach = { x: at.x + (h.swingDir ? 0 : h.face * 38), y: at.y + h.swingDir * 40 };
     if (near(reach.x, reach.y, state.boss.x, state.boss.y, 34 + state.boss.r)) {
-      strikeBoss(state, h.power, events, 'slash');
+      // a carapaça engole metade do golpe comum: só a técnica atravessa
+      strikeBoss(state, state.boss.traits?.includes('carapaca') ? h.power / 2 : h.power, events, 'slash');
       h.focus = Math.min(h.maxFocus, h.focus + 0.34);
       // golpe para baixo quica no inimigo, como manda o ofício
       if (h.swingDir === 1) {
@@ -216,7 +218,7 @@ function moveBoss(state, dt, events) {
       b.rest = 1.1;
     } else if (b.t > tell + (b.act === 'charge' ? 0.42 : 0.55) && b.act !== 'slam') {
       b.act = null;
-      b.rest = b.phase === 2 ? 0.8 : 1.15;
+      b.rest = (b.phase === 2 ? 0.7 : 1) * (b.base ?? 1.15);
     }
   }
   b.x = clamp(b.x + b.vx * dt, b.r + 40, WIDTH - b.r - 40);
