@@ -1,3 +1,4 @@
+import { GENERATED } from '../data/dungeons.js';
 import { isWalkable } from './map.js';
 import { DIRECTIONS } from './player.js';
 import { BELLS } from './saga.js';
@@ -39,7 +40,7 @@ export function stepParty(party, leaderBefore) {
 
 // Quando Zack e Emy andam atrás do herói.
 export function partyFollows(story, mapId) {
-  if (BELLS.includes(mapId)) return false; // a Pedra só leva o herói
+  if (BELLS.includes(mapId) || GENERATED[mapId]) return false; // a Pedra só leva o herói; alas e zonas da fenda também são dele
   const escaping = story.seen.includes('regroup') && !story.night && !story.dayTwo;
   const searching = story.ch4Open && !story.ch4Rescued; // capítulo 4: Zack e Emy ajudam na procura
   const bell = story.nobilisBack && !story.ending; // Parte 2: Zack e Emy entram no Salão do Sino

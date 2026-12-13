@@ -1,4 +1,5 @@
 import { AFTER_RIFT_SPOT } from '../data/aftermath.js';
+import { MAPS } from '../data/maps.js';
 import { createStoryState } from '../logic/StoryState.js';
 import { ECHOES } from '../logic/quests.js';
 import { WILDS_ENTRY } from '../data/wilds.js';
@@ -113,6 +114,21 @@ Object.assign(AFTER, {
   pedra: { data: { mapId: 'square', x: 10, y: 14, facing: 'right' }, story: { ...parte2, seen: [...parte2.seen, 'square-arrive', 'square-awake', 'school-call', 'square-defend'] }, core: { ...neutral, stage: 'energizado' } },
   traicao: { data: { mapId: 'square', x: 14, y: 7, facing: 'down' }, story: { ...parte2, bells: allBells, seen: [...parte2.seen, 'square-arrive', 'square-awake', 'school-call', 'square-defend', 'stone-risen'] }, core: { ...neutral, stage: 'energizado' } },
   desperto: { data: { mapId: 'bellhall', x: 7, y: 11, facing: 'up' }, story: { ...parte2, bells: allBells, awakened: true }, core: { ...neutral, stage: 'puro' } },
+});
+
+// O mundo grande: entra-se pela passagem de cada lugar (data/dungeons.js).
+const atEntry = (mapId) => ({ mapId, ...MAPS[mapId].entry, facing: 'down' });
+const inSquare = [...parte2.seen, 'square-arrive', 'square-awake', 'school-call', 'square-defend', 'stone-risen'];
+const energized = { ...neutral, stage: 'energizado' };
+Object.assign(AFTER, {
+  alas: { data: atEntry('hospital-2'), story: parte2, core: energized },
+  sino: { data: atEntry('hospital-3'), story: { ...parte2, seen: [...parte2.seen, 'memory-hospital-0', 'memory-hospital-1', 'guardiao-hospital-down'] }, core: energized },
+  norte: { data: { mapId: 'north', x: 35, y: 46, facing: 'up' }, story: { ...parte2, bells: ['hospital'], seen: inSquare }, core: energized },
+  mural: { data: { mapId: 'square', x: 27, y: 7, facing: 'up' }, story: { ...parte2, seen: inSquare }, core: energized },
+  bosque: { data: atEntry('glass'), story: parte2, core: energized },
+  ruinas: { data: atEntry('ruins'), story: parte2, core: energized },
+  cinzas: { data: atEntry('ash'), story: { ...parte2, bells: ['hospital', 'metro'] }, core: energized },
+  catedral: { data: atEntry('cathedral'), story: { ...parte2, bells: allBells, awakened: true }, core: { ...neutral, stage: 'puro' } },
 });
 
 const SPOTS = {

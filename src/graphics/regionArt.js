@@ -79,27 +79,27 @@ const shards = (color, seed) => (s) => paintAll(s, (x, y) => {
   return vein ? mix(color, 0xffffff, 0.45) : c;
 });
 // cinza solta com brasa aqui e ali
-const ashes = (color, seed) => (s) => paintAll(s, (x, y) => (hash(x, y, seed) < 0.006 ? 0xff8a40 : noisy(color, x, y, seed, 0.6)));
+const ashes = (color, seed) => (s) => paintAll(s, (x, y) => (hash(x, y, seed) < 0.006 ? 0xff8a40 : noisy(color, x, y, seed, 0.35)));
 
 Object.assign(THEMES, {
   glass: {
     floor: shards(0x5c7c8c, 51), alt: slab(0x6c8a98, 32, 32, 52, 16),
-    face: face(0x8ac0d4, 16, 16, 0x4a7a98, 53), top: top(0x16283a, 54),
+    face: face(0x8ac0d4, 16, 16, 0x4a7a98, 53), top: top(0x2a4656, 54),
     water: water(0x1a4a66, 0xc8f0ff), edge: edge(0x6c8a98, 0x1a4a66),
   },
   ruins: {
-    floor: slab(0x7a7068, 32, 16, 61, 16), alt: slab(0x5a6a48, 16, 16, 62),
-    face: face(0x6a6058, 32, 16, 0x4a3a30, 63), top: top(0x1c1820, 64),
+    floor: slab(0x8a8076, 32, 16, 61, 16), alt: slab(0x6a7a56, 16, 16, 62),
+    face: face(0x6a6058, 32, 16, 0x4a3a30, 63), top: abyss(0x1a1430, 0xb48cff),
     water: abyss(0x0a0818, 0xb48cff), edge: edge(0x7a7068, 0x0a0818),
   },
   ash: {
-    floor: ashes(0x5a5458, 71), alt: slab(0x4a4044, 32, 16, 72, 8),
-    face: face(0x3e383c, 16, 8, 0x6a2a1a, 73), top: top(0x141014, 74),
+    floor: ashes(0x6e6668, 71), alt: slab(0x5c5054, 32, 16, 72, 8),
+    face: face(0x3e383c, 16, 8, 0x6a2a1a, 73), top: abyss(0x2a1610, 0xff7a3a),
     water: abyss(0x1a0a08, 0xff7a3a), edge: edge(0x5a5458, 0x1a0a08),
   },
   cathedral: {
-    floor: slab(0x3e3456, 16, 16, 81, 8), alt: slab(0x5a4a70, 32, 32, 82),
-    face: face(0x4a3e66, 16, 16, 0xc9a23c, 83), top: top(0x100a1c, 84),
+    floor: slab(0x544872, 16, 16, 81, 8), alt: slab(0x6c5a86, 32, 32, 82),
+    face: face(0x4a3e66, 16, 16, 0xc9a23c, 83), top: abyss(0x1c1238, 0xe9d2ff),
     water: abyss(0x08041a, 0xe9d2ff), edge: edge(0x3e3456, 0x08041a),
   },
 });

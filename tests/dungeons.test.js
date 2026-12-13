@@ -131,3 +131,12 @@ describe('a ordem dos sinos', () => {
     expect(bellGate({ ...three, seen: [...three.seen, 'guardiao-ruins-down'] }, core('energizado'), 'drowned')).toBeNull();
   });
 });
+
+describe('sozinho lá dentro', () => {
+  it('Zack e Emy não entram nas alas dos sinos nem nas zonas da fenda', async () => {
+    const { partyFollows } = await import('../src/logic/followers.js');
+    const s = story({ reunited: true, ch4Open: true, ch4Rescued: true });
+    for (const id of ids) expect(partyFollows(s, id), id).toBe(false);
+    expect(partyFollows(s, 'square')).toBe(true);
+  });
+});

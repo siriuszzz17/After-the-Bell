@@ -64,7 +64,10 @@ const DETAILS = [
   [/^Veja a sua mãe/, 'Em casa, fale com ela no sofá da sala.'],
   [/^Nobilis em/, 'Cada 6 sombras derrubadas valem uma noite.'],
   [/^Fale com Nobilis/, 'Ele voltou: está na praça, diante do relógio.'],
-  [/^Restaure os sinos/, 'Na praça, toque a pedra e escolha "Ir atrás dos sinos".', 'Em cada região, leia as memórias, vença o chefe e toque o sino.'],
+  [/^Pegue o mapa dos sinos/, 'Saia da praça pela Avenida e suba a trilha entre o Posto e as casas.', 'A casa do Seu Tomás é a de esquina, com relógios na janela.'],
+  [/^Busque o badalo/, 'A rachadura a sudoeste dos Campos leva ao Bosque de Vidro; dele se desce às Ruínas Suspensas.', 'O badalo está com o guardião da torre caída.'],
+  [/^Refine o núcleo até Energizado/, 'A Essência Branca chegou com o segundo sino. Falta Ícor e as missões do velho.', 'O mural da praça, os guardiões e os Ecos Perdidos dão Ícor sem farm.'],
+  [/^Restaure os sinos/, 'Na praça, toque a pedra e escolha "Ir atrás dos sinos".', 'Cada região tem três alas: ache os três fios vermelhos (memórias), vença o guardião da Ala 2 e o chefe no sino da Ala 3.'],
   [/^Volte à praça: algo/, 'Entre na praça.'],
   [/^Vá ao Salão do Sino/, 'O arco de pedra fica no extremo oeste dos Campos, sob a fenda.', 'Ao falar com Nobilis começa o duelo.'],
 ];

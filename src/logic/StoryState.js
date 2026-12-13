@@ -155,7 +155,7 @@ function dayTwoObjective(story, core, mapId) {
   // Antes de conhecer o velho ninguém sabe o que há no peito: é a investigação da manhã.
   if (!story.metElder) return ['wilds', 'elderhouse'].includes(mapId) ? 'Procure quem mora perto da fenda' : searchObjective(story);
   // A saga dos sinos manda; uma missão de refino em aberto vem junto.
-  if (story.nobilisBack) return [sagaObjective(story), story.awakened ? '' : refineGoal(story, core, mapId)].filter(Boolean).join(' · ');
+  if (story.nobilisBack) return [sagaObjective(story, core), story.awakened ? '' : refineGoal(story, core, mapId)].filter(Boolean).join(' · ');
   if (story.plazaDefended && !story.ch4Done) return ch4Objective(story, mapId);
   const goal = refineGoal(story, core, mapId);
   return story.ch4Done && !story.nobilisBack ? afterNobilisGoal(story, goal) : goal;

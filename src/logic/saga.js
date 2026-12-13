@@ -22,9 +22,17 @@ export function bellGate(story, core, id) {
 export const betrayalReady = (story) => bellCount(story) === BELLS.length && !story.awakened;
 export const actOf = (story) => (story.awakened ? 5 : bellCount(story) === BELLS.length ? 4 : story.nobilisBack ? 3 : story.ch4Open ? 2 : 1);
 
-export function sagaObjective(story) {
+export function sagaObjective(story, core = null) {
   if (story.ending) return null;
   if (story.awakened) return 'Vá ao Salão do Sino, no arco a oeste dos Campos';
   if (betrayalReady(story)) return 'Volte à praça: algo está errado';
+  // quando nenhum sino que falta abre, o objetivo é o que destrava o próximo
+  const left = BELLS.filter((id) => !story.bells?.includes(id));
+  if (left.length && left.every((id) => bellGate(story, core, id))) {
+    const count = bellCount(story);
+    if (!story.seen.includes('tomas-map')) return 'Pegue o mapa dos sinos na casa do Seu Tomás, no Bairro Norte';
+    if (count >= 3) return 'Busque o badalo nas Ruínas Suspensas, pela fenda dos Campos';
+    return 'Refine o núcleo até Energizado com o velho: a Represa e o Bairro Afogado pedem';
+  }
   return `Restaure os sinos (${bellCount(story)}/4): toque a pedra da praça`;
 }

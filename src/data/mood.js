@@ -3,7 +3,7 @@ const RUIN = { tint: 0x101a3a, dark: 0.78, fog: 0.16, fogTint: 0x7fa6c4, particl
 const INDOOR = { tint: 0x1a1430, dark: 0.55, fog: 0.05, fogTint: 0x8f86b8, particle: 'mote', fringe: false };
 
 const PLACES = {
-  street: {}, avenue: { tint: 0x171a36, dark: 0.82 }, north: { tint: 0x141a30, dark: 0.84, fog: 0.2 }, square: { tint: 0x16223c, dark: 0.6 },
+  street: {}, avenue: { tint: 0x171a36, dark: 0.82 }, north: { tint: 0x182038, dark: 0.68, fog: 0.16 }, square: { tint: 0x16223c, dark: 0.6 },
   wilds: { tint: 0x22123c, dark: 0.8, fog: 0.26, fogTint: 0x9b7fc4 },
   forest: { tint: 0x07202a, dark: 0.84, fog: 0.3, fogTint: 0x7fc4ae, particle: 'spore' },
   schoolroof: { tint: 0x22103a, dark: 0.62 },
@@ -15,10 +15,10 @@ const PLACES = {
   dam: { ...INDOOR, tint: 0x04202a, dark: 0.7, fog: 0.24, fogTint: 0x7fc4c4 },
   drowned: { ...INDOOR, tint: 0x101040, dark: 0.74, fog: 0.22, fogTint: 0x8a86d0, particle: 'spore' },
   // as zonas que vieram com a fenda
-  glass: { ...INDOOR, tint: 0x0a2236, dark: 0.62, fog: 0.2, fogTint: 0xb4e4ff, particle: 'mote' },
-  ruins: { ...INDOOR, tint: 0x140a2a, dark: 0.74, fog: 0.26, fogTint: 0xa48ad8, particle: 'spore' },
-  ash: { ...INDOOR, tint: 0x1e0c08, dark: 0.76, fog: 0.3, fogTint: 0xc0907a, particle: 'ash' },
-  cathedral: { ...INDOOR, tint: 0x0c0624, dark: 0.8, fog: 0.18, fogTint: 0xc8b0ff, particle: 'spore' },
+  glass: { ...INDOOR, tint: 0x0a2236, dark: 0.5, fog: 0.18, fogTint: 0xb4e4ff, particle: 'mote' },
+  ruins: { ...INDOOR, tint: 0x1a1030, dark: 0.56, fog: 0.22, fogTint: 0xa48ad8, particle: 'spore' },
+  ash: { ...INDOOR, tint: 0x24120c, dark: 0.58, fog: 0.26, fogTint: 0xc0907a, particle: 'ash' },
+  cathedral: { ...INDOOR, tint: 0x140a30, dark: 0.58, fog: 0.16, fogTint: 0xc8b0ff, particle: 'spore' },
 };
 const OUTDOOR = new Set(['street', 'avenue', 'square', 'wilds', 'forest', 'schoolroof', 'north']);
 
@@ -42,6 +42,15 @@ const LIGHTS = {
   'crystal-cyan': { color: 0x5fe0ff, radius: 80, flicker: false },
   'tower-bell': { color: 0xa9b8ff, radius: 110, flicker: false },
   'bell-arch': { color: 0xb48cff, radius: 130, flicker: false },
+  // o que brilha nas masmorras e nas zonas da fenda: também é por onde o jogador se guia
+  passage: { color: 0x9a7ae0, radius: 80, flicker: false },
+  'memory-knot': { color: 0xff6a7a, radius: 70, flicker: true },
+  'lost-echo': { color: 0xd8c8ff, radius: 76, flicker: true },
+  'crystal-cluster': { color: 0xb47aff, radius: 70, flicker: false },
+  'glass-tree': { color: 0x9ae0ff, radius: 66, flicker: false },
+  'cathedral-pillar': { color: 0xe9c870, radius: 60, flicker: true },
+  'ash-mound': { color: 0xff8a40, radius: 60, flicker: true },
+  'seal-mark': { color: 0xb47aff, radius: 110, flicker: false },
 };
 
 // Posições em tiles (centro); a cena converte para pixels.
