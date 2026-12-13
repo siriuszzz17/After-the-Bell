@@ -733,7 +733,7 @@ TALKS.BADALO_ASK = BADALO_ASK;
 {
   const sofaBefore = INTERACTIONS.sofaMom;
   INTERACTIONS.sofaMom = (story) => {
-    if (story.ending === 'abrir') return { lines: MOM_ENDING.abrir };
+    if (['abrir', 'vigia', 'velho', 'cozinha'].includes(story.ending)) return { lines: MOM_ENDING[story.ending] };
     if (story.ch4Done && !story.momWoke) return { lines: MOM_WAKE, set: { momWoke: true } };
     return sofaBefore(story);
   };

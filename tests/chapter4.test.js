@@ -297,7 +297,10 @@ describe('Parte 2: o Salão do Sino e os finais', () => {
 
   it('guia pelos sinos e, desperto, até o Salão', () => {
     expect(objectiveFor(after, 'wilds', core('puro'))).toMatch(/sinos \(0\/4\)/);
-    expect(objectiveFor({ ...after, awakened: true }, 'wilds', core('puro'))).toMatch(/Salão do Sino/);
+    // desperto, ainda há o Vazio e a travessia antes do Salão
+    expect(objectiveFor({ ...after, awakened: true }, 'wilds', core('puro'))).toBe('Volte à praça');
+    const crossed = { ...after, awakened: true, seen: [...after.seen, 'beat:caderno-lido', 'beat:clara', ...['voce-nao-serve', 'noite-hospital', 'bolinha', 'fio-davi', 'travessia', 'sala-outra'].map((id) => `beat:${id}`)] };
+    expect(objectiveFor(crossed, 'wilds', core('puro'))).toMatch(/Salão do Sino/);
     expect(objectiveFor({ ...after, ending: 'lacos' }, 'wilds', core('puro'))).toBe('');
   });
 

@@ -1,4 +1,6 @@
 // A história nova: cenas bem formadas, lembranças, chamada final e finais.
+import { EPILOGUE, FINAL_CHOICES, MOM_ENDING } from '../src/data/finale.js';
+import { fateOf, rollCall } from '../src/logic/endings.js';
 import { describe, expect, it } from 'vitest';
 import { BEATS } from '../src/data/story/index.js';
 import { CAPTIVE_STEPS } from '../src/data/story/act5.js';
@@ -54,6 +56,30 @@ describe('cenas', () => {
     expect(bellGate(s, { stage: 'energizado' }, 'hospital')).toMatch(/Vigias/);
     expect(beatGoal(s, null)).toBe('Os Vigias estão no portão da praça');
     expect(bellGate(markBeat(s, 'claudio'), { stage: 'energizado' }, 'hospital')).toBeNull();
+  });
+});
+
+describe('a chamada e os finais', () => {
+  it('a chamada deixa silêncio onde falta um nome', () => {
+    expect(rollCall(story({ choices: { saida: 'nomes' } })).find((n) => n.name === 'Clara').said).toBe(true);
+    expect(rollCall(story({})).find((n) => n.name === 'Clara').said).toBe(false);
+  });
+  it('a manhã pede a lista quase inteira; o Vigia pede ter entregado a Marta', () => {
+    const good = story({ choices: { saida: 'nomes', 'pai-fica': 'fica', velho: 'sim', marta: 'proteger' } });
+    expect(FINAL_CHOICES(good).map((c) => c.value)).toContain('manha');
+    expect(FINAL_CHOICES(story({})).map((c) => c.value)).toEqual(['selar', 'abrir']);
+    expect(FINAL_CHOICES(story({ choices: { marta: 'entregar' } })).map((c) => c.value)).toContain('vigia');
+  });
+  it('perder o medo e a voz leva à cozinha; nunca poupar leva ao velho', () => {
+    expect(fateOf(story({ given: ['medo', 'voz-mae'] }), null)).toBe('cozinha');
+    expect(fateOf(story({ kills: { 'sombra-fraca': 90 } }), null)).toBe('velho');
+    expect(fateOf(story({ spared: 5 }), null)).toBeNull();
+  });
+  it('todo final tem epílogo e uma fala da mãe', () => {
+    for (const kind of ['selar', 'abrir', 'lacos', 'manha', 'vigia', 'velho', 'cozinha']) {
+      expect(EPILOGUE[kind].length, kind).toBeGreaterThan(2);
+      expect(MOM_ENDING[kind].length, kind).toBeGreaterThan(0);
+    }
   });
 });
 
