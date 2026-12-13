@@ -511,10 +511,6 @@ export const ELDER_LESSONS = {
     velho('{susto}Ciano, com raios negros. Você ficou rápido. {preocupado}Cuidado: rápido demais atrai quem caça.'),
     velho('{serio}Terceira lição: a fenda fala mais alto para quem é rápido. {preocupado}Quanto mais Ícor, mais ela sussurra. {serio}Aprenda a não responder.'),
   ],
-  puro: [
-    velho('{susto}Branco. Há décadas não via um. {neutro}O cabelo e os olhos mudam quando o núcleo fica assim. {sorriso}Não se assuste.'),
-    velho('{serio}Quarta lição: o que é puro também pode ser quebrado. {triste}Só que dói mais.'),
-  ],
   supremo: [
     velho('{triste}Eu não tenho mais nada a ensinar. {sorriso}Você agora sabe mais do que eu.'),
   ],
@@ -581,9 +577,10 @@ export const elderIdle = (name) => [
   velho(`{neutro}Seu núcleo é ${name}. {triste}Fique perto do que ainda te lembra de quem você é.`),
 ];
 export const CORE_UP = (name) => [narra(`Seu núcleo agora é ${name}.`)];
-export const PURE_CHANGE = [
-  narra('O cabelo se solta e embranquece, como se a luz tivesse atravessado cada fio.'),
-  narra('Quando você abre os olhos, eles queimam num vermelho que não é seu.'),
+// No Energizado o velho para: o Branco não se ensina (vem no cativeiro).
+export const ELDER_NO_WHITE = [
+  velho('{neutro}Ciano. É até onde eu sei levar alguém.'),
+  velho('{preocupado}Depois disso vem o Branco. {triste}Eu nunca vi ninguém chegar lá por querer.'),
 ];
 
 // O que a vitória sobre uma sombra rende.

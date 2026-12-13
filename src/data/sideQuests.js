@@ -20,6 +20,5 @@ export const SIDE_QUESTS = {
 export const SIDE_QUESTS_FOR = {
   corrompido: ['cacada-primeira'],
   neutro: ['cacada-errantes', 'cacada-densas', 'recado-orlando'],
-  energizado: ['cacada-densas-2', 'recado-bia', 'cacada-ancestral'],
-  puro: ['cacada-errantes-2', 'recado-helena'],
+  puro: ['cacada-densas-2', 'recado-bia', 'cacada-ancestral', 'cacada-errantes-2', 'recado-helena'],
 };

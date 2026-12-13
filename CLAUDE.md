@@ -297,12 +297,12 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 - **As sombras do tutorial (a da escola e o guardião) não dão energia** (`energy: 0` em `data/aftermath.js`): só despertam o núcleo e caem.
 
 - O núcleo nasce **Quebrado** (primeiro monstro da escola) e só sobe de classe pelo **refino**, feito com o velho.
-- **Só o primeiro refino é grátis** (`REFINEMENTS[...].free`). Fechadas as três lições, o velho manda o herói para casa ainda Corrompido (`sendHome`); o Neutro vem depois da farm (1200 de Ícor e a caçada `cacada-primeira`). Refinos: 1200, 3000, 6000, 15000; chefes, missões, Ecos Perdidos e `TIER` pagam pouco de propósito (`tests/ritmo.test.js`).
+- **Só o primeiro refino é grátis** (`REFINEMENTS[...].free`). Fechadas as três lições, o velho manda o herói para casa ainda Corrompido (`sendHome`); o Neutro vem depois da farm (1200 de Ícor e a caçada `cacada-primeira`). Refinos: 1200, 3000 e 15000 (o Puro não se refina: só o cativeiro dá, e com ele o cabelo branco); chefes, missões, Ecos Perdidos e `TIER` pagam pouco de propósito (`tests/ritmo.test.js`).
 - **Afinidade:** escolhida uma vez, na lição 1 do Corrompido (`AffinityScene`): `sombras`, `luz`, `chamas`, `gelo`, `relampago`, `vento`.
   Cada uma dá um **poder** na batalha (`data/powers.js`, ação "Poder"; gasta foco, Defender devolve). `CONTROL` por classe
   (`controlOf`) dosa o dano e a duração dos efeitos; `maxFocusOf` sobe com a classe.
 - O núcleo aproveita só uma fração de cada sombra (`EFFICIENCY`: 1, .8, .6, .45, .3, .2): quanto mais refinado, mais difícil.
-- `REFINEMENTS` (pela classe atual): Ícor exigido (0, 1200, 3000, 6000, 15000) e, do Neutro em diante, um item de história
+- `REFINEMENTS` (pela classe atual): Ícor exigido (0, 1200, 3000, sem refino no Energizado, 15000) e, do Neutro em diante, um item de história
   (Cristal Ciano, Essência Branca, Coração Supremo). O **Selo Cinza** (Sombra Ancestral) ficou sem uso por ora.
 - O primeiro refino exige as **três missões dos Ecos** (`src/logic/quests.js`), agora sem guardas; o segundo exige as **três lições** (`LESSONS`).
   `logic/elderFlow.js` (`elderStep`) decide o que o velho faz; `wildsScript.elder` executa.

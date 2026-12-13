@@ -13,7 +13,7 @@ const core = (stage, raw = 0) => ({ stage, rawEnergy: raw, refinedEnergy: 0, aff
 
 describe('missões do refino', () => {
   it('cada classe do Neutro em diante cobra missões, e todas existem', () => {
-    for (const stage of ['neutro', 'energizado', 'puro']) {
+    for (const stage of ['neutro', 'puro']) {
       expect(SIDE_QUESTS_FOR[stage].length).toBeGreaterThanOrEqual(2);
       for (const id of SIDE_QUESTS_FOR[stage]) expect(SIDE_QUESTS[id]).toBeDefined();
     }
@@ -21,7 +21,6 @@ describe('missões do refino', () => {
 
   it('o pedido de Ícor ficou bem mais espaçado', () => {
     expect(REFINEMENTS.neutro.energy).toBeGreaterThanOrEqual(2000);
-    expect(REFINEMENTS.energizado.energy).toBeGreaterThanOrEqual(6000);
     expect(REFINEMENTS.puro.energy).toBeGreaterThanOrEqual(15000);
   });
 
@@ -39,7 +38,7 @@ describe('missões do refino', () => {
   });
 
   it('as missões da classe seguinte só valem depois do refino', () => {
-    expect(questsMissing(farm, core('energizado'))).toEqual(SIDE_QUESTS_FOR.energizado);
+    expect(questsMissing(farm, core('energizado'))).toEqual([]); // o Puro não se refina
     expect(questsMissing(farm, core('supremo'))).toEqual([]);
     expect(CORE_STAGES.includes('puro')).toBe(true);
   });

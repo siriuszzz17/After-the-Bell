@@ -54,14 +54,14 @@ describe('harder and harder', () => {
     expect(isFreeRefinement(createCore())).toBe(true);
     expect(isFreeRefinement({ ...createCore(), stage: 'corrompido' })).toBe(false);
     expect(isFreeRefinement({ ...createCore(), stage: 'neutro' })).toBe(false);
-    const needs = CORE_STAGES.slice(2, -1).map((s) => REFINEMENTS[s].energy);
+    const needs = ['neutro', 'puro'].map((s) => REFINEMENTS[s].energy);
     expect(needs[0]).toBe(3000);
     for (let i = 1; i < needs.length; i++) expect(needs[i]).toBeGreaterThan(needs[i - 1] * 1.5);
     expect(REFINEMENTS.supremo).toBeUndefined();
   });
 
   it('asks for a story item from the third refinement on', () => {
-    for (const stage of CORE_STAGES.slice(2, -1)) expect(Object.keys(REFINEMENTS[stage].items).length).toBe(1);
+    for (const stage of ['neutro', 'puro']) expect(Object.keys(REFINEMENTS[stage].items).length).toBe(1);
   });
 
   it('never asks for items before the Neutral core', () => {

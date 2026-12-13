@@ -58,6 +58,7 @@ export class InventoryScene extends Phaser.Scene {
     // o que falta para o próximo refino
     text(BOX.x + 30, 266, view.last ? 'Último núcleo' : 'Próximo refino', '22px', TEXT.gold);
     if (view.last) text(BOX.x + 30, 298, 'Nada mais a refinar.', '21px', TEXT.dim);
+    if (view.note) text(BOX.x + 30, 298, view.note, '21px', TEXT.dim);
     view.requirements.forEach((req, i) => {
       const y = 298 + i * 30;
       g.fillStyle(PAL.void).fillRect(BOX.x + 30, y + 4, 16, 16).fillStyle(req.done ? PAL.mint : PAL.mid).fillRect(BOX.x + 32, y + 6, 12, 12);

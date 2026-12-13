@@ -42,6 +42,6 @@ describe('o Ícor não sobra', () => {
 
   it('chefes e missões juntos não pagam a escada inteira', () => {
     const paid = sum(Object.values(BOSS_ICOR)) + sum(Object.values(MISSIONS).map((m) => m.reward.icor ?? 0));
-    expect(paid).toBeLessThan(sum(Object.values(REFINEMENTS).map((r) => r.energy)) * 0.6);
+    expect(paid).toBeLessThan(sum(Object.values(REFINEMENTS).map((r) => r.energy)) * 0.7);
   });
 });

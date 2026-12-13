@@ -32,7 +32,7 @@ export const REFINEMENTS = {
   quebrado: { energy: 0, free: true, items: {} },
   corrompido: { energy: 1200, items: {} },
   neutro: { energy: 3000, items: { 'cristal-ciano': 1 } },
-  energizado: { energy: 6000, items: { 'essencia-branca': 1 } },
+  // o Puro não se refina: só vem no cativeiro (scenes/sagaScript.awakenHero), junto com o cabelo branco
   puro: { energy: 15000, items: { 'coracao-supremo': 1 } },
 };
 
