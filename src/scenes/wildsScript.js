@@ -99,14 +99,16 @@ export const wildsScript = {
     const rolled = rewardFor(enemy, core, Math.random, tierOf(this.mapId));
     // guardiões pagam Ícor inteiro além do que a sombra rende (logic/icor.js)
     const bonus = BOSS_ICOR[spot.enemy] ?? 0;
-    const reward = { ...rolled, energy: rolled.energy + bonus };
+    // acalmar em vez de se alimentar: metade do Ícor, e a sombra descansa (logic/memories.js)
+    const calm = this.story.mercy && !bonus;
+    const reward = { ...rolled, energy: (calm ? Math.floor(rolled.energy / 2) : rolled.energy) + bonus };
     let next = absorbEnergy(core, reward.energy);
     for (const item of reward.items) next = addItem(next, item);
     this.registry.set('core', next);
     const down = spot.once ? completeEvent(this.story, `${spot.id}-down`) : { ...this.story, defeated: [...this.story.defeated, spot.id] };
     // As caçadas das missões contam as sombras derrubadas depois que a farm abriu.
     const story = this.story.farmOpen ? { ...down, kills: { ...down.kills, [spot.enemy]: (down.kills?.[spot.enemy] ?? 0) + 1 } } : down;
-    this.setStory(story);
+    this.setStory(calm ? { ...story, spared: (story.spared ?? 0) + 1 } : story);
     audio.play('icor', { delay: 0.4 });
     const monster = this.monsters.get(spot.monster);
     if (monster) {

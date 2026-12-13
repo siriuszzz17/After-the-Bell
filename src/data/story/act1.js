@@ -1,4 +1,5 @@
 // Atos 1 a 3: os três detalhes da manhã, a chamada cortada, as primeiras pistas, a assembleia e o primeiro que vira.
+import { forgot } from '../../logic/memories.js';
 import { alvaro, ask, chose, cida, emy, eu, fight, helena, jonas, mae, narra, nobilis, orlando, say, velho, when, zack } from './talk.js';
 
 export const ACT1 = [
@@ -103,6 +104,15 @@ export const ACT1 = [
         velho('{serio}Sombra leva gente, menino. Sempre levou. Guarda os óculos se quiser. Não vai fazer bem.'),
       ),
     ],
+  },
+  // o que cada classe leva aparece só como um tropeço: o jogo não avisa antes
+  {
+    id: 'sem-cafe', map: ['kitchen', 'livingroom'], when: (s, core) => s.dayTwo && forgot(s, core, 'cafe'),
+    steps: [say(narra('Sobrou café no bule. Você prova e não sabe dizer se é bom ou ruim. Antes você sabia.'))],
+  },
+  {
+    id: 'sem-caminho', map: 'street', when: (s, core) => s.dayTwo && forgot(s, core, 'caminho'),
+    steps: [say(narra('Na esquina você para. Por um momento, não sabe para que lado fica a escola.'))],
   },
   {
     id: 'sorte', map: 'square', when: (s) => s.ch4Done && !s.awakened,

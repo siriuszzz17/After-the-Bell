@@ -12,7 +12,7 @@ export function rollCall(story) {
     call('Dra. Helena', 'Inês', true),
     call('Bia', 'Pedro', true),
     call('Caio', 'Bolinha', alive('caio')),
-    call('Vera', 'Júlia', done(story, 'vera-salva')),
+    call('Vera', 'Júlia', story.choices?.vera === 'proteger'),
     call('Cláudio', 'Renan', story.choices?.['pai-fica'] === 'fica'),
     call('Zack', 'Davi', story.choices?.['zack-volta'] !== 'nao'),
     call('Marta', 'Antônio', story.choices?.marta === 'proteger' && alive('marta')),
