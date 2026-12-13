@@ -1,3 +1,4 @@
+import { STORY_INTERACTIONS } from './story/maps.js';
 import { SPOT_INTERACTIONS } from './spellSpots.js';
 import { CHAPTER_INTERACTIONS, CHAPTER_TALKS } from './chapter.js';
 import { FINALE_TALKS, MOM_ENDING } from './finale.js';
@@ -473,7 +474,7 @@ export const ELDER_CRYSTAL = [
   velho('{serio}Então escute a pior parte. {preocupado}Nada que a fenda deixa por aí é de graça. {raiva}Isso é um empréstimo.'),
   eu('{susto}De quem?'),
   velho('{preocupado}Não sei. {medo}Nunca vi esse rosto. {serio}Só sei que quem empresta assim cobra de um jeito que a gente não escolhe.'),
-  velho('{serio}Mas o cristal é verdadeiro. Com ele e com Ícor bastante, o Neutro vira Energizado. {preocupado}Só não use por pressa.'),
+  velho('{serio}Mas o cristal é verdadeiro. Um núcleo Neutro, com ele e Ícor bastante, vira Energizado. {preocupado}Só não use por pressa.'),
 ];
 
 export const ELDER_READY = [
@@ -510,16 +511,12 @@ export const ELDER_LESSONS = {
     velho('{susto}Ciano, com raios negros. Você ficou rápido. {preocupado}Cuidado: rápido demais atrai quem caça.'),
     velho('{serio}Terceira lição: a fenda fala mais alto para quem é rápido. {preocupado}Quanto mais Ícor, mais ela sussurra. {serio}Aprenda a não responder.'),
   ],
-  puro: [
-    velho('{susto}Branco. Há décadas não via um. {neutro}O cabelo e os olhos mudam quando o núcleo fica assim. {sorriso}Não se assuste.'),
-    velho('{serio}Quarta lição: o que é puro também pode ser quebrado. {triste}Só que dói mais.'),
-  ],
   supremo: [
     velho('{triste}Eu não tenho mais nada a ensinar. {sorriso}Você agora sabe mais do que eu.'),
   ],
 };
 
-// Depois do refino que fecha o Núcleo Corrompido: ele manda o herói para casa.
+// Fechadas as três lições do Corrompido, ele manda o herói para casa.
 export const ELDER_SEND_HOME = [
   velho('{preocupado}Espere. Antes de ir.'),
   velho('{susto}A fenda acabou de pulsar, e não foi para mim. {medo}Foi para a cidade. {serio}Algo lá embaixo acordou ou foi acordado.'),
@@ -570,7 +567,7 @@ export const LESSON_CONTROL = [
 ];
 export const LESSON_CONTROL_DONE = [
   velho('{feliz}Isso. Você já não luta contra o núcleo. {sorriso}Luta com ele.'),
-  velho('{sorriso}Falta só o ritual. O último do Corrompido. {neutro}Quando estiver pronto, fale comigo.'),
+  velho('{sorriso}O Neutro não vem hoje. {serio}Ele pede Ícor que você ainda não tem e um corpo que aguente. {neutro}Um dia você volta por ele.'),
 ];
 export const LESSON_CONTROL_LOST = [
   velho('{preocupado}Calma. A sombra amarrada se desfez. {sorriso}Ninguém se perdeu. Respire entre um poder e outro, e tente de novo.'),
@@ -580,9 +577,10 @@ export const elderIdle = (name) => [
   velho(`{neutro}Seu núcleo é ${name}. {triste}Fique perto do que ainda te lembra de quem você é.`),
 ];
 export const CORE_UP = (name) => [narra(`Seu núcleo agora é ${name}.`)];
-export const PURE_CHANGE = [
-  narra('O cabelo se solta e embranquece, como se a luz tivesse atravessado cada fio.'),
-  narra('Quando você abre os olhos, eles queimam num vermelho que não é seu.'),
+// No Energizado o velho para: o Branco não se ensina (vem no cativeiro).
+export const ELDER_NO_WHITE = [
+  velho('{neutro}Ciano. É até onde eu sei levar alguém.'),
+  velho('{preocupado}Depois disso vem o Branco. {triste}Eu nunca vi ninguém chegar lá por querer.'),
 ];
 
 // O que a vitória sobre uma sombra rende.
@@ -727,7 +725,7 @@ export const LIMBO_BACK = 'O ar volta de uma vez. O coração aos poucos desacel
   };
 }
 
-Object.assign(INTERACTIONS, SHELTER_INTERACTIONS, STONE_INTERACTIONS, SAGA_INTERACTIONS, DUNGEON_INTERACTIONS, NORTH_INTERACTIONS, MISSION_INTERACTIONS);
+Object.assign(INTERACTIONS, SHELTER_INTERACTIONS, STONE_INTERACTIONS, SAGA_INTERACTIONS, DUNGEON_INTERACTIONS, NORTH_INTERACTIONS, MISSION_INTERACTIONS, STORY_INTERACTIONS);
 Object.assign(TALKS, DUNGEON_TALKS);
 TALKS.STONE_RISEN = STONE_RISEN;
 TALKS.BETRAYAL_CALL = BETRAYAL_CALL;
@@ -738,7 +736,7 @@ TALKS.BADALO_ASK = BADALO_ASK;
 {
   const sofaBefore = INTERACTIONS.sofaMom;
   INTERACTIONS.sofaMom = (story) => {
-    if (story.ending === 'abrir') return { lines: MOM_ENDING.abrir };
+    if (['abrir', 'vigia', 'velho', 'cozinha'].includes(story.ending)) return { lines: MOM_ENDING[story.ending] };
     if (story.ch4Done && !story.momWoke) return { lines: MOM_WAKE, set: { momWoke: true } };
     return sofaBefore(story);
   };

@@ -1,3 +1,4 @@
+import { STORY_MAPS } from './story/maps.js';
 import { REGION_MAPS } from './saga.js';
 import { DUNGEON_MAPS, linkPassages } from './dungeons.js';
 import { createMap } from '../logic/map.js';
@@ -255,4 +256,5 @@ export const MAPS = {
 };
 
 // As passagens das masmorras e das zonas da fenda: cada uma sabe aonde leva.
+Object.assign(MAPS, STORY_MAPS);
 linkPassages(MAPS);

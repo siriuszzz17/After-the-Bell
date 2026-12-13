@@ -19,6 +19,7 @@ import { audio } from '../audio/index.js';
 
 const STEP = 1 / 60;
 const HINT = 'A/D andar · W ou Espaço pular (2x) · J ou E golpear · K ou Shift esquivar · 1-7 técnicas';
+const PAUSE_HINT = ' · Esc pausa';
 const SOUND = { swing: 'wave', jump: 'poof', dash: 'poof', hit: 'hitFoe', hurt: 'hitHero', cast: 'charge', shock: 'thud', phase: 'shadowRise', tell: 'alert', block: 'guard' };
 const ALLY_SHOT = { affinity: 'luz', color: 0x8fd0ff, light: 0xffffff };
 const PHASE = SKILLS.find((s) => s.id === 'eclipse'); // o chefe muda de fase num sol negro
@@ -73,7 +74,7 @@ export class ArenaScene extends Phaser.Scene {
     this.bossGhost = null;
     this.hotbar = createHotbar(this, { skills: this.logic.skills, onSkill: (n) => { this.pressed.skill = n; }, depth: 12 });
     const flee = foe?.canFlee ? ' · F fugir' : '';
-    const hint = this.add.text(320, 64, (this.logic.skills.length ? HINT : HINT.replace(' · 1-7 técnicas', '')) + flee, { fontFamily: FONT, fontSize: '16px', color: TEXT.dim, stroke: '#0b0612', strokeThickness: 3 }).setOrigin(0.5).setDepth(11);
+    const hint = this.add.text(320, 64, (this.logic.skills.length ? HINT : HINT.replace(' · 1-7 técnicas', '')) + flee + PAUSE_HINT, { fontFamily: FONT, fontSize: '16px', color: TEXT.dim, stroke: '#0b0612', strokeThickness: 3 }).setOrigin(0.5).setDepth(11);
     this.time.delayedCall(6000, () => this.tweens.add({ targets: hint, alpha: 0, duration: 800 }));
 
     this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,A,D,W,S,J,E');
@@ -87,7 +88,15 @@ export class ArenaScene extends Phaser.Scene {
       const skill = code === K.R ? 6 : [K.ONE, K.TWO, K.THREE, K.FOUR, K.FIVE, K.SIX, K.SEVEN].indexOf(code);
       if (skill >= 0) this.pressed.skill = skill;
       if (code === K.F && this.foe?.canFlee && !this.ended) this.flee();
+      if (code === K.ESC) this.pause();
     });
+    // tecla solta com a luta parada não pode ficar presa quando ela volta
+    const release = () => {
+      this.input.keyboard.resetKeys();
+      this.pressed = {};
+    };
+    this.events.on('resume', release);
+    this.events.once('shutdown', () => this.events.off('resume', release));
     this.input.on('pointerdown', (_, over) => { if (!over.length) this.pressed.click = true; });
     if (window.matchMedia('(pointer: coarse)').matches) this.touchButtons();
     audio.play('battleStart');
@@ -149,6 +158,15 @@ export class ArenaScene extends Phaser.Scene {
     button(590, 370, 'Pulo', () => { this.pressed.jump = true; });
     button(530, 385, 'Esq', () => { this.pressed.dash = true; });
     if (this.foe?.canFlee) button(46, 385, 'Fugir', () => this.flee());
+  }
+
+  // O menu de pausa (Esc ou o botão Menu) congela a luta inteira, inclusive golpes e tempos.
+  pause() {
+    if (this.scene.isActive('limbo')) return;
+    audio.play('menuSelect');
+    this.scene.launch('pause', { from: this.scene.get('map'), fight: true });
+    this.scene.bringToTop('pause');
+    this.scene.pause();
   }
 
   read() {

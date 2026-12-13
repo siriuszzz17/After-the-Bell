@@ -1,7 +1,5 @@
-import { GENERATED } from '../data/dungeons.js';
 import { isWalkable } from './map.js';
 import { DIRECTIONS } from './player.js';
-import { BELLS } from './saga.js';
 
 const same = (a, b) => a.x === b.x && a.y === b.y;
 const offset = ({ x, y }, { dx, dy }, sign = 1) => ({ x: x + dx * sign, y: y + dy * sign });
@@ -38,6 +36,9 @@ export function stepParty(party, leaderBefore) {
   });
 }
 
+// Quem anda com o herói: quem não deixou o Zack voltar segue só com a Emy.
+export const companionsOf = (story) => (story.choices?.['zack-volta'] === 'nao' ? ['emy'] : ['zack', 'emy']).map((id) => ({ id }));
+
 // Onde a companhia tem papel: nas visitas do capítulo 2 e nas buscas do capítulo 4.
 const VISITS = new Set(['kitchen', 'livingroom', 'street', 'zackhouse', 'emyhouse', 'square', 'clocktower']);
 const SEARCH = new Set(['avenue', 'market', 'clinic', 'forest']);
@@ -45,6 +46,8 @@ const SEARCH = new Set(['avenue', 'market', 'clinic', 'forest']);
 // Quando Zack e Emy andam atrás do herói: só onde a cena precisa deles.
 export function partyFollows(story, mapId) {
   if (story.seen.includes('regroup') && !story.night && !story.dayTwo) return true; // a fuga e a volta para casa
+  // No Vazio ele anda sozinho: mandou o Zack embora e só volta a ter companhia depois do caderno.
+  if (story.seen.includes('beat:voce-nao-serve') && !story.seen.includes('beat:caderno-lido')) return false;
   if (mapId === 'bellhall') return Boolean(story.nobilisBack && !story.ending); // o confronto no Salão
   if (story.ch4Open && !story.ch4Rescued) return SEARCH.has(mapId);
   return Boolean(story.reunited && !story.farmOpen && VISITS.has(mapId));

@@ -1,6 +1,7 @@
 // Parte 2: o Salão do Sino e os três finais. Nobilis é um vilão de máscara: o nome verdadeiro dele fica escondido
 // (o sino engole a palavra) e o rosto só o herói vê. Só texto e dados; as cenas ficam em scenes/finalScript.js.
 import { choiceOf } from '../logic/moons.js';
+import { canMorning, canVigil, rollCall } from '../logic/endings.js';
 
 const eu = (text) => ({ speaker: 'Você', text });
 const zack = (text) => ({ speaker: 'Zack', text });
@@ -8,6 +9,7 @@ const emy = (text) => ({ speaker: 'Emy', text });
 const mae = (text) => ({ speaker: 'Mãe', text });
 const nobilis = (text) => ({ speaker: 'Nobilis', text });
 const narra = (text) => ({ text });
+const vera = (text) => ({ speaker: 'Vera', text });
 
 // Quantos laços o herói criou: cada decisão de confiança do capítulo 4 conta um.
 export const bondsOf = (story) =>
@@ -64,11 +66,13 @@ export const BELL_FALL = [
 
 export const FINAL_PROMPT = 'O que você faz com a fenda?';
 export const FINAL_CHOICES = (story) => [
-  { label: 'Selar a fenda com o próprio Ícor', value: 'selar' },
-  { label: 'Abrir a porta de vez', value: 'abrir' },
-  ...(bondsOf(story) >= BONDS_NEEDED ? [{ label: 'Chamar todos pelo fio vermelho', value: 'lacos' }] : []),
+  ...(canMorning(story) ? [{ label: 'Fazer a chamada inteira', value: 'manha' }] : []),
+  { label: 'Selar sozinho, com o próprio nome', value: 'selar' },
+  { label: 'Abrir a fenda com Nobilis e buscar os seus', value: 'abrir' },
+  ...(bondsOf(story) >= BONDS_NEEDED ? [{ label: 'Dividir o preço com Zack e Emy', value: 'lacos' }] : []),
+  ...(canVigil(story) ? [{ label: 'Terminar o serviço da Vera', value: 'vigia' }] : []),
 ];
-export const LOCKED_HINT = 'Há uma terceira porta, mas ela só se abre para quem criou laços: mostrar o que se esconde, dar o que falta, cumprir o que se promete.';
+export const LOCKED_HINT = 'Há outra porta, mas ela só se abre para quem criou laços: mostrar o que se esconde, dar o que falta, cumprir o que se promete.';
 
 // ---- os finais ----
 export const ENDING_SEAL = [
@@ -83,7 +87,7 @@ export const ENDING_OPEN = [
   narra('O herói empurra. O sino toca, e toca, e a fenda se escancara como um bocejo do mundo.'),
   nobilis('{sorriso}Obrigado. De verdade.'),
   narra('Nobilis levanta a máscara do chão, encaixa as duas metades no rosto e sorri. O sorriso pintado volta a ser o único.'),
-  narra('Lá fora, as sombras ficam de pé. Os que dormem continuam dormindo.'),
+  narra('Lá fora, as sombras ficam de pé. Só a sua mãe abre os olhos, inteira.'),
 ];
 export const ENDING_THREAD = [
   eu('{serio}Zack. Emy. Eu preciso de vocês.'),
@@ -98,10 +102,44 @@ export const ENDING_THREAD = [
 ];
 
 export const EPILOGUE = {
-  selar: ['A fenda fechou.', 'O herói perdeu o Ícor, mas não os amigos.', 'Numa manhã comum, o sino da escola bate.', 'Tudo é calmo. Tudo é reconhecível.'],
-  abrir: ['A fenda não fechou.', 'As sombras ocupam a cidade, uma casa de cada vez.', 'O herói olha para o céu. Atrás da rachadura, a mesma boca.', 'A manhã não voltou.'],
+  selar: ['A fenda fechou.', 'A mãe acordou e encontrou um rapaz na sala.', '"Aceita um café? Eu faço com sal."', 'Ele faz careta e bebe tudo.'],
+  manha: ['A fenda fechou.', 'Na cozinha, o café com sal. "É meio ruim."', '"Você sempre achou. E bebia tudo."', 'Na geladeira, o desenho. "Tá certo."'],
+  vigia: ['A cidade ficou segura.', 'Você limpa a espada ao lado de um sofá vazio.', 'Você cochila. A mão com o sininho começa a cair.'],
+  velho: ['Anos depois, um velho sem nome mora onde a fenda ficava.', 'Ele ensina quem aparece.', 'Uma criança pergunta como ele se chama.', 'Ele ri, e não sabe de quê.'],
+  cozinha: ['Uma sombra senta à mesa toda manhã.', 'A mãe põe uma xícara na frente dela, porque sim.', 'Ela nunca bebe.'],
+  abrir: ['A fenda não fechou.', 'A sua mãe voltou, inteira.', 'Pela janela, a praça repete o último hábito.', 'Ela fecha a cortina e pergunta se você quer mais café.'],
   lacos: ['A fenda fechou.', 'O fio vermelho continua nas mãos de quem se ajudou.', 'O herói guardou o núcleo, e uma máscara partida, que ninguém jamais reclamou.', 'O nome verdadeiro dele? O sino ainda guarda.'],
 };
+
+// Cada um diz o nome que trouxe. Onde falta um, fica o silêncio.
+export const rollCallLines = (story) => [
+  narra('A fenda só fecha com a lista lida. O sétimo sino é gente dizendo nomes.'),
+  ...rollCall(story).map((n) => (n.said ? { speaker: n.who, text: `{serio}${n.name}.` } : narra('...'))),
+  emy('{preocupado}"Mãe. Zack. Emy." Essa letra é sua. Eu leio por você.'),
+];
+const PRESENT = [
+  mae('{serio}Gabriel Lacerda.'),
+  narra('Você não sabe que é você.'),
+  mae('{sorriso}Biel. A gente respondia presente. Responde.'),
+  eu('{sorriso}Presente.'),
+];
+export const ENDING_MORNING = [
+  eu('{serio}Eu não faço isso sozinho.'),
+  ...PRESENT,
+  narra('A fenda fecha. Quem dorme acorda. Algumas sombras voltam a ter rosto.'),
+];
+export const ENDING_VIGIL = [
+  vera('{neutro}Ninguém dorme deitado. Nunca mais.'),
+  narra('Você pega um sininho de mão. A cidade fica segura e sem camas.'),
+];
+export const ENDING_OLD = [
+  eu('{serio}Eu sei o que isso custa.'),
+  narra('O Ícor que você comeu é grande demais para caber no sino. Ele fica em você, e leva o resto.'),
+];
+export const ENDING_KITCHEN = [
+  eu('{neutro}Eu não tenho medo.'),
+  narra('Sem medo e sem a voz de quem chamava, não sobra nada que segure. O Ícor sobe, e não há quem responda.'),
+];
 
 export const END_CARD = 'FIM';
 export const END_CREDITS = 'After the Bell';
@@ -109,12 +147,21 @@ export const END_CREDITS = 'After the Bell';
 // A mãe, na sala, no dia seguinte: depende de como acabou.
 export const MOM_ENDING = {
   selar: [
-    narra('Domingo de manhã. O cheiro de café vem da cozinha.'),
-    mae('{sorriso}Bom dia, filho. {preocupado}Você está com cara de quem não dormiu.'),
-    eu('{sorriso}Eu... acho que dormi o suficiente.'),
-    mae('{sorriso}Tem pão. Senta.'),
-    narra('A fenda sumiu do céu. Uma cicatriz fina, quase invisível, ainda corta as nuvens. Mas hoje o sino bate só para chamar para a aula.'),
+    narra('Domingo de manhã. A sua mãe acordou e encontra um rapaz sentado na sala.'),
+    mae('{preocupado}Desculpa, eu tenho a impressão de que te conheço.'),
+    eu('{triste}Acho que não.'),
+    mae('{sorriso}Aceita um café? Eu faço com sal. A minha mãe fazia assim.'),
+    narra('Você aceita, faz careta e bebe tudo. Ela ri sem saber por quê.'),
   ],
+  manha: [
+    mae('{sorriso}Senta. Eu vou te contar como você era.'),
+    eu('{sorriso}Desde o começo?'),
+    mae('{feliz}Desde o café que você fingia gostar.'),
+    narra('Alguém bate na porta.'),
+  ],
+  vigia: [narra('O sofá está vazio. A manta, dobrada. Você não se senta.')],
+  velho: [narra('A casa está igual. Ninguém ali sabe o seu nome, nem você.')],
+  cozinha: [mae('{triste}Eu fiz o café. Está na sua frente.'), narra('A xícara esfria.')],
   lacos: [
     mae('{preocupado}Eu sonhei com um fio vermelho, e com você puxando ele. {sorriso}Eu segurei.'),
     eu('{triste}Eu sei. {sorriso}Eu senti.'),
@@ -123,9 +170,9 @@ export const MOM_ENDING = {
     narra('A mãe sorri. O café esfria na mesa, porque os dois têm muita coisa para falar.'),
   ],
   abrir: [
-    narra('A mãe continua no sofá. O fio de Ícor sobre a cabeça dela agora sobe sem parar.'),
-    eu('{triste}Eu acordo você. {choro}Eu prometo. Eu só preciso... {triste}de mais tempo.'),
-    narra('Ninguém responde. Lá fora, um sino bate sozinho.'),
+    mae('{sorriso}Bom dia, Biel. Eu fiz o seu café.'),
+    narra('Ela se lembra de tudo. Pela janela, as sombras de quem você conhecia repetem o último hábito.'),
+    mae('{neutro}Fecha a cortina, filho. Quer mais um pouco?'),
   ],
 };
 

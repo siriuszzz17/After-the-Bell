@@ -57,6 +57,12 @@ const narra = (text) => ({ text });
 const guardian = (id, name, hp, atk, intro, extra = {}) => {
   ENEMIES[`guardiao-${id}`] = { name, kind: 'shadow', hp, atk, canFlee: false, retry: true, traits: ['carga'], frames: frames('foe-ancestral'), scale: 1.8, energy: [20, 40], intro, ...extra };
 };
+// sombras das cenas da história (data/story)
+for (const [id, name, hp, atk, intro] of [
+  ['sombra-alcides', 'Sombra entre as Macas', 70, 9, 'Ela anda devagar entre os colchões, como quem passa conferindo a turma.'],
+  ['sombra-portao', 'O que os Sinos Chamaram', 110, 12, 'Os sininhos lá fora param um por um. Alguma coisa vem atender.'],
+]) ENEMIES[id] = { name, kind: 'shadow', hp, atk, canFlee: false, retry: true, traits: [], frames: frames('foe-ancestral'), scale: 1.5, energy: [20, 40], intro: [narra(intro)] };
+
 guardian('hospital', 'O Maqueiro', 100, 12, [narra('Uma maca vem rolando pelo corredor sozinha. Em cima dela, alguma coisa se senta.'), narra('Tem braços de quem carregou gente a vida inteira. Agora carrega só a sombra.')]);
 guardian('metro', 'O Bilheteiro', 110, 12, [narra('A catraca gira. Atrás do vidro da bilheteria, uma carapaça se mexe e bate três vezes no balcão.'), narra('"Passagem", ela pede, com a voz de todos que passaram por aqui.')], { traits: ['carapaca'] });
 guardian('dam', 'O Comporteiro', 120, 13, [narra('A comporta range. Quem a guarda é feito de ferrugem e de água parada.'), narra('Ele não quer que nada passe. Nem a água, nem você.')]);

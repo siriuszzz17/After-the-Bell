@@ -1,3 +1,4 @@
+import { beatGoal } from './beats.js';
 import { sagaObjective } from './saga.js';
 import { createSurvival, deposit } from './survival.js';
 import { ITEM_NAMES, missingForRefinement, REFINEMENTS } from '../systems/CoreSystem.js';
@@ -49,6 +50,9 @@ export function createStoryState() {
     bells: [], // sinos restaurados no ato 3
     awakened: false, // passou pelo cativeiro
     choices: {}, // as decisões do jogador (insulina, cartão, Bolinha e o final)
+    mercy: false, // acalmar sombras em vez de se alimentar delas
+    spared: 0,
+    given: [], // lembranças entregues no cativeiro
     ending: null, // 'selar' | 'abrir' | 'lacos': o final que o jogador escolheu
     defeated: [], // sombras derrubadas nesta visita aos Campos
     kills: {}, // sombras derrubadas desde que a farm abriu, por tipo (missões de caça)
@@ -155,6 +159,8 @@ function dayTwoObjective(story, core, mapId) {
   // Antes de conhecer o velho ninguém sabe o que há no peito: é a investigação da manhã.
   if (!story.metElder) return ['wilds', 'elderhouse'].includes(mapId) ? 'Procure quem mora perto da fenda' : searchObjective(story);
   // A saga dos sinos manda; uma missão de refino em aberto vem junto.
+  const scene = beatGoal(story, core);
+  if (story.nobilisBack && scene) return [scene, story.awakened ? '' : refineGoal(story, core, mapId)].filter(Boolean).join(' · ');
   if (story.nobilisBack) return [sagaObjective(story, core), story.awakened ? '' : refineGoal(story, core, mapId)].filter(Boolean).join(' · ');
   if (story.plazaDefended && !story.ch4Done) return ch4Objective(story, mapId);
   const goal = refineGoal(story, core, mapId);
@@ -171,6 +177,7 @@ function refineGoal(story, core, mapId) {
   const lesson = nextLesson(story, core);
   if (lesson) return LESSON_GOALS[lesson];
   if (plan.free) return 'Volte ao velho para refinar o núcleo';
+  if (core.stage === 'corrompido' && !story.farmOpen) return 'Volte ao velho'; // ele vai mandar o herói para casa
   const pending = questsMissing(story, core);
   if (pending.length) return `Missão: ${questLabel(story, pending[0])}`;
   if (missing.energy > 0) return `Derrote sombras (Ícor ${core.rawEnergy}/${plan.energy})`;

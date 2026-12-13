@@ -38,7 +38,7 @@ Todo o texto do jogo é em português do Brasil.
 12. **Segundo dia (investigação):** a mãe tem febre → água na geladeira → cuidar dela → rádio na TV → a vizinha da casa azul conta do homem a oeste (`momFever`, `hasWater`, `momTended`, `heardRadio`, `heardOfElder`). Na rua, uma sombra passa e o herói não consegue fazer nada (`FIRST_TRY`). Só então abre a saída para os Campos.
 12b. **O velho e o primeiro treino:** ele dá o nome ao núcleo e ao Ícor, ensina a soltar (canalização) e solta a Sombra Amarrada (`treino-onda`, `elderStep` → `firstTraining`). **Só depois disso há combate e poder.**
 13. **Campos:** mapa aberto, poucas sombras escondidas, três **Ecos da Fenda** e a casa do velho.
-14. **Refino grátis (Quebrado e Corrompido):** sem farm. Quebrado→Corrompido pede só os 3 Ecos; o Corrompido tem **três lições** do velho
+14. **Refino do Quebrado (grátis):** pede só os 3 Ecos. O Corrompido tem **três lições** do velho
     (**escolher a afinidade**, **forjar a espada** dela numa cutscene, controlar numa sombra amarrada) e o ritual que fecha a classe. Os Campos não têm sombras até a farm abrir.
 15. **A volta (capítulo 2):** o velho manda o herói para casa (passaram 3 dias). Reencontro com Zack e Emy na sala, casa do Zack (Davi e o
     homem do telhado), casa da Emy (caderno da Vó Nina), **Praça do Relógio** (Seu Tomás), torre do relógio (o pêndulo preso; cada afinidade
@@ -68,9 +68,17 @@ Todo o texto do jogo é em português do Brasil.
     **Selar** (o herói gasta o Ícor, núcleo volta a Quebrado, a mãe acorda), **Abrir** (final ruim: a fenda se escancara) e **Laços** (final verdadeiro, só com 2 ou mais decisões de confiança do capítulo 4:
     mostrar o cartão, dar a insulina à Lia, prometer o Bolinha). Depois do FIM o jogo volta à sala de casa (`ending`, evento `ending-mom`) e segue livre. Zack e Emy entram no Salão.
 
+## História nova (`story.md` do autor)
+
+- **Cenas em dados** (`data/story/*`, `logic/beats.js`, `scenes/beatScript.js`, `tests/story.test.js`): cada cena tem lugar, condição (`when`), objetivo (`goal`) e passos (`say`, `show`, `ask`, `fight`, `run`, `when`). Dispara ao entrar, ao andar ou ao falar (`talk`), uma vez (`seen: beat:<id>`).
+- **Ato 4 (Vigias)** vem depois de `nobilisBack` e antes do 1º sino (mapa `quarter`). **Atos 7 e 8** vêm depois do despertar (mapa `vila`); o arco do Salão pede `beat:clara`.
+- **Lembranças** (`logic/memories.js`): uma por classe, mais as entregues no cativeiro. O diário (`N`) mostra o caderno, as coisas caídas ("Pessoas" depois da confissão) e o que foi esquecido; `C` liga o acalmar (metade do Ícor, `spared`).
+- **Finais** (`logic/endings.js`): chamada de nomes antes da escolha; `manha`, `selar`, `abrir`, `lacos`, `vigia`, e os forçados `velho` e `cozinha`.
+- Quadros das cenas novas em `graphics/storyArt.js`. Atalhos: `vigias`, `marta`, `vazio`, `vila`.
+
 ## Mundo grande (branch `mundo-grande`, aguarda teste)
 
-- **Ícor sem farm** (`logic/icor.js`): `TIER` por mapa (cidade 1 a Catedral 5) multiplica o que cada sombra rende; missões, chefes (`BOSS_ICOR`) e Ecos Perdidos pagam Ícor inteiro (`grant`). Refino: Neutro 2000, Energizado 6000, Puro 15000.
+- **Ícor sem farm** (`logic/icor.js`): `TIER` por mapa (cidade 1 a Catedral 3) multiplica o que cada sombra rende; missões, chefes (`BOSS_ICOR`) e Ecos Perdidos pagam Ícor sem o desconto da eficiência (`grant`). Refino pela classe atual: Corrompido 1200, Neutro 3000, Energizado 6000, Puro 15000.
 - **Masmorras** (`logic/dungeon.js` gera por semente, sempre conexo; `data/dungeons.js` monta): cada sino tem três alas (`hospital`, `hospital-2`, `hospital-3`): três fios vermelhos (memórias), o guardião da Ala 2 tranca a descida, o selo da Ala 3 só abre com as três memórias e o chefe fala antes. Passagens: objeto `passage` ligado por `linkPassages` em `data/maps.js`; porta com `need(story)`/`hint` também vale.
 - **Ambientação das áreas fundas** (`graphics/regionDetail.js`: versões do chão, coisas caídas, enfeites de parede, peças grandes e o que boia; `graphics/regionLayers.js` monta o mapa; `MapScene.drawRegion` assa tudo numa textura só; `tests/regionDetail.test.js`). Tema novo precisa de entrada em `DETAIL` e `WASH`.
 - **Sair de uma área funda:** `Esc` → "Voltar aos Campos" ou "Voltar à praça" (`logic/dungeonExit.js`), de qualquer andar.
@@ -91,7 +99,7 @@ Só então o arco abre o Salão: Nobilis (duas formas), o **Reflexo** e a decis�
 ## Arena: chefes em tempo real (estilo Terraria)
 
 Chefes não usam turnos. `logic/arena.js` (puro, passo fixo, testado em `tests/arena.test.js`) + `data/bosses.js` + `scenes/ArenaScene.js` + `scenes/heroRig.js` (herói): pulo duplo, esquiva com invulnerabilidade, golpe em três direções (para baixo quica),
-plataformas, aviso antes de cada ataque e segunda fase. Perder mostra "Levante." e repete a luta. Controles: A/D ou setas, W/Espaço pula, J/E/clique golpeia, K/Shift esquiva, 1-7 técnicas; no toque há botões extras. O Esc não sai da arena.
+plataformas, aviso antes de cada ataque e segunda fase. Perder mostra "Levante." e repete a luta. Controles: A/D ou setas, W/Espaço pula, J/E/clique golpeia, K/Shift esquiva, 1-7 técnicas; no toque há botões extras. `Esc` (ou o botão Menu) pausa a luta e abre o menu só com Continuar, Som e Voltar ao título (`logic/pauseMenu.js`).
 
 ### Chefes: pixel art esculpida
 
@@ -291,12 +299,12 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 - **As sombras do tutorial (a da escola e o guardião) não dão energia** (`energy: 0` em `data/aftermath.js`): só despertam o núcleo e caem.
 
 - O núcleo nasce **Quebrado** (primeiro monstro da escola) e só sobe de classe pelo **refino**, feito com o velho.
-- **Os dois primeiros refinos são grátis** (`REFINEMENTS[...].free`: sem energia nem item). A farm só existe do Neutro em diante.
+- **Só o primeiro refino é grátis** (`REFINEMENTS[...].free`). Fechadas as três lições, o velho manda o herói para casa ainda Corrompido (`sendHome`); o Neutro vem depois da farm (1200 de Ícor e a caçada `cacada-primeira`). Refinos: 1200, 3000 e 15000 (o Puro não se refina: só o cativeiro dá, e com ele o cabelo branco); chefes, missões, Ecos Perdidos e `TIER` pagam pouco de propósito (`tests/ritmo.test.js`).
 - **Afinidade:** escolhida uma vez, na lição 1 do Corrompido (`AffinityScene`): `sombras`, `luz`, `chamas`, `gelo`, `relampago`, `vento`.
   Cada uma dá um **poder** na batalha (`data/powers.js`, ação "Poder"; gasta foco, Defender devolve). `CONTROL` por classe
   (`controlOf`) dosa o dano e a duração dos efeitos; `maxFocusOf` sobe com a classe.
 - O núcleo aproveita só uma fração de cada sombra (`EFFICIENCY`: 1, .8, .6, .45, .3, .2): quanto mais refinado, mais difícil.
-- `REFINEMENTS`: Ícor exigido (0, 0, 3000, 8000, 20000) e, do Neutro em diante, um item de história
+- `REFINEMENTS` (pela classe atual): Ícor exigido (0, 1200, 3000, sem refino no Energizado, 15000) e, do Neutro em diante, um item de história
   (Cristal Ciano, Essência Branca, Coração Supremo). O **Selo Cinza** (Sombra Ancestral) ficou sem uso por ora.
 - O primeiro refino exige as **três missões dos Ecos** (`src/logic/quests.js`), agora sem guardas; o segundo exige as **três lições** (`LESSONS`).
   `logic/elderFlow.js` (`elderStep`) decide o que o velho faz; `wildsScript.elder` executa.
@@ -322,7 +330,7 @@ O refino é uma **missão secundária constante**: antes de Ícor e item, o velh
 - **Caçadas** (`kind: 'hunt'`) contam `story.kills[tipo]`, incrementado em `wildsScript.winAgainst` depois que `farmOpen`. Ex.: 10 Sombras Errantes e 4 Densas no Neutro.
 - **Recados** (`kind: 'seen'`) são conversas na praça (`RECADOS` e `recadoTalk` em `data/chapter.js`): Orlando→Helena, Bia→Seu Tomás, Helena→Orlando. Um libera o seguinte.
 - `elderStep` devolve `waitQuest` antes de `waitEnergy`; o objetivo mostra "Missão: ..." e o inventário lista cada missão com o progresso.
-- Ícor exigido: Neutro 3000, Energizado 8000, Puro 20000. Saves antigos começam com `kills: {}` e refazem as caçadas.
+- Saves antigos começam com `kills: {}` e refazem as caçadas.
 
 ## Limbo (15º golpe)
 

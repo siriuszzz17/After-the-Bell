@@ -1,7 +1,7 @@
 import {
   CORE_UP, DROP_LINES, ELDER_CRYSTAL, ELDER_FIRST, ELDER_LESSONS, ELDER_LOST, ELDER_READY, ELDER_SEND_HOME, elderGoHome, elderIdle,
   elderWaitEcho, elderWaitEnergy, elderWaitQuest, elderWaitItem, ITEM_HINTS, LESSON_CHOICE, LESSON_SWORD, LESSON_SWORD_DONE,
-  FIRST_TRAINING, FIRST_TRAINING_DONE, FIRST_TRAINING_DUMMY, FIRST_TRAINING_LOST, LESSON_CONTROL, LESSON_CONTROL_DONE, LESSON_CONTROL_LOST, lessonChosen, LOST_BATTLE, PURE_CHANGE, RITUAL_SHADOW, victoryLines,
+  FIRST_TRAINING, FIRST_TRAINING_DONE, FIRST_TRAINING_DUMMY, FIRST_TRAINING_LOST, LESSON_CONTROL, LESSON_CONTROL_DONE, LESSON_CONTROL_LOST, lessonChosen, LOST_BATTLE, ELDER_NO_WHITE, RITUAL_SHADOW, victoryLines,
 } from '../data/dialogues.js';
 import { enemyById, innerShadow } from '../data/enemies.js';
 import { isPure } from '../logic/appearance.js';
@@ -102,14 +102,16 @@ export const wildsScript = {
     const rolled = rewardFor(enemy, core, Math.random, tierOf(this.mapId));
     // guardiões pagam Ícor inteiro além do que a sombra rende (logic/icor.js)
     const bonus = BOSS_ICOR[spot.enemy] ?? 0;
-    const reward = { ...rolled, energy: rolled.energy + bonus };
+    // acalmar em vez de se alimentar: metade do Ícor, e a sombra descansa (logic/memories.js)
+    const calm = this.story.mercy && !bonus;
+    const reward = { ...rolled, energy: (calm ? Math.floor(rolled.energy / 2) : rolled.energy) + bonus };
     let next = absorbEnergy(core, reward.energy);
     for (const item of reward.items) next = addItem(next, item);
     this.registry.set('core', next);
     const down = spot.once ? completeEvent(this.story, `${spot.id}-down`) : { ...this.story, defeated: [...this.story.defeated, spot.id] };
     // As caçadas das missões contam as sombras derrubadas depois que a farm abriu.
     const story = this.story.farmOpen ? { ...down, kills: { ...down.kills, [spot.enemy]: (down.kills?.[spot.enemy] ?? 0) + 1 } } : down;
-    this.setStory(story);
+    this.setStory(calm ? { ...story, spared: (story.spared ?? 0) + 1 } : story);
     audio.play('icor', { delay: 0.4 });
     const monster = this.monsters.get(spot.monster);
     if (monster) {
@@ -164,7 +166,7 @@ export const wildsScript = {
       case 'crystal':
         return this.say(ELDER_CRYSTAL, () => done('elder-crystal'));
       case 'idle':
-        return this.say(elderIdle(STAGE_NAMES[core.stage]));
+        return this.say(core.stage === 'energizado' ? ELDER_NO_WHITE : elderIdle(STAGE_NAMES[core.stage]));
       case 'waitEcho':
         return this.say(elderWaitEcho(echoesFound(this.story)), () => this.refineTable());
       case 'lesson-licao-espada':
@@ -176,6 +178,8 @@ export const wildsScript = {
         return this.say(LESSON_CHOICE, () => this.chooseAffinity());
       case 'lesson-licao-controle':
         return this.say(LESSON_CONTROL, () => this.training());
+      case 'sendHome':
+        return this.sendHome();
       case 'goHome':
         return this.say(elderGoHome);
       case 'waitQuest':
@@ -270,7 +274,7 @@ export const wildsScript = {
     this.fight(enemyById('sombra-treino'), (over) => {
       if (over === 'won') {
         this.setStory(completeEvent(this.story, 'licao-controle'));
-        return this.say(LESSON_CONTROL_DONE, () => this.resume());
+        return this.say(LESSON_CONTROL_DONE, () => this.sendHome());
       }
       this.say(LESSON_CONTROL_LOST, () => this.resume());
     });
@@ -297,12 +301,18 @@ export const wildsScript = {
     this.registry.set('core', core);
     audio.play('refine');
     this.sprite.setTexture(this.heroTexture());
-    const change = isPure(core) && !isPure(before) ? PURE_CHANGE : [];
-    // Fechar o Corrompido manda o herói de volta para casa: começa o capítulo seguinte.
-    const homeward = core.stage === 'neutro';
-    const lines = [...CORE_UP(STAGE_NAMES[core.stage]), ...change, ...(ELDER_LESSONS[core.stage] ?? []), ...(homeward ? ELDER_SEND_HOME : [])];
-    this.say(lines, () => {
-      if (homeward) this.setStory({ ...this.story, homeward: true });
+    this.say([...CORE_UP(STAGE_NAMES[core.stage]), ...(ELDER_LESSONS[core.stage] ?? [])], () => {
+      this.resume();
+      // classe nova se salva sozinha: o Neutro não abre arco, e refazer o ritual seria perder a caçada
+      if (!this.registry.get('nosave') && this.saveNow()) this.ui.saved();
+    });
+  },
+
+  // Fechadas as lições, o velho manda o herói para casa: começa o capítulo seguinte.
+  sendHome() {
+    this.scripted = true;
+    this.say(ELDER_SEND_HOME, () => {
+      this.setStory({ ...this.story, homeward: true });
       this.resume();
     });
   },

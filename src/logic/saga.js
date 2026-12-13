@@ -14,6 +14,7 @@ const ENERGIZED = 3; // índice em CORE_STAGES
 export function bellGate(story, core, id) {
   if (story.bells?.includes(id)) return 'Este sino já toca.';
   const count = bellCount(story);
+  if (count === 0 && story.nobilisBack && !story.seen.includes('beat:claudio')) return 'Os Vigias estão no portão. A praça precisa de você antes.';
   if (count >= 1 && !story.seen.includes('tomas-map')) return 'O caminho até lá está no mapa do Seu Tomás, que ficou na casa dele, no Bairro Norte.';
   if (DEEP.has(id) && CORE_STAGES.indexOf(core?.stage) < ENERGIZED) return 'O ar lá dentro esmaga um núcleo fraco. Pede núcleo Energizado.';
   if (count >= 3 && !story.seen.includes('guardiao-ruins-down')) return 'O último sino está sem badalo. O badalo antigo ficou nas Ruínas Suspensas.';

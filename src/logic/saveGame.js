@@ -43,6 +43,8 @@ export function restore(save) {
   // Saves de antes do capítulo 2: quem já passou do Corrompido não pode ficar sem sombras para caçar.
   if (core && CORE_STAGES.indexOf(core.stage) >= CORE_STAGES.indexOf('neutro') && !loaded.homeward) loaded.farmOpen = true;
   let loadedCore = core ? { ...createCore(), ...copy(core) } : null;
+  // Antes o velho também levava ao Puro: quem ainda não despertou volta a Energizado (e ao cabelo preto).
+  if (loadedCore && ['puro', 'supremo'].includes(loadedCore.stage) && !loaded.awakened && !loaded.ending) loadedCore.stage = 'energizado';
   const late = loadedCore && (loaded.bells?.length ?? 0) >= 2 && CORE_STAGES.indexOf(loadedCore.stage) < CORE_STAGES.indexOf('energizado');
   if (late && !loadedCore.items['essencia-branca']) loadedCore = addItem(loadedCore, 'essencia-branca');
   return {

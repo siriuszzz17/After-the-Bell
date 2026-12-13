@@ -254,7 +254,7 @@ export const AFTERMATH = {
   clinic: (base) => ({ ...base, events: [{ id: 'clinic-arrive', type: 'chat', lines: 'CLINIC_ARRIVE', when: (s) => s.ch4Food }] }),
 
   livingroom: (base, story) => {
-    const lying = story.carriedMom && !['selar', 'lacos'].includes(story.ending); // no final bom, ela acordou
+    const lying = story.carriedMom && !story.ending; // depois de qualquer final ela já saiu do sofá
     const objects = base.objects.map((o) => {
       if (o.type === 'sofa' && lying) return { ...o, type: 'sofa-mom', interact: 'sofaMom' };
       return o.type === 'tv' && story.night ? { ...o, type: 'tv-static' } : o;
@@ -262,7 +262,7 @@ export const AFTERMATH = {
     return {
       ...base,
       objects: story.night ? [...objects, ...SLEEPING_BAGS] : objects,
-      npcs: story.night ? NIGHT_FRIENDS : story.homeward && !story.reunited ? REUNION_FRIENDS : ['selar', 'lacos'].includes(story.ending) ? [MOM_AWAKE] : [],
+      npcs: story.night ? NIGHT_FRIENDS : story.homeward && !story.reunited ? REUNION_FRIENDS : ['selar', 'lacos', 'manha', 'abrir', 'cozinha'].includes(story.ending) ? [MOM_AWAKE] : [],
       events: [
         { id: 'reunion', type: 'chat', gather: ['zack', 'emy'], lines: 'REUNION', then: 'reunite', when: (s) => s.homeward && !s.reunited },
         ...(lying ? [{ id: 'settle', type: 'settle' }] : []),

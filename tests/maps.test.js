@@ -1,3 +1,4 @@
+import { BEATS } from '../src/data/story/index.js';
 import { describe, expect, it } from 'vitest';
 import { REGIONS } from '../src/data/saga.js';
 import { INTERACTIONS } from '../src/data/dialogues.js';
@@ -35,6 +36,9 @@ const entries = (id) => {
   if (fromPassages.length) return [...fromPassages, ...fromDoors];
   // As regiões dos sinos se alcançam pela pedra da praça, não por porta (scenes/sagaScript.js).
   if (REGIONS[id]) return [[REGIONS[id].entry.x, REGIONS[id].entry.y]];
+  // O quarteirão dos Vigias e a Vila do Sino se alcançam por cena (data/story), no ponto do reinício.
+  const scene = BEATS.find((b) => b.restart?.mapId === id);
+  if (scene) return [[scene.restart.x, scene.restart.y]];
   return START.mapId === id ? [[START.x, START.y], ...fromDoors] : fromDoors;
 };
 

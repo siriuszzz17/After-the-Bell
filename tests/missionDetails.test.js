@@ -24,7 +24,7 @@ describe('detalhes da missão (tecla U)', () => {
 
   it('cada missão de refino tem passos', () => {
     for (const [id, quest] of Object.entries(SIDE_QUESTS)) {
-      const stage = id === 'recado-helena' || id === 'cacada-errantes-2' ? 'puro' : ['recado-bia', 'cacada-densas-2', 'cacada-ancestral'].includes(id) ? 'energizado' : 'neutro';
+      const stage = id === 'recado-helena' || id === 'cacada-errantes-2' || ['recado-bia', 'cacada-densas-2', 'cacada-ancestral'].includes(id) ? 'puro' : 'neutro';
       const core = { stage, rawEnergy: 0, items: {} };
       // marca como feitas as missões anteriores da mesma classe
       const others = Object.keys(SIDE_QUESTS).filter((other) => other !== id);
@@ -39,7 +39,7 @@ describe('detalhes da missão (tecla U)', () => {
   });
 
   it('separa a missão do velho do objetivo principal', () => {
-    const story = { ...createStoryState(), seen: ['recado-orlando', 'recado-bia'], kills: { 'sombra-fraca': 99 } };
+    const story = { ...createStoryState(), seen: ['recado-orlando', 'recado-bia'], kills: { 'sombra-fraca': 99, 'sombra-densa': 99, 'sombra-ancestral': 1 } };
     const core = { stage: 'puro', rawEnergy: 0, items: {} };
     const lines = missionDetails('Busque o badalo nas Ruínas Suspensas, pela fenda dos Campos · Missão: O recado da Dra. Helena', story, core);
     const header = lines.findIndex((line) => line.includes('velho'));

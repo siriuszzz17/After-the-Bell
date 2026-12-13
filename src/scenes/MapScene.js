@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { INTRO, LESSON } from '../data/dialogues.js';
 import { heroLook } from '../logic/appearance.js';
-import { partyFollows, placeBehind } from '../logic/followers.js';
+import { companionsOf, partyFollows, placeBehind } from '../logic/followers.js';
 import { regionLayers } from '../graphics/regionLayers.js';
 import { terrainField, touches } from '../logic/terrain.js';
 import { paintTerrain } from '../graphics/wildsArt.js';
@@ -14,7 +14,7 @@ import { passThrough } from '../logic/StoryState.js';
 import { looted, mapFor } from '../logic/world.js';
 import { stairsOf } from '../logic/stairs.js';
 import { calm, sleepWisps } from './aftermathFx.js';
-import { COMPANIONS, escapeScript } from './escapeScript.js';
+import { escapeScript } from './escapeScript.js';
 import { feet, STEP_MS, TILE } from './grid.js';
 import { chapterScript } from './chapterScript.js';
 import { homeScript } from './homeScript.js';
@@ -25,6 +25,8 @@ import { finalScript } from './finalScript.js';
 import { sagaScript } from './sagaScript.js';
 import { shelterScript } from './shelterScript.js';
 import { worldScript } from './worldScript.js';
+import { beatScript } from './beatScript.js';
+import { pendingBeat } from '../logic/beats.js';
 import { stoneFx } from './stoneFx.js';
 import { residentsFx } from './residentsFx.js';
 import { applyMood } from './moodFx.js';
@@ -89,7 +91,7 @@ export class MapScene extends Phaser.Scene {
     this.followLight = applyMood(this, this.mapId, this.story);
     // Na fuga e depois do reencontro, Zack e Emy seguem o herói (na torre, esperam lá embaixo).
     if (this.partyFollows() && mapId !== 'clocktower') {
-      this.gatherParty(placeBehind(this.map, this.player, COMPANIONS.length));
+      this.gatherParty(placeBehind(this.map, this.player, companionsOf(this.story).length));
     }
     this.startLife();
     this.startResidents();
@@ -117,7 +119,8 @@ export class MapScene extends Phaser.Scene {
     this.cameras.main.fadeIn(waking ? 900 : FADE_MS);
     if (waking) this.wakeUp();
     else this.autosave();
-    if (!reporting) this.checkEvents(); // com um relato na tela, os eventos esperam ele fechar
+    // com um relato na tela, os eventos esperam ele fechar
+    if (!reporting && !this.checkEvents() && !said) this.startBeat();
     if (said) this.say(said);
   }
 
@@ -488,6 +491,11 @@ export class MapScene extends Phaser.Scene {
 
     const result = interact(this.map, this.player, this.story);
     if (!result) return;
+    // uma cena da história toma o lugar da fala de sempre
+    if (pendingBeat(this.story, this.registry.get('core'), this.mapId, result.target.interact)) {
+      this.faceNpc(result.target);
+      return this.startBeat(result.target.interact);
+    }
     const eats = !this.story.hasAteBreakfast && result.story.hasAteBreakfast;
     audio.play(eats ? 'eat' : interactSound(result.target.interact));
     this.faceNpc(result.target);
@@ -601,7 +609,7 @@ export class MapScene extends Phaser.Scene {
         if (door) this.enter(door);
         else {
           this.revealNear();
-          if (!this.checkEvents() && !this.checkEncounter() && !this.busy) this.step();
+          if (!this.checkEvents() && !this.startBeat() && !this.checkEncounter() && !this.busy) this.step();
         }
       },
     });
@@ -650,4 +658,4 @@ export class MapScene extends Phaser.Scene {
   }
 }
 
-Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript, stoneFx, residentsFx, worldScript);
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript, stoneFx, residentsFx, worldScript, beatScript);

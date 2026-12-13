@@ -10,26 +10,26 @@ describe('Ícor sem farm', () => {
   it('lugares mais fundos rendem mais por sombra', () => {
     expect(tierOf('street')).toBe(1);
     expect(tierOf('wilds')).toBeGreaterThan(1);
-    expect(tierOf('hospital')).toBeGreaterThanOrEqual(3);
+    expect(tierOf('hospital')).toBeGreaterThanOrEqual(2);
     expect(tierOf('hospital-2')).toBe(tierOf('hospital'));
     expect(tierOf('cathedral')).toBeGreaterThan(tierOf('glass'));
   });
 
-  it('a sombra da região dos sinos vale o triplo da mesma sombra na rua', () => {
+  it('a sombra da região dos sinos vale o dobro da mesma sombra na rua', () => {
     const weak = ENEMIES['sombra-fraca'];
     const street = rewardFor(weak, core('neutro'), () => 0.5, tierOf('street'));
     const deep = rewardFor(weak, core('neutro'), () => 0.5, tierOf('hospital'));
-    expect(deep.energy).toBe(street.energy * 3);
+    expect(deep.energy).toBe(street.energy * 2);
   });
 
   it('Ícor de missão e de chefe entra inteiro, sem a eficiência do núcleo', () => {
     expect(grant(core('puro', 10), 500).rawEnergy).toBe(510);
   });
 
-  it('o refino pede menos e cada chefe de sino paga uma boa parte dele', () => {
-    expect(REFINEMENTS.neutro.energy).toBe(2000);
-    expect(REFINEMENTS.energizado.energy).toBe(6000);
-    expect(REFINEMENTS.puro.energy).toBe(15000);
-    for (const id of ['enfermeira', 'condutor', 'afogada', 'sineiro']) expect(BOSS_ICOR[id]).toBeGreaterThanOrEqual(1500);
+  it('cada chefe de sino paga uma parte do refino, não ele todo', () => {
+    for (const id of ['enfermeira', 'condutor', 'afogada', 'sineiro']) {
+      expect(BOSS_ICOR[id]).toBeGreaterThanOrEqual(500);
+      expect(BOSS_ICOR[id]).toBeLessThan(REFINEMENTS.neutro.energy / 4 + 1);
+    }
   });
 });
