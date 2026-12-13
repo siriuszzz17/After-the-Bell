@@ -2,22 +2,35 @@
 import { blend, clamp01, glow, H, stroke, W } from './cinemaArt.js';
 
 function rect(f, x, y, w, h, color, alpha = 1) {
-  for (let py = Math.max(0, y | 0); py < Math.min(H, (y + h) | 0); py++) {
-    for (let px = Math.max(0, x | 0); px < Math.min(W, (x + w) | 0); px++) {
-      if (alpha < 1) blend(f, px, py, color, alpha);
-      else {
-        const i = (py * W + px) * 4;
-        f.data[i] = color >> 16; f.data[i + 1] = (color >> 8) & 255; f.data[i + 2] = color & 255; f.data[i + 3] = 255;
+  const [x0, y0, x1, y1] = [x | 0, y | 0, (x + w) | 0, (y + h) | 0];
+  const solid = alpha >= 1 && x1 - x0 > 2 && y1 - y0 > 2; // só peça cheia tem volume
+  for (let py = Math.max(0, y0); py < Math.min(H, y1); py++) {
+    for (let px = Math.max(0, x0); px < Math.min(W, x1); px++) {
+      if (alpha < 1) { blend(f, px, py, color, alpha); continue; }
+      let k = 1;
+      if (solid) {
+        k = 1.14 - (0.34 * (py - y0)) / (y1 - y0) + (grain(px, py) - 0.5) * 0.12;
+        if (py === y0 || px === x0) k *= 1.22;
+        if (py === y1 - 1 || px === x1 - 1) k *= 0.5;
       }
+      const i = (py * W + px) * 4;
+      f.data[i] = (color >> 16) * k; f.data[i + 1] = ((color >> 8) & 255) * k; f.data[i + 2] = (color & 255) * k; f.data[i + 3] = 255;
     }
   }
 }
+const grain = (x, y) => (((x * 374761393 + y * 668265263) >>> 0) % 997) / 997;
 // traço por vários pontos
 const path = (f, points, width, color) => points.slice(1).forEach(([x, y], i) => stroke(f, points[i][0], points[i][1], x, y, color, 1, width));
+// esfera iluminada do alto à esquerda
 function disc(f, cx, cy, r, color, alpha = 1) {
   for (let y = -r; y <= r; y++) {
-    const half = Math.floor(Math.sqrt(r * r - y * y));
-    rect(f, cx - half, cy + y, half * 2 + 1, 1, color, alpha);
+    for (let x = -r; x <= r; x++) {
+      const d = Math.hypot(x, y) / r;
+      if (d > 1) continue;
+      const k = d > 0.85 ? 0.55 : 1.25 - Math.hypot(x + r * 0.4, y + r * 0.4) / (r * 2.6);
+      const c = [16, 8, 0].reduce((n, s) => n | (Math.min(255, ((color >> s) & 255) * k) << s), 0);
+      rect(f, cx + x, cy + y, 1, 1, c, alpha);
+    }
   }
 }
 // parede, chão, poeira no ar e bordas escuras
@@ -56,7 +69,10 @@ const scenes = {
   'julia-shoe'(f, t, calm) {
     stage(f, t, calm, 0x1a1422, 0x241a22);
     for (let i = 0; i < 6; i++) rect(f, 170 + i * 22, 148 - i * 18, 130, 14, 0x32242c);
-    rect(f, 118, 156, 34, 12, 0xd8d0e0); rect(f, 134, 148, 18, 10, 0xd8d0e0); rect(f, 116, 168, 38, 4, 0xb04a6a);
+    rect(f, 108, 171, 52, 2, 0x05030a, 0.5);
+    rect(f, 132, 150, 20, 10, 0xd8d0e0); rect(f, 118, 157, 34, 11, 0xd8d0e0); disc(f, 119, 162, 6, 0xd8d0e0);
+    rect(f, 112, 167, 42, 5, 0xb04a6a); rect(f, 136, 148, 12, 3, 0x6a5a7a);
+    for (let i = 0; i < 4; i++) path(f, [[128 + i * 5, 157], [133 + i * 5, 153]], 1, 0x6a3a5a);
     glow(f, 134, 160, 40, 0xf0ddff, 0.12 + pulse(t, calm) * 0.12);
   },
   'julia-window'(f, t, calm) {

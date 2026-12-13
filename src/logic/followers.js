@@ -43,6 +43,8 @@ export function partyFollows(story, mapId) {
   if (BELLS.includes(mapId) || GENERATED[mapId]) return false; // a Pedra só leva o herói; alas e zonas da fenda também são dele
   const escaping = story.seen.includes('regroup') && !story.night && !story.dayTwo;
   const searching = story.ch4Open && !story.ch4Rescued; // capítulo 4: Zack e Emy ajudam na procura
+  // No Vazio ele anda sozinho: mandou o Zack embora e só volta a ter companhia depois do caderno.
+  if (story.seen.includes('beat:voce-nao-serve') && !story.seen.includes('beat:caderno-lido')) return false;
   const bell = story.nobilisBack && !story.ending; // Parte 2: Zack e Emy entram no Salão do Sino
   return Boolean(escaping || bell || (story.reunited && (!story.farmOpen || searching)));
 }

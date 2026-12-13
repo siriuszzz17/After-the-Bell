@@ -555,7 +555,7 @@ export class MapScene extends Phaser.Scene {
         if (door) this.enter(door);
         else {
           this.revealNear();
-          if (!this.checkEvents() && !this.checkEncounter() && !this.busy) this.step();
+          if (!this.checkEvents() && !this.startBeat() && !this.checkEncounter() && !this.busy) this.step();
         }
       },
     });

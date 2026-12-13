@@ -131,6 +131,16 @@ Object.assign(AFTER, {
   catedral: { data: atEntry('cathedral'), story: { ...parte2, bells: allBells, awakened: true }, core: { ...neutral, stage: 'puro' } },
 });
 
+// A história nova (data/story): Vigias, Ato 7 e a travessia.
+const atSquare = { mapId: 'square', x: 14, y: 7, facing: 'down' };
+const before = { ...parte2, seen: inSquare };
+Object.assign(AFTER, {
+  vigias: { data: atSquare, story: before, core: energized },
+  marta: { data: atSquare, story: { ...before, seen: [...inSquare, 'beat:vigias', 'beat:quarteirao'] }, core: energized },
+  vazio: { data: atSquare, story: { ...parte2, bells: allBells, awakened: true, seen: inSquare }, core: { ...neutral, stage: 'puro' } },
+  vila: { data: { mapId: 'vila', x: 9, y: 12, facing: 'up' }, story: { ...parte2, bells: allBells, awakened: true, seen: inSquare }, core: { ...neutral, stage: 'puro' } },
+});
+
 const SPOTS = {
   rua: { mapId: 'street', x: 4, y: 6, facing: 'down' },
   escola: { mapId: 'hall', x: 3, y: 7, facing: 'up' },

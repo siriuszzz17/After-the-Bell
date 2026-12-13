@@ -4,6 +4,8 @@ import { markBeat, pendingBeat, resolve } from '../logic/beats.js';
 export const beatScript = {
   // Dispara a cena do lugar (ou da conversa `talk`). Devolve true se começou uma.
   startBeat(talk = null) {
+    // nada de cena com uma sombra atrás ou com outra coisa na tela
+    if (!talk && (this.scripted || this.ui.isOpen || this.leaving || this.seated || this.chased())) return false;
     const beat = pendingBeat(this.story, this.registry.get('core'), this.mapId, talk);
     if (!beat) return false;
     this.scripted = true;

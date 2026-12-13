@@ -1,4 +1,5 @@
 // A história nova: cenas bem formadas, lembranças, chamada final e finais.
+import { partyFollows } from '../src/logic/followers.js';
 import { EPILOGUE, FINAL_CHOICES, MOM_ENDING } from '../src/data/finale.js';
 import { fateOf, rollCall } from '../src/logic/endings.js';
 import { describe, expect, it } from 'vitest';
@@ -80,6 +81,14 @@ describe('a chamada e os finais', () => {
       expect(EPILOGUE[kind].length, kind).toBeGreaterThan(2);
       expect(MOM_ENDING[kind].length, kind).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('o Vazio', () => {
+  it('anda sozinho até o caderno ser lido', () => {
+    const s = story({ nobilisBack: true, awakened: true, seen: ['beat:voce-nao-serve'] });
+    expect(partyFollows(s, 'square')).toBe(false);
+    expect(partyFollows(markBeat(s, 'caderno-lido'), 'square')).toBe(true);
   });
 });
 

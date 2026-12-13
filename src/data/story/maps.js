@@ -2,7 +2,8 @@
 import { createMap } from '../../logic/map.js';
 
 const room = (w, h) => ['#'.repeat(w), '#'.repeat(w), ...Array(h - 3).fill(`#${'.'.repeat(w - 2)}#`), '#'.repeat(w)];
-const rows = (list) => list.map(([x, y]) => ({ type: 'fallen-adult-a', x, y, w: 2, interact: 'fallen' }));
+// ninguém dorme deitado: cada um numa cadeira, com o sininho na mão
+const rows = (list) => list.map(([x, y]) => ({ type: x < 10 ? 'chair-right' : 'chair-left', x, y, interact: 'vigiaSleeper' }));
 
 export const quarter = createMap({
   floor: 'hall',
@@ -33,6 +34,7 @@ export const vila = createMap({
 export const STORY_MAPS = { quarter, vila };
 const narra = (text) => () => ({ lines: [{ text }] });
 export const STORY_INTERACTIONS = {
+  vigiaSleeper: narra('Alguém dorme sentado, com um sininho na mão. A mão treme, mas não cai.'),
   vilaDesk: narra('Um diário de classe. Todos os nomes riscados, menos um.'),
   vilaBell: narra('Um sino de sombra. O bronze de verdade está no fundo da Maré.'),
   vilaHouse: narra('A mesa posta. O café ainda solta fumaça, sem cheiro.'),

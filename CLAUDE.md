@@ -68,6 +68,14 @@ Todo o texto do jogo é em português do Brasil.
     **Selar** (o herói gasta o Ícor, núcleo volta a Quebrado, a mãe acorda), **Abrir** (final ruim: a fenda se escancara) e **Laços** (final verdadeiro, só com 2 ou mais decisões de confiança do capítulo 4:
     mostrar o cartão, dar a insulina à Lia, prometer o Bolinha). Depois do FIM o jogo volta à sala de casa (`ending`, evento `ending-mom`) e segue livre. Zack e Emy entram no Salão.
 
+## História nova (`story.md` do autor)
+
+- **Cenas em dados** (`data/story/*`, `logic/beats.js`, `scenes/beatScript.js`, `tests/story.test.js`): cada cena tem lugar, condição (`when`), objetivo (`goal`) e passos (`say`, `show`, `ask`, `fight`, `run`, `when`). Dispara ao entrar, ao andar ou ao falar (`talk`), uma vez (`seen: beat:<id>`).
+- **Ato 4 (Vigias)** vem depois de `nobilisBack` e antes do 1º sino (mapa `quarter`). **Atos 7 e 8** vêm depois do despertar (mapa `vila`); o arco do Salão pede `beat:clara`.
+- **Lembranças** (`logic/memories.js`): uma por classe, mais as entregues no cativeiro. O diário (`N`) mostra o caderno, as coisas caídas ("Pessoas" depois da confissão) e o que foi esquecido; `C` liga o acalmar (metade do Ícor, `spared`).
+- **Finais** (`logic/endings.js`): chamada de nomes antes da escolha; `manha`, `selar`, `abrir`, `lacos`, `vigia`, e os forçados `velho` e `cozinha`.
+- Quadros das cenas novas em `graphics/storyArt.js`. Atalhos: `vigias`, `marta`, `vazio`, `vila`.
+
 ## Mundo grande (branch `mundo-grande`, aguarda teste)
 
 - **Ícor sem farm** (`logic/icor.js`): `TIER` por mapa (cidade 1 a Catedral 5) multiplica o que cada sombra rende; missões, chefes (`BOSS_ICOR`) e Ecos Perdidos pagam Ícor inteiro (`grant`). Refino: Neutro 2000, Energizado 6000, Puro 15000.
