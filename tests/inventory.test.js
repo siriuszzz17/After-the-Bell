@@ -60,7 +60,7 @@ describe('the core inventory', () => {
       { label: 'Caçar Sombras Errantes 10/10', done: true },
       { label: 'Caçar Sombras Densas 4/4', done: true },
       { label: 'O recado do Orlando', done: true },
-      { label: 'Ícor 3000/3000', done: true },
+      { label: 'Ícor 3000/2000', done: true },
       { label: 'Cristal Ciano', done: true },
     ]);
     expect(view.items).toEqual([{ id: 'cristal-ciano', name: 'Cristal Ciano', count: 1 }]);

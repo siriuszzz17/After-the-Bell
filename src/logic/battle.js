@@ -148,9 +148,10 @@ export function enemyAct(state, { rng = Math.random } = {}) {
 }
 
 // Energia (20 a 40 antes da eficiência do núcleo) e itens do que caiu.
-export function rewardFor(enemy, core, rng = Math.random) {
+// `tier`: o quanto o lugar é fundo (logic/icor.js); a mesma sombra rende mais longe da praça.
+export function rewardFor(enemy, core, rng = Math.random, tier = 1) {
   const [low, high] = enemy.energy;
-  const roll = low + Math.floor(rng() * (high - low + 1));
+  const roll = Math.round((low + Math.floor(rng() * (high - low + 1))) * tier);
   const items = (enemy.drops ?? []).filter((drop) => rng() < drop.chance).map((drop) => drop.item);
   return { roll, energy: yieldOf(core, roll), items };
 }

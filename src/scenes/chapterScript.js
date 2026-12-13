@@ -5,6 +5,7 @@ import {
 } from '../data/chapter.js';
 import { enemyById } from '../data/enemies.js';
 import { rewardFor } from '../logic/battle.js';
+import { tierOf } from '../logic/icor.js';
 import { absorbEnergy, addItem } from '../systems/CoreSystem.js';
 import { completeEvent } from '../logic/StoryState.js';
 import { audio } from '../audio/index.js';
@@ -98,7 +99,7 @@ export const chapterScript = {
 
   collectWave(enemy, next) {
     const core = this.registry.get('core');
-    const reward = rewardFor(enemy, core);
+    const reward = rewardFor(enemy, core, Math.random, tierOf(this.mapId));
     this.registry.set('core', absorbEnergy(core, reward.energy));
     audio.play('icor', { delay: 0.3 });
     this.ui.toast(`+${reward.energy} de Ícor`);

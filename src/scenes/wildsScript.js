@@ -6,6 +6,7 @@ import {
 import { enemyById, innerShadow } from '../data/enemies.js';
 import { isPure } from '../logic/appearance.js';
 import { rewardFor } from '../logic/battle.js';
+import { tierOf } from '../logic/icor.js';
 import { foeFor } from '../data/foes.js';
 import { nearbyEnemy, revealedEnemies } from '../logic/encounter.js';
 import { isBasic } from '../logic/skirmish.js';
@@ -94,7 +95,7 @@ export const wildsScript = {
   // `quiet`: luta no mapa, sem caixa de conversa no meio.
   winAgainst(spot, enemy, quiet = false) {
     const core = this.registry.get('core');
-    const reward = rewardFor(enemy, core);
+    const reward = rewardFor(enemy, core, Math.random, tierOf(this.mapId));
     let next = absorbEnergy(core, reward.energy);
     for (const item of reward.items) next = addItem(next, item);
     this.registry.set('core', next);

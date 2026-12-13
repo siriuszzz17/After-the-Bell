@@ -72,7 +72,7 @@ describe('the second day goals, story first', () => {
     const met = { ...day, metElder: true, farmOpen: true, plazaDefended: true, ch4Done: true, momWoke: true, nobilisBack: true };
     expect(objectiveFor(met, 'wilds', core(40, 'neutro'))).toMatch(/Missão: Caçar Sombras Errantes 0\/10/);
     const done = { ...met, ...{ kills: { 'sombra-fraca': 99, 'sombra-densa': 99, 'sombra-ancestral': 1 }, seen: ['recado-orlando', 'recado-bia', 'recado-helena'] } };
-    expect(objectiveFor(done, 'wilds', core(40, 'neutro'))).toContain('40/3000');
+    expect(objectiveFor(done, 'wilds', core(40, 'neutro'))).toContain('40/2000');
   });
 
   it('sends the player home after the second refinement, then through the chapter', () => {

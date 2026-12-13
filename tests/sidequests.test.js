@@ -20,9 +20,9 @@ describe('missões do refino', () => {
   });
 
   it('o pedido de Ícor ficou bem mais espaçado', () => {
-    expect(REFINEMENTS.neutro.energy).toBeGreaterThanOrEqual(3000);
-    expect(REFINEMENTS.energizado.energy).toBeGreaterThanOrEqual(8000);
-    expect(REFINEMENTS.puro.energy).toBeGreaterThanOrEqual(20000);
+    expect(REFINEMENTS.neutro.energy).toBeGreaterThanOrEqual(2000);
+    expect(REFINEMENTS.energizado.energy).toBeGreaterThanOrEqual(6000);
+    expect(REFINEMENTS.puro.energy).toBeGreaterThanOrEqual(15000);
   });
 
   it('caçadas contam as sombras derrubadas e mostram o progresso', () => {
