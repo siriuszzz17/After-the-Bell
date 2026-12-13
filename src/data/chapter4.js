@@ -300,9 +300,6 @@ export const MOM_WAKE = [
 export const CHAPTER4_END = 'Fim do Capítulo 4: O Convidado';
 export const PART1_END = 'Fim da Parte 1: Antes do Sino';
 
-// Cartões de dia.
-export const DAY_CARDS = { food: 'Dia 8', medicine: 'Dia 9', rescue: 'Dia 10' };
-
 // ---- interações ----
 const survivor = (id, meet, retry, done) => (story) => {
   if (story.seen.includes(`rescue-${id}`)) return say(...done);

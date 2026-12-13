@@ -23,6 +23,8 @@ import { chapter4Script } from './chapter4Script.js';
 import { finalScript } from './finalScript.js';
 import { sagaScript } from './sagaScript.js';
 import { shelterScript } from './shelterScript.js';
+import { stoneFx } from './stoneFx.js';
+import { residentsFx } from './residentsFx.js';
 import { applyMood } from './moodFx.js';
 import { scatterGround } from '../graphics/ambientTextures.js';
 import { covers } from '../logic/map.js';
@@ -85,6 +87,7 @@ export class MapScene extends Phaser.Scene {
       this.gatherParty(placeBehind(this.map, this.player, COMPANIONS.length));
     }
     this.startLife();
+    this.startResidents();
     this.drawSupplies();
     this.tellNight();
     this.tellArrival();
@@ -101,6 +104,7 @@ export class MapScene extends Phaser.Scene {
     this.input.keyboard.addCapture('SPACE');
     this.input.keyboard.on('keydown-ESC', (event) => !event.repeat && this.openPause());
     this.input.keyboard.on('keydown-I', (event) => !event.repeat && this.openPause('inventory'));
+    this.input.keyboard.on('keydown-U', (event) => !event.repeat && !this.ui.isOpen && this.ui.toggleDetails());
 
     audio.ambience(ambienceFor(mapId, this.story));
     this.cameras.main.fadeIn(waking ? 900 : FADE_MS);
@@ -141,6 +145,7 @@ export class MapScene extends Phaser.Scene {
   openPause(tab = null) {
     if (this.ui.isOpen || this.scripted || this.leaving || this.seated || this.cornered()) return;
     audio.play('menuSelect');
+    this.ui.hideDetails();
     this.scene.setVisible(false, 'ui');
     this.scene.launch('pause', { from: this, tab });
     this.scene.pause();
@@ -155,6 +160,7 @@ export class MapScene extends Phaser.Scene {
     this.registry.set('story', story);
     this.map = mapFor(this.mapId, story);
     this.liftSpots();
+    if (this.mapId === 'square' && this.residents) this.copyNpcs();
   }
 
   // Mapas menores que a tela ficam centralizados; os maiores seguem o jogador.
@@ -370,6 +376,7 @@ export class MapScene extends Phaser.Scene {
       const image = this.add.image(x * TILE, ON_WALL.has(type) ? bottom - 12 : bottom, key).setOrigin(0, 1);
       // Decoração plana fica sempre sob os personagens.
       image.setDepth(object.solid === false ? 1 : bottom);
+      if (object.id === 'bell-stone') this.lightStone(object, image);
     }
   }
 
@@ -575,4 +582,4 @@ export class MapScene extends Phaser.Scene {
   }
 }
 
-Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript);
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript, stoneFx, residentsFx);

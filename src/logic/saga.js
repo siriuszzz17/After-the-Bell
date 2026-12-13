@@ -12,5 +12,5 @@ export function sagaObjective(story) {
   if (story.ending) return null;
   if (story.awakened) return 'Vá ao Salão do Sino, no arco a oeste dos Campos';
   if (betrayalReady(story)) return 'Volte à praça: algo está errado';
-  return `Restaure os sinos (${bellCount(story)}/4): use o quadro do abrigo`;
+  return `Restaure os sinos (${bellCount(story)}/4): toque a pedra da praça`;
 }

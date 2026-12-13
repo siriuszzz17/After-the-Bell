@@ -29,7 +29,7 @@ const entries = (id) => {
   const fromDoors = [...Object.values(MAPS).flatMap((m) => m.doors), ...late.doors]
     .filter((d) => d.targetMap === id)
     .map((d) => [d.targetX, d.targetY]);
-  // As regiões dos sinos se alcançam pelo quadro do abrigo, não por porta (scenes/sagaScript.js).
+  // As regiões dos sinos se alcançam pela pedra da praça, não por porta (scenes/sagaScript.js).
   if (REGIONS[id]) return [[REGIONS[id].entry.x, REGIONS[id].entry.y]];
   return START.mapId === id ? [[START.x, START.y], ...fromDoors] : fromDoors;
 };

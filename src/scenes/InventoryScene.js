@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { CORE_LOOK } from '../data/coreLook.js';
 import { inventoryView } from '../logic/inventory.js';
 import { audio } from '../audio/index.js';
+import { liveCore } from './coreFx.js';
 import { meter, PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
 
@@ -42,7 +43,7 @@ export class InventoryScene extends Phaser.Scene {
     const g = this.add.graphics();
     // o núcleo, num anel da cor da classe
     g.fillStyle(PAL.void).fillCircle(112, 140, 46).fillStyle(look.border, 0.9).fillCircle(112, 140, 43).fillStyle(PAL.ink).fillCircle(112, 140, 40);
-    this.add.image(112, 140, `core-${view.stage}`).setScale(0.62);
+    liveCore(this, 112, 140, view.stage).setScale(0.72);
 
     // nome, Ícor, afinidade e controle
     text(190, 84, view.name, '32px', look.text);

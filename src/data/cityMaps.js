@@ -70,7 +70,7 @@ export const avenue = createMap({
     fallen('fallen-adult-a', 46, 9),
   ],
   doors: [
-    ...GATE_ROWS.map((y, i) => ({ x: 0, y: 7 + i, targetMap: 'square', targetX: 28, targetY: y, facingDirection: 'left' })),
+    ...GATE_ROWS.map((y, i) => ({ x: 0, y: 7 + i, targetMap: 'square', targetX: 42, targetY: y, facingDirection: 'left' })),
     ...[15, 16].map((x, i) => ({ x, y: 5, targetMap: 'market', targetX: 7 + i, targetY: 8, facingDirection: 'up' })),
     ...[33, 34].map((x, i) => ({ x, y: 5, targetMap: 'clinic', targetX: 6 + i, targetY: 8, facingDirection: 'up', requires: ['ch4Food'] })),
     ...[7, 8, 9].map((y, i) => ({

@@ -80,3 +80,20 @@ export function meter(g, x, y, w, h, ratio, color, light) {
   g.fillStyle(light).fillRect(x + 1, y + 1, fill, Math.max(2, Math.floor(h / 4)));
   g.fillStyle(PAL.void, 0.5).fillRect(x + 1, y + h - 3, fill, 2);
 }
+
+// Rastro da vida perdida: desce devagar atrás da barra, para o golpe ser visto.
+export const trail = (ghost, ratio, dt) => (ghost === null || ratio >= ghost ? ratio : Math.max(ratio, ghost - dt * 0.6));
+
+// Barra de vida: moldura de tinta com filete pálido, sangue em três tons e entalhes.
+export function lifeBar(g, x, y, w, h, ratio, { ghost = 0, notches = 0, color = 0xb5334f, light = 0xf07a8c } = {}) {
+  const width = (r) => Math.max(0, Math.min(1, r)) * w;
+  chamfer(g, x - 3, y - 3, w + 6, h + 6, PAL.void, 1, 2);
+  g.fillStyle(PAL.pale, 0.75).fillRect(x - 2, y - 2, w + 4, h + 4);
+  g.fillStyle(PAL.void).fillRect(x - 1, y - 1, w + 2, h + 2);
+  g.fillStyle(PAL.mid).fillRect(x, y, w, h);
+  if (ghost > ratio) g.fillStyle(PAL.cream, 0.85).fillRect(x, y, width(ghost), h);
+  g.fillStyle(color).fillRect(x, y, width(ratio), h);
+  g.fillStyle(light).fillRect(x, y, width(ratio), Math.max(1, Math.floor(h / 3)));
+  if (h >= 8) g.fillStyle(PAL.void, 0.4).fillRect(x, y + h - 3, width(ratio), 3);
+  for (let i = 1; i < notches; i++) g.fillStyle(PAL.void, 0.75).fillRect(x + Math.round((w * i) / notches), y, 1, h);
+}

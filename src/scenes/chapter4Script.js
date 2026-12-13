@@ -1,25 +1,27 @@
 import {
-  AMBUSH, BOLINHA_PROMISE, BOLINHA_TRUTH, CARD_KEEP, CARD_PROMPT, CARD_SHOW, CHAPTER4_END, DAY_CARDS, foodCount, medicineCount, GUARDS, LIA_GIVE, LIA_KEEP,
+  AMBUSH, BOLINHA_PROMISE, BOLINHA_TRUTH, CARD_KEEP, CARD_PROMPT, CARD_SHOW, CHAPTER4_END, foodCount, medicineCount, GUARDS, LIA_GIVE, LIA_KEEP,
   LIA_PROMPT, PART1_END, SAVED_LINES,
 } from '../data/chapter4.js';
 import { enemyById } from '../data/enemies.js';
+import { calendarDay } from '../logic/survival.js';
 import { completeEvent } from '../logic/StoryState.js';
 import { totalKills, withChoice } from '../logic/moons.js';
 import { audio } from '../audio/index.js';
 import { shake } from './aftermathFx.js';
 
-const SQUARE_BACK = { mapId: 'square', x: 14, y: 7, facing: 'down' };
+// de volta ao lado da pedra, que termina de sair (atrás dela o herói sumiria)
+const SQUARE_BACK = { mapId: 'square', x: 10, y: 14, facing: 'right' };
 
 // O capítulo 4: os dias de procura, as decisões e Nobilis. São métodos do MapScene.
 export const chapter4Script = {
   // Um cartão de dia depois de cada entrega à praça.
-  dayCard(text) {
+  dayCard() {
     this.scripted = true;
-    this.showCard(text, 1600, () => this.scene.restart(SQUARE_BACK));
+    this.showCard(`Dia ${calendarDay(this.story)}`, 1600, () => this.scene.restart(SQUARE_BACK));
   },
-  dayFood() { this.dayCard(DAY_CARDS.food); },
-  dayMed() { this.dayCard(DAY_CARDS.medicine); },
-  dayRescue() { this.dayCard(DAY_CARDS.rescue); },
+  dayFood() { this.dayCard(); },
+  dayMed() { this.dayCard(); },
+  dayRescue() { this.dayCard(); },
 
   // Uma decisão do jogador: a escolha fica em story.choices e muda falas mais adiante.
   choose(id, prompt, options, then) {

@@ -79,8 +79,8 @@ export class AffinityScene extends Phaser.Scene {
     });
     const id = this.current;
     this.info.setText(AFFINITY_INFO[id]).setColor(hex(POWERS[id].color));
-    const skills = SKILLS.filter((s) => s.affinity === id).map((s) => s.name).join('  ·  ');
-    this.power.setText(`Técnicas: ${skills}\nA primeira vem agora; as outras, com o núcleo mais refinado.`);
+    const skills = SKILLS.filter((s) => s.affinity === id).slice(0, 3).map((s) => s.name).join('  ·  ');
+    this.power.setText(`Técnicas: ${skills}…\nSeis ao todo, novas a cada núcleo. No Supremo, a suprema.`);
     this.hint.setText(this.confirming ? `Escolher ${NAMES[id]}? E confirma, Esc volta. Não dá para trocar depois.` : 'Setas escolhem  ·  E seleciona');
   }
 

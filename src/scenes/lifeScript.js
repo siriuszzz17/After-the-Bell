@@ -47,7 +47,8 @@ export const lifeScript = {
     for (const { sprite } of this.party) if (Math.random() < 0.25) this.blinkSprite(sprite);
     for (const npc of this.map.npcs) {
       const sprite = this.npcs.get(npc.id);
-      if (!sprite?.active) continue;
+      const busy = this.residents?.get(npc.id);
+      if (!sprite?.active || busy?.walk || busy?.path.length || busy?.tool || busy?.talking > 0) continue;
       if (Math.random() < 0.25) this.blinkSprite(sprite);
       if (Math.random() < 0.22) this.glance(npc, sprite);
     }

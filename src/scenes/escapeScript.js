@@ -105,6 +105,7 @@ export const escapeScript = {
       boss: this.corner,
       chat: this.chat,
       settle: this.settle,
+      stoneRise: this.stoneRise,
     };
     run[event.type].call(this, event);
     return true;
@@ -144,15 +145,21 @@ export const escapeScript = {
   },
 
   // Os NPCs listados andam até os quatro lados do herói. Devolve a função que os manda de volta (ou null).
-  gatherNpcs(ids) {
+  // `spots` troca os quatro lados do herói por lugares marcados: [x, y, direção].
+  gatherNpcs(ids, spots) {
     const sides = [[1, 0, 'left'], [-1, 0, 'right'], [0, -1, 'down'], [0, 1, 'up']];
     const homes = [];
     ids.filter((id) => this.npcs.has(id)).forEach((id, i) => {
+      this.settleResident(id);
       const sprite = this.npcs.get(id);
-      const [dx, dy, face] = sides[i % sides.length];
-      const [x, y] = feet(this.player.x + dx, this.player.y + dy);
+      const [dx, dy, side] = sides[i % sides.length];
+      const [tx, ty, face] = spots?.[i] ?? [this.player.x + dx, this.player.y + dy, side];
+      const [x, y] = feet(tx, ty);
       homes.push({ sprite, x: sprite.x, y: sprite.y, depth: sprite.depth });
-      sprite.setTexture(`${id}-${face}-0`).setDepth((this.player.y + dy + 1) * TILE);
+      // quem está longe entra pela borda da tela, sem atravessar a praça inteira deslizando
+      const gap = Math.hypot(x - sprite.x, y - sprite.y);
+      if (gap > 7 * TILE) sprite.setPosition(x + ((sprite.x - x) / gap) * 7 * TILE, y + ((sprite.y - y) / gap) * 7 * TILE);
+      sprite.setTexture(`${id}-${face}-0`).setDepth((ty + 1) * TILE);
       this.tweens.add({ targets: sprite, x, y, duration: 650, ease: 'Sine.easeInOut' });
     });
     if (!homes.length) return null;

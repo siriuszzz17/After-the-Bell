@@ -3,6 +3,7 @@ import { CORE_LOOK } from '../data/coreLook.js';
 import { CORE_STAGES, STAGE_NAMES } from '../systems/CoreSystem.js';
 import { audio } from '../audio/index.js';
 import { calm } from './aftermathFx.js';
+import { liveCore } from './coreFx.js';
 import { PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
 
@@ -38,7 +39,7 @@ export class RefineScene extends Phaser.Scene {
 
     // agora e depois, lado a lado
     const big = (x, stage, label) => {
-      const gem = this.add.image(x, 232, `core-${stage}`).setScale(0.95);
+      const gem = liveCore(this, x, 232, stage);
       if (!calm()) this.tweens.add({ targets: gem, y: 227, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       text(x, 306, label, '22px', CORE_LOOK[stage].text).setOrigin(0.5);
     };

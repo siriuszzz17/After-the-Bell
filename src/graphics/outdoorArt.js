@@ -1,6 +1,8 @@
 // O lado de fora: chão, casas, escola, árvores, a praça e a Avenida. Cada chave é [largura, altura, pintura].
 import { WILDS_ART } from './wildsArt.js';
 import { SPELL_ART } from './spellArt.js';
+import { STONE_ART } from './stoneArt.js';
+import { SHELTER_ART } from './shelterArt.js';
 import { block, door, dot, ellipse, fill, form, glass, ground, hash, INK, line, mat, mix, paintAll, poly, rect, shade, TEX, tube, vnoise } from './artKit.js';
 
 const WOOD = mat(0x9a6238, TEX.grain);
@@ -488,6 +490,11 @@ const campfire = [32, 32, (s) => {
 
 export const OUTDOOR_ART = {
   ...GROUND,
+  ...STONE_ART,
+  ...SHELTER_ART,
+  // o passeio de lajes claras e o anel escuro em volta da pedra
+  'ground-m': tile((s) => stones(s, PAVING, 0xd2c6ae, 0x8c806c)),
+  'ground-o': tile((s) => stones(s, COBBLE, 0x6c6478, 0x3c3448)),
   ...NATURE,
   'house-home': house(0xf0d8a4, 0xb4524a),
   'house-blue': house(0x9fbcd8, 0x5a5f82),

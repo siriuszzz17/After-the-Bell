@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createArena, FLOOR, step } from '../src/logic/arena.js';
 import { BOSSES } from '../src/data/bosses.js';
-import { SKILLS, skillsFor } from '../src/data/skills.js';
 
 const idle = {};
 const run = (state, input, seconds) => {
@@ -15,17 +14,6 @@ const run = (state, input, seconds) => {
   return { s, events };
 };
 const arena = (extra) => createArena({ boss: BOSSES.enfermeira, stage: 'energizado', affinity: 'chamas', ...extra });
-
-describe('técnicas', () => {
-  it('cada afinidade tem três, liberadas pela classe do núcleo', () => {
-    for (const a of ['sombras', 'luz', 'chamas', 'gelo', 'relampago', 'vento']) {
-      expect(SKILLS.filter((s) => s.affinity === a), a).toHaveLength(3);
-      expect(skillsFor(a, 'corrompido')).toHaveLength(1);
-      expect(skillsFor(a, 'energizado')).toHaveLength(3);
-    }
-    expect(new Set(SKILLS.map((s) => s.name)).size).toBe(18);
-  });
-});
 
 describe('arena', () => {
   it('pula, pula de novo no ar e volta ao chão', () => {

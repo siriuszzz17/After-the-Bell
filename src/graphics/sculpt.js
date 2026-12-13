@@ -182,7 +182,9 @@ export function dot(s, x, y, color, only = false) {
 }
 
 export function line(s, points, color, width = 1, only = false) {
-  const { k } = s;
+  const { k, res = 1 } = s;
+  // em arte de resolução dobrada, traço grosso engrossa junto; fio de 1 continua fio
+  if (width > 1) width *= res;
   for (let i = 0; i < points.length - 1; i++) {
     const [ax, ay] = [points[i][0] * k, points[i][1] * k];
     const [bx, by] = [points[i + 1][0] * k, points[i + 1][1] * k];
@@ -197,6 +199,7 @@ export function line(s, points, color, width = 1, only = false) {
 
 // Rachadura que caminha torta: borda escura e miolo aceso. Só risca o que já existe.
 export function crack(s, x, y, angle, length, core, seed = 1) {
+  const width = s.res > 1 ? 2 : 1;
   const points = [[x, y]];
   let a = angle;
   for (let i = 1; i <= length / 4; i++) {
@@ -206,7 +209,7 @@ export function crack(s, x, y, angle, length, core, seed = 1) {
     if (hash(i, seed, 8) < 0.22 && length > 12) crack(s, px, py, a + (hash(i, seed, 2) < 0.5 ? 1 : -1), length / 3, core, seed + i);
   }
   line(s, points.map(([px, py]) => [px + 1, py + 1]), INK, 1, true);
-  line(s, points, core, 1, true);
+  line(s, points, core, width === 1 ? 1 : width / s.res, true);
 }
 
 // Cristais de Ícor que brotam: lascas com face clara e face escura.

@@ -17,6 +17,12 @@ export const createSurvival = () => ({
   bag: { ...EMPTY_BAG }, searched: [], hunger: {}, sick: {}, dead: [],
 });
 
+// O dia que o jogador vê. survival.day só conta as noites do abrigo: a praça pede ajuda no dia 7
+// e cada entrega do capítulo 4 leva um dia.
+const OPENING_DAY = 7;
+export const calendarDay = (story) =>
+  OPENING_DAY - 1 + (story.survival?.day ?? 1) + ['ch4Food', 'ch4Med', 'ch4Rescued'].filter((flag) => story[flag]).length;
+
 export const roster = (s, story = {}) =>
   Object.keys(PEOPLE).filter((id) => !s.dead.includes(id) && (story.ch4Rescued || !RESCUED.includes(id)));
 

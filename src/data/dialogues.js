@@ -2,6 +2,7 @@ import { SPOT_INTERACTIONS } from './spellSpots.js';
 import { CHAPTER_INTERACTIONS, CHAPTER_TALKS } from './chapter.js';
 import { FINALE_TALKS, MOM_ENDING } from './finale.js';
 import { SHELTER_INTERACTIONS } from './shelter.js';
+import { STONE_INTERACTIONS, STONE_RISEN } from './stone.js';
 import { BETRAYAL_CALL, SAGA_INTERACTIONS } from './saga.js';
 import { helenaStep, MOM_WAKE, AFTER_NOBILIS, CHAPTER4_TALKS, CITY_INTERACTIONS } from './chapter4.js';
 const eu = (text) => ({ speaker: 'Você', text });
@@ -717,7 +718,8 @@ export const LIMBO_BACK = 'O ar volta de uma vez. O coração aos poucos desacel
   INTERACTIONS.helenaTalk = (story) => helenaStep(story) ?? before(story);
 }
 
-Object.assign(INTERACTIONS, SHELTER_INTERACTIONS, SAGA_INTERACTIONS);
+Object.assign(INTERACTIONS, SHELTER_INTERACTIONS, STONE_INTERACTIONS, SAGA_INTERACTIONS);
+TALKS.STONE_RISEN = STONE_RISEN;
 TALKS.BETRAYAL_CALL = BETRAYAL_CALL;
 
 // A mãe: acorda por um instante depois de Nobilis, e no final bom está de pé na sala.

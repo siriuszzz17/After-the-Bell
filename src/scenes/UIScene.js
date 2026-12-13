@@ -4,6 +4,7 @@ import { BUST_OF, bustKey } from '../graphics/bustArt.js';
 import { faceAt } from '../logic/faces.js';
 import { isPure } from '../logic/appearance.js';
 import { objectiveFor } from '../logic/StoryState.js';
+import { missionDetails } from '../logic/missionDetails.js';
 import { calm } from './aftermathFx.js';
 import { PAL, panel, tag, TEXT } from './uiKit.js';
 import { audio } from '../audio/index.js';
@@ -27,6 +28,11 @@ export class UIScene extends Phaser.Scene {
     this.objectiveIcon = this.add.graphics();
     this.objectiveLabel = text(38, 11, '15px', TEXT.gold).setText('OBJETIVO');
     this.objective = text(38, 24, '21px', TEXT.cream);
+    this.detailsHint = text(0, 11, '15px', TEXT.dim).setText('U: detalhes').setOrigin(1, 0);
+    // tocar no objetivo abre o mesmo painel da tecla U
+    this.objectiveZone = this.add.zone(8, 6, 1, 46).setOrigin(0).setInteractive();
+    this.objectiveZone.on('pointerdown', () => !this.isOpen && this.toggleDetails());
+    this.detailsBox = null;
 
     // caixa de diálogo
     const frame = this.add.graphics();
@@ -63,11 +69,44 @@ export class UIScene extends Phaser.Scene {
     this.objectiveBox.clear();
     this.objectiveIcon.clear();
     this.objectiveLabel.setVisible(Boolean(goal));
+    this.details = goal ? missionDetails(goal, this.registry.get('story'), this.registry.get('core')) : [];
+    this.detailsHint.setVisible(this.details.length > 0);
+    this.objectiveZone.setSize(0, 46);
+    if (this.detailsBox) this.drawDetails();
     if (!goal) return;
-    panel(this.objectiveBox, 8, 6, this.objective.width + 52, 46, { studs: false });
+    const hint = this.details.length ? this.objectiveLabel.width + this.detailsHint.width + 60 : 0;
+    const width = Math.max(this.objective.width + 52, hint);
+    this.detailsHint.setX(width - 6);
+    this.objectiveZone.setSize(width, 46);
+    panel(this.objectiveBox, 8, 6, width, 46, { studs: false });
     // losango dourado
     this.objectiveIcon.fillStyle(PAL.void).fillTriangle(24, 20, 17, 29, 24, 38).fillTriangle(24, 20, 31, 29, 24, 38);
     this.objectiveIcon.fillStyle(PAL.gold).fillTriangle(24, 23, 20, 29, 24, 35).fillTriangle(24, 23, 28, 29, 24, 35);
+  }
+
+  // Tecla U: o passo a passo da missão, logo abaixo do objetivo.
+  toggleDetails() {
+    if (this.detailsBox) return this.hideDetails();
+    if (!this.details?.length) return;
+    audio.play('dialogueOpen');
+    this.drawDetails();
+  }
+
+  hideDetails() {
+    this.detailsBox?.destroy();
+    this.detailsBox = null;
+  }
+
+  drawDetails() {
+    this.hideDetails();
+    if (!this.details.length) return;
+    const body = this.add.text(16, 36, this.details.map((line) => `- ${line}`).join('\n'), {
+      fontFamily: FONT, fontSize: '20px', color: TEXT.cream, lineSpacing: 4, wordWrap: { width: 420 },
+    });
+    const title = this.add.text(16, 10, 'COMO CUMPRIR', { fontFamily: FONT, fontSize: '17px', color: TEXT.gold });
+    const frame = this.add.graphics();
+    panel(frame, 0, 0, 452, body.height + 50, { studs: false });
+    this.detailsBox = this.add.container(8, 64, [frame, title, body]).setDepth(40);
   }
 
   // Autosave: o sino rachado (símbolo do jogo) aparece no canto, brilha e some.
@@ -123,6 +162,7 @@ export class UIScene extends Phaser.Scene {
 
   // atTop evita que a caixa esconda o personagem na parte de baixo da tela.
   open(lines, onClose, atTop = false, cardRight = false) {
+    this.hideDetails();
     this.window.y = atTop ? 90 - BOX.y : 0;
     this.cardTop = atTop ? 216 : 172;
     this.cardRight = cardRight;

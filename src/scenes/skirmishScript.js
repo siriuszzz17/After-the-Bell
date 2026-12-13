@@ -2,7 +2,6 @@
 // solta técnicas sem trocar de tela. A regra mora em logic/skirmish.js. São métodos do MapScene.
 import { LIMBO_BACK, LIMBO_BEAT } from '../data/dialogues.js';
 import { foeFor } from '../data/foes.js';
-import { drawBeam, drawNova, drawShot } from '../graphics/skillArt.js';
 import { addStrike } from '../logic/limbo.js';
 import { openSpot, openStash, spotInReach } from '../logic/spellSpots.js';
 import { doorAt, isWalkable } from '../logic/map.js';
@@ -11,14 +10,17 @@ import { addFoe, createSkirmish, stepSkirmish, WINDUP } from '../logic/skirmish.
 import { mapFor } from '../logic/world.js';
 import { audio } from '../audio/index.js';
 import { alert, burst, calm } from './aftermathFx.js';
+import { createSpellFx } from './spellFx.js';
 import { feet, TILE } from './grid.js';
-import { panel, TEXT } from './uiKit.js';
+import { createHotbar } from './hotbar.js';
+import { swordTexture } from './heroRig.js';
+import { reachOf, swordOf } from '../graphics/heroArt.js';
+import { lifeBar, TEXT, trail } from './uiKit.js';
 import { FONT } from './UIScene.js';
 
 const HUD_DEPTH = 30000;
 const FX_DEPTH = 9000;
-const HUD_X = 442;
-const NOVA = { nova: 104, ward: 44 };
+const SKILL_KEYS = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN'];
 
 const center = (at) => [(at.x + 0.5) * TILE, (at.y + 0.5) * TILE];
 
@@ -29,11 +31,17 @@ export const skirmishScript = {
     this.bouts = new Map(); // id -> { spot, enemy, onDone }
     this.strikeQueued = false;
     this.spellQueued = null;
-    this.spellFx = [];
+    this.slashes = [];
+    this.blade = null; // a cena recomeça a cada porta
+    this.spells = createSpellFx(this, { depth: FX_DEPTH, under: (y) => y - 40, sort: (y) => y + 1, calm: calm() });
+    this.spells.warm(this.registry.get('core')?.affinity);
     this.fightFx = this.add.graphics().setDepth(FX_DEPTH);
     this.fightHud = null;
+    this.foeGhosts = new Map();
     this.lantern = null;
-    ['ONE', 'TWO', 'THREE'].forEach((key, i) => this.input.keyboard.on(`keydown-${key}`, (e) => !e.repeat && this.queueSpell(i)));
+    SKILL_KEYS.forEach((key, i) => this.input.keyboard.on(`keydown-${key}`, (e) => !e.repeat && this.queueSpell(i)));
+    // R: a suprema, sempre a sétima
+    this.input.keyboard.on('keydown-R', (e) => !e.repeat && this.queueSpell(SKILL_KEYS.length - 1));
     this.input.keyboard.on('keydown-J', (e) => !e.repeat && this.queueStrike());
     this.input.on('pointerdown', (_, over) => !over.length && this.queueStrike());
   },
@@ -128,7 +136,7 @@ export const skirmishScript = {
   tickSkirmish(delta) {
     if (this.lantern?.active) this.lantern.setPosition(this.sprite.x, this.sprite.y - 20);
     if (!this.skirmish) return;
-    this.fightHud?.setVisible(!this.ui.isOpen && !this.scripted);
+    this.fightHud?.root.setVisible(!this.ui.isOpen && !this.scripted);
     if (this.frozen()) {
       this.strikeQueued = false;
       this.spellQueued = null;
@@ -157,7 +165,7 @@ export const skirmishScript = {
       if (!this.skirmish) return;
     }
     const s = this.skirmish;
-    if (!s.foes.length && !s.shots.length && !this.spellFx.length && s.hero.focus >= s.hero.maxFocus && s.hero.cool.every((c) => c <= 0)) this.endSkirmish();
+    if (!s.foes.length && !s.shots.length && !s.fields.length && !this.spells.busy && s.hero.focus >= s.hero.maxFocus && s.hero.cool.every((c) => c <= 0)) this.endSkirmish();
   },
 
   // Parado, o herói se vira para a sombra mais próxima antes de golpear.
@@ -175,21 +183,25 @@ export const skirmishScript = {
     const shake = (ms, force) => !calm() && this.cameras.main.shake(ms, force);
     if (e.type === 'swing') {
       audio.play('wave', { volume: 0.35 });
-      this.spellFx.push({ kind: 'slash', x: e.x, y: e.y, face: e.face, t: 0, dur: 0.16 });
+      this.combo = ((this.combo ?? 0) + 1) % 2;
+      this.slashes = [{ face: e.face, t: 0, dur: 0.26, side: this.combo ? 1 : -1, trail: [] }];
     } else if (e.type === 'tell') audio.play('alert', { volume: 0.4 });
     else if (e.type === 'cast') {
       audio.play('charge', { volume: 0.8 });
-      const { skill } = e;
-      if (skill.kind === 'beam' || skill.kind === 'rain') this.spellFx.push({ kind: skill.kind, skill, x: e.tx, y: e.ty, t: 0, dur: 0.6 });
-      else this.spellFx.push({ kind: 'nova', skill, x: e.x, y: e.y, t: 0, dur: 0.55, r: NOVA[skill.kind] ?? 26, follow: true });
-      this.spellOnWorld(skill);
+      const [x, y] = center(e);
+      const [tx, ty] = center({ x: e.tx, y: e.ty });
+      this.spells.cast(e.skill, { x, y }, { x: tx, y: ty }, ty + TILE / 2 - 4);
+      this.spellOnWorld(e.skill);
     } else if (e.type === 'hit') {
       audio.play('hitFoe', { volume: 0.7 });
       const sprite = this.monsters.get(this.bouts.get(e.id)?.spot.monster)?.sprite;
       sprite?.setTintFill(0xffffff);
       this.time.delayedCall(80, () => sprite?.scene && sprite.clearTint());
       this.damageNumber(e, e.damage, '#f2e6a0');
-      this.countStrike();
+      const skill = this.skirmish.skills.find((s) => s.id === e.kind);
+      if (skill && !e.tick) this.spells.hit(skill, ...center(e));
+      // pulso de campo não é golpe: não conta para o limbo
+      if (!e.tick) this.countStrike();
     } else if (e.type === 'hurt') {
       audio.play('hitHero');
       shake(160, 0.006);
@@ -255,7 +267,7 @@ export const skirmishScript = {
     this.scripted = true;
     audio.play('heartbeat');
     audio.play('heartbeat', { delay: 0.65 });
-    this.fightHud?.setVisible(false);
+    this.fightHud?.root.setVisible(false);
     const beat = this.add.text(320, 140, LIMBO_BEAT, { fontFamily: FONT, fontSize: '34px', color: TEXT.cream }).setOrigin(0.5).setScrollFactor(0).setDepth(HUD_DEPTH);
     this.cameras.main.fadeOut(1700, 3, 2, 8);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
@@ -329,10 +341,13 @@ export const skirmishScript = {
 
   endSkirmish() {
     this.skirmish = null;
-    this.spellFx = [];
+    this.slashes = [];
+    this.blade?.setVisible(false);
+    this.spells.clear();
     this.fightFx.clear();
-    this.fightHud?.destroy();
+    this.fightHud?.root.destroy();
     this.fightHud = null;
+    this.foeGhosts.clear();
     this.sprite.setAlpha(1);
   },
 
@@ -353,57 +368,62 @@ export const skirmishScript = {
         g.lineStyle(2, 0xff6a8a, 0.9).strokeCircle(x, y, 30 - 16 * p);
         g.fillStyle(0xff5a6a, 0.12 + 0.18 * p).fillEllipse(x, y + 12, 34, 14);
       }
-      if (foe.hp < foe.maxHp) {
-        g.fillStyle(0x0b0612).fillRect(x - 17, sprite.y - sprite.displayHeight - 7, 34, 5);
-        g.fillStyle(0xc8305a).fillRect(x - 16, sprite.y - sprite.displayHeight - 6, (32 * foe.hp) / foe.maxHp, 3);
-      }
+      const ratio = foe.hp / foe.maxHp;
+      const ghost = trail(this.foeGhosts.get(foe.id) ?? null, ratio, dt);
+      this.foeGhosts.set(foe.id, ghost);
+      // enquanto se forma ainda não apanha, então não tem barra
+      if (!(foe.born > 0)) lifeBar(g, x - 18, sprite.y - sprite.displayHeight - 9, 36, 5, ratio, { ghost });
     }
-    for (const s of shots) drawShot(g, s.skill, ...center(s), Math.atan2(s.vy, s.vx), 7, now);
     const [hx, hy] = [this.sprite.x, this.sprite.y - 18];
     if (hero.ward > 0) g.lineStyle(3, 0xffe9a8, 0.6 + Math.sin(now * 8) * 0.2).strokeEllipse(hx, hy, 40, 52);
-    for (const fx of this.spellFx) {
-      fx.t += dt;
-      const p = Math.min(1, fx.t / fx.dur);
-      if (fx.kind === 'slash') {
-        const { dx, dy } = DIRECTIONS[fx.face];
-        const a = Math.atan2(dy, dx);
-        for (const [r, width, color] of [[30, 7, 0x8a5fc4], [33, 2.5, 0xf1eefc]]) {
-          g.lineStyle(width * (1 - p), color, 1 - p * 0.5).beginPath().arc(hx, hy, r, a - 1.2 + p * 0.6, a + 0.4 + p * 0.8).strokePath();
-        }
-      } else if (fx.kind === 'beam') drawBeam(g, fx.skill, ...center(fx), p, now);
-      else if (fx.kind === 'rain') drawNova(g, fx.skill, ...center(fx), p, 84, now);
-      else drawNova(g, fx.skill, fx.follow ? hx : center(fx)[0], fx.follow ? hy : center(fx)[1], p, fx.r, now);
-    }
-    this.spellFx = this.spellFx.filter((fx) => fx.t < fx.dur);
-    this.drawFightHud();
+    this.drawBlade(g, hx, hy, dt);
+    const flying = shots.map((s) => {
+      const [x, y] = center(s);
+      return { x, y, vx: s.vx, vy: s.vy, skill: s.skill };
+    });
+    this.spells.frame(dt, { x: hx, y: hy }, flying, now);
+    this.drawFightHud(dt);
   },
 
-  // Vida, foco e técnicas, só enquanto há luta. Clicar ou tocar na técnica também a solta.
-  drawFightHud() {
-    const { hero, skills } = this.skirmish;
-    if (!this.fightHud) {
-      const bars = this.add.graphics();
-      const slots = skills.map((skill, i) => {
-        const label = this.add.text(HUD_X + 6, 50 + i * 24, `${i + 1} ${skill.name}`, { fontFamily: FONT, fontSize: '18px', color: TEXT.cream }).setInteractive();
-        label.on('pointerdown', () => this.queueSpell(i));
-        return label;
-      });
-      const hint = this.add.text(HUD_X + 6, 54 + skills.length * 24, 'E ou J golpear', { fontFamily: FONT, fontSize: '16px', color: TEXT.dim });
-      this.fightHud = this.add.container(0, 0, [bars, ...slots, hint]).setDepth(HUD_DEPTH);
-      this.fightHud.each((child) => child.setScrollFactor(0));
-      this.fightHud.setScrollFactor(0);
-      Object.assign(this.fightHud, { bars, slots });
+  // A espada da afinidade corta um meio círculo na direção em que o herói olha, um lado de cada vez.
+  drawBlade(g, hx, hy, dt) {
+    const affinity = this.registry.get('core')?.affinity ?? null;
+    const fx = this.slashes[0];
+    if (!fx) return this.blade?.setVisible(false);
+    fx.t += dt;
+    if (fx.t >= fx.dur) {
+      this.slashes = [];
+      return this.blade?.setVisible(false);
     }
-    const { bars, slots } = this.fightHud;
-    bars.clear();
-    panel(bars, HUD_X - 4, 8, 196, 66 + skills.length * 24, { studs: false, alpha: 0.85 });
-    bars.fillStyle(0x0b0612).fillRect(HUD_X + 6, 18, 176, 10);
-    bars.fillStyle(0xe8e4f8).fillRect(HUD_X + 8, 20, (172 * hero.hp) / hero.maxHp, 6);
-    bars.fillStyle(0x0b0612).fillRect(HUD_X + 6, 32, 176, 8);
-    bars.fillStyle(0x8fe0f0).fillRect(HUD_X + 8, 34, (172 * hero.focus) / hero.maxFocus, 4);
-    skills.forEach((skill, i) => {
-      slots[i].setAlpha(hero.cool[i] <= 0 && hero.focus >= skill.cost ? 1 : 0.4);
-      bars.fillStyle(skill.color, 0.9).fillRect(HUD_X + 6, 69 + i * 24, 176 * (1 - hero.cool[i] / skill.cool), 2);
-    });
+    const { dx, dy } = DIRECTIONS[fx.face];
+    const aim = Math.atan2(dy, dx);
+    const p = fx.t / fx.dur;
+    const eased = 1 - (1 - Math.min(1, p / 0.7)) ** 3;
+    const angle = aim + fx.side * (-1.9 + eased * 3.5);
+    const [x, y] = [hx + Math.cos(angle) * 9, hy + Math.sin(angle) * 9];
+    const key = swordTexture(this, affinity);
+    this.blade ??= this.add.image(0, 0, key);
+    const image = this.blade;
+    image.setTexture(key).setOrigin(0.5, 8 / (reachOf(affinity) + 12)).setScale(0.5).setVisible(true)
+      .setPosition(x, y).setRotation(angle - Math.PI / 2).setDepth(dy < 0 ? this.sprite.depth - 1 : this.sprite.depth + 1).setAlpha(Math.min(1, (1 - p) * 4));
+    const reach = reachOf(affinity);
+    fx.trail.push([[x + Math.cos(angle) * reach, y + Math.sin(angle) * reach], [x + Math.cos(angle) * reach * 0.4, y + Math.sin(angle) * reach * 0.4]]);
+    while (fx.trail.length > 6) fx.trail.shift();
+    const { edge } = swordOf(affinity);
+    for (let i = 1; i < fx.trail.length; i++) {
+      const [a, b, k] = [fx.trail[i - 1], fx.trail[i], (i / fx.trail.length) * (1 - p)];
+      g.fillStyle(edge, 0.6 * k).fillPoints([a[0], b[0], b[1], a[1]].map(([px, py]) => ({ x: px, y: py })), true);
+      g.lineStyle(2, 0xffffff, k).lineBetween(a[0][0], a[0][1], b[0][0], b[0][1]);
+    }
+  },
+
+  // Vida, foco e técnicas no rodapé, só enquanto há luta. Clicar ou tocar na técnica também a solta.
+  drawFightHud(dt) {
+    const { hero, skills } = this.skirmish;
+    this.fightHud ??= createHotbar(this, { skills, onSkill: (i) => this.queueSpell(i), hint: 'E ou J golpear', depth: HUD_DEPTH });
+    // o herói na beira de baixo da tela não pode sumir atrás da barra
+    const low = this.sprite.y - this.cameras.main.worldView.y > this.fightHud.top - 8;
+    this.fightHud.root.setAlpha(low ? 0.4 : 1);
+    this.fightHud.update(hero, dt);
   },
 };

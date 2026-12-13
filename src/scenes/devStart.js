@@ -108,8 +108,9 @@ Object.assign(AFTER, {
 const parte2 = AFTER.salao.story;
 const allBells = ['hospital', 'metro', 'dam', 'drowned'];
 Object.assign(AFTER, {
-  sinos: { data: { mapId: 'square', x: 11, y: 7, facing: 'up' }, story: { ...parte2, seen: [...parte2.seen, 'square-arrive', 'square-awake', 'school-call', 'square-defend'] }, core: { ...neutral, stage: 'energizado' } },
+  sinos: { data: { mapId: 'square', x: 10, y: 14, facing: 'right' }, story: { ...parte2, seen: [...parte2.seen, 'square-arrive', 'square-awake', 'school-call', 'square-defend'] }, core: { ...neutral, stage: 'energizado' } },
   hospital: { data: { mapId: 'hospital', x: 4, y: 11, facing: 'up' }, story: parte2, core: { ...neutral, stage: 'energizado' } },
+  pedra: { data: { mapId: 'square', x: 10, y: 14, facing: 'right' }, story: { ...parte2, seen: [...parte2.seen, 'square-arrive', 'square-awake', 'school-call', 'square-defend'] }, core: { ...neutral, stage: 'energizado' } },
   traicao: { data: { mapId: 'square', x: 14, y: 7, facing: 'down' }, story: { ...parte2, bells: allBells, seen: [...parte2.seen, 'square-arrive', 'square-awake', 'school-call', 'square-defend'] }, core: { ...neutral, stage: 'energizado' } },
   desperto: { data: { mapId: 'bellhall', x: 7, y: 11, facing: 'up' }, story: { ...parte2, bells: allBells, awakened: true }, core: { ...neutral, stage: 'puro' } },
 });

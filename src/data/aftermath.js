@@ -1,6 +1,8 @@
 import { SQUARE_NPCS } from './chapterMaps.js';
 import { FOOD_NEEDED, foodCount, MEDICINE_NEEDED, medicineCount, RESCUE_NEEDED, rescuedCount } from './chapter4.js';
 import { nightsLeft } from '../logic/moons.js';
+import { stoneStage } from '../logic/stone.js';
+import { cropStage, shelterLevel } from '../logic/shelterGrowth.js';
 
 // Nobilis espera na praça, de pé diante do relógio, antes de o herói chegar a falar.
 const NOBILIS_NPC = { id: 'nobilis', x: 17, y: 7, facing: 'left', interact: 'nobilisSquare' };
@@ -9,10 +11,10 @@ const NOBILIS_NPC = { id: 'nobilis', x: 17, y: 7, facing: 'left', interact: 'nob
 function squareSurvivors(story) {
   if (!story.ch4Rescued) return [];
   return [
-    { id: 'marta', x: 10, y: 15, facing: 'down', interact: 'martaSquare' },
-    { id: 'caio', x: 11, y: 15, facing: 'down', interact: 'caioSquare', scale: 0.82 },
-    { id: 'alvaro', x: 18, y: 15, facing: 'up', interact: 'alvaroSquare' },
-    ...(story.ch4Med && story.choices?.insulina ? [{ id: 'lia', x: 19, y: 15, facing: 'up', interact: 'liaSquare', scale: 0.78 }] : []),
+    { id: 'marta', x: 7, y: 14, facing: 'down', interact: 'martaSquare' },
+    { id: 'caio', x: 7, y: 17, facing: 'left', interact: 'caioSquare', scale: 0.82 },
+    { id: 'alvaro', x: 19, y: 17, facing: 'up', interact: 'alvaroSquare' },
+    ...(story.ch4Med && story.choices?.insulina ? [{ id: 'lia', x: 19, y: 16, facing: 'up', interact: 'liaSquare', scale: 0.78 }] : []),
   ];
 }
 
@@ -110,14 +112,33 @@ const monsterObject = ({ id, monster: { big, ...spot } }) => ({
 // Quem mora na praça: vem até o herói quando há conversa de grupo.
 const CROWD = ['tomas', 'helena', 'orlando', 'bia'];
 
+// Lugares em volta da pedra, pela frente e pelos lados: atrás dela ninguém apareceria.
+const AROUND_STONE = [
+  ...[11, 12, 13, 14, 15, 16].map((x) => [x, 16, 'up']),
+  [10, 15, 'right'], [10, 13, 'right'], [17, 14, 'left'], [17, 15, 'left'],
+];
+// O irmão do Zack vem para a praça quando ela vira abrigo.
+const DAVI_IN_SQUARE = { id: 'davi', x: 8, y: 16, facing: 'left', interact: 'daviTalk', scale: 0.82 };
+
+// O que já existe no abrigo, com a pedra e a horta no estado de hoje.
+function squareObjects(base, story) {
+  const level = shelterLevel(story);
+  return base.objects.filter((o) => (o.level ?? 0) <= level).map((o) => {
+    if (o.id === 'bell-stone') return { ...o, type: `stone-${stoneStage(story)}`, solid: stoneStage(story) > 0 };
+    return o.id?.startsWith('plot-') ? { ...o, type: `plot-${cropStage(story, Number(o.id.slice(5)))}` } : o;
+  });
+}
+const EVERYONE = [...CROWD, 'marta', 'caio', 'alvaro', 'lia', 'davi'];
+
 // No final bom, a mãe está de pé na sala.
 const MOM_AWAKE = { id: 'mom', x: 3, y: 4, facing: 'down', interact: 'momEnding' };
 
 const seenAll = (story, ...ids) => ids.every((id) => story.seen.includes(id));
 
 export const AFTERMATH = {
-  zackhouse: (base) => ({
+  zackhouse: (base, story) => ({
     ...base,
+    npcs: story.ch4Open ? [] : base.npcs,
     events: [{ id: 'davi-meet', type: 'chat', gather: ['davi'], lines: 'DAVI_MEET', set: { zackVisited: true }, then: 'visitDone' }],
   }),
 
@@ -137,8 +158,10 @@ export const AFTERMATH = {
 
   square: (base, story) => ({
     ...base,
-    npcs: [...(story.towerDone ? SQUARE_NPCS.awake : SQUARE_NPCS.asleep), ...squareSurvivors(story), ...(nobilisHere(story) ? [NOBILIS_NPC] : [])],
+    objects: squareObjects(base, story),
+    npcs: [...(story.towerDone ? SQUARE_NPCS.awake : SQUARE_NPCS.asleep), ...squareSurvivors(story), ...(story.ch4Open ? [DAVI_IN_SQUARE] : []), ...(nobilisHere(story) ? [NOBILIS_NPC] : [])],
     events: [
+      { id: 'stone-risen', type: 'stoneRise', lines: 'STONE_RISEN', gather: EVERYONE, spots: AROUND_STONE, when: (s) => s.nobilisBack },
       { id: 'square-awake', type: 'chat', gather: CROWD, lines: 'SQUARE_AWAKE', then: 'squarePlan', when: (s) => s.towerDone },
       { id: 'school-call', type: 'chat', gather: CROWD, lines: 'SCHOOL_CALL', set: { schoolOpen: true }, when: (s) => s.farmOpen && !s.schoolOpen },
       { id: 'nobilis-sight', type: 'chat', lines: 'NOBILIS_SIGHT', when: (s) => s.ch4Rescued && !s.ch4Done },

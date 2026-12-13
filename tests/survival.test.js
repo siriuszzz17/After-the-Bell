@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAG_SIZE, createSurvival, deposit, endDay, loseBag, pickUp, reinforce, roster } from '../src/logic/survival.js';
+import { BAG_SIZE, calendarDay, createSurvival, deposit, endDay, loseBag, pickUp, reinforce, roster } from '../src/logic/survival.js';
 
 const stocked = (extra) => ({ ...createSurvival(), food: 20, medicine: 5, ...extra });
 
@@ -46,6 +46,14 @@ describe('sobrevivência', () => {
     expect(held.state.barricade).toBe(1);
     expect(held.dead).toEqual([]);
     expect(endDay({ ...night3, barricade: 0 }).dead).toHaveLength(1);
+  });
+  it('o dia mostrado segue o calendário da história: entregas e noites contam', () => {
+    const story = { ch4Open: true, survival: createSurvival() };
+    expect(calendarDay(story)).toBe(7);
+    expect(calendarDay({ ...story, ch4Food: true })).toBe(8);
+    const rescued = { ...story, ch4Food: true, ch4Med: true, ch4Rescued: true };
+    expect(calendarDay(rescued)).toBe(10);
+    expect(calendarDay({ ...rescued, survival: endDay(stocked()).state })).toBe(11);
   });
   it('sucata reforça a barricada', () => {
     const s = reinforce({ ...createSurvival(), scrap: 3, barricade: 1 });

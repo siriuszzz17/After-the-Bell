@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { AFFINITY_ART } from '../src/graphics/affinityArt.js';
-import { CORE_ART } from '../src/graphics/coreArt.js';
+import { CORE_ART, CORE_FRAMES } from '../src/graphics/coreArt.js';
 import { surface } from '../src/graphics/sculpt.js';
 import { refinementPlan } from '../src/logic/quests.js';
 import { createStoryState } from '../src/logic/StoryState.js';
 import { AFFINITIES, CORE_STAGES, createCore } from '../src/systems/CoreSystem.js';
 
-const render = ([w, h, paint]) => {
+const render = ([w, h, paint], frame) => {
   const s = surface(w, h);
-  paint(s);
+  paint(s, frame);
   return s.px.join(',');
 };
 
@@ -20,6 +20,16 @@ describe('símbolos', () => {
   it('cada classe de núcleo tem a sua cara', () => {
     const drawn = CORE_STAGES.map((id) => render(CORE_ART[id]));
     expect(new Set(drawn).size).toBe(6);
+  });
+});
+
+describe('energia do núcleo', () => {
+  it('se mexe em todas as classes e fecha o laço sem salto', () => {
+    for (const id of CORE_STAGES) {
+      const first = render(CORE_ART[id], 0);
+      for (const f of [1, 9, 18, 27]) expect(render(CORE_ART[id], f), `${id} quadro ${f}`).not.toBe(first);
+      expect(render(CORE_ART[id], CORE_FRAMES), id).toBe(first);
+    }
   });
 });
 

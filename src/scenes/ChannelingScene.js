@@ -8,6 +8,7 @@ import { CORE_STAGES } from '../systems/CoreSystem.js';
 import { calm } from './aftermathFx.js';
 import { createStage } from './cinemaStage.js';
 import { PAL, panel, TEXT } from './uiKit.js';
+import { liveCore } from './coreFx.js';
 import { FONT } from './UIScene.js';
 import { audio } from '../audio/index.js';
 
@@ -47,7 +48,7 @@ export class ChannelingScene extends Phaser.Scene {
     this.stage = createStage(this, 'cine-channel');
     // No ritual o núcleo aparece dentro da esfera, e a classe nova vai tomando a antiga.
     this.cores = !core ? [] : [core, CORE_STAGES[CORE_STAGES.indexOf(core) + 1]].map((id, i) =>
-      this.add.image(320, 224, `core-${id}`).setScale(0.34).setDepth(2).setAlpha(i ? 0 : 1));
+      liveCore(this, 320, 224, id).setScale(0.34).setDepth(2).setAlpha(i ? 0 : 1));
     this.buildHud();
     this.keys = this.input.keyboard.addKeys(KEYS);
     for (const key of KEYS.split(',')) this.input.keyboard.on(`keydown-${key}`, (e) => !e.repeat && this.skip());

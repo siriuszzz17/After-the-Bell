@@ -25,6 +25,8 @@ const LIGHTS = {
   campfire: { color: 0xff9a4a, radius: 130, flicker: true },
   stove: { color: 0xffb060, radius: 64, flicker: true },
   lamppost: { color: 0xffe2a0, radius: 110, flicker: true },
+  lantern: { color: 0xffc860, radius: 90, flicker: true },
+  shack: { color: 0xffb860, radius: 90, flicker: false },
   'floor-lamp': { color: 0xffc47a, radius: 130, flicker: false },
   'crystal-cyan': { color: 0x5fe0ff, radius: 80, flicker: false },
   'tower-bell': { color: 0xa9b8ff, radius: 110, flicker: false },

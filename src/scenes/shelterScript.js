@@ -1,14 +1,13 @@
 import { shelterStatus } from '../data/shelter.js';
-import { createSurvival, endDay, reinforce, SCRAP_PER_LEVEL } from '../logic/survival.js';
+import { calendarDay, createSurvival, endDay, reinforce, SCRAP_PER_LEVEL } from '../logic/survival.js';
 import { audio } from '../audio/index.js';
 
-// O quadro do abrigo: ver as contas, reforçar a barricada ou encerrar o dia. Métodos do MapScene.
+// A pedra da praça: ver as contas, reforçar a barricada ou encerrar o dia. Métodos do MapScene.
 export const shelterScript = {
   openShelter() {
     this.scripted = true;
-    const s = this.story.survival ?? createSurvival();
     this.scene.launch('choice', {
-      prompt: `Abrigo da praça · Dia ${s.day}`,
+      prompt: `A Pedra · Dia ${calendarDay(this.story)}`,
       options: [
         ...(this.story.nobilisBack && !this.story.awakened && (this.story.bells?.length ?? 0) < 4 ? [{ label: 'Ir atrás dos sinos', value: 'bells' }] : []),
         { label: 'Ver as contas', value: 'status' },
@@ -36,7 +35,7 @@ export const shelterScript = {
     this.cameras.main.once('camerafadeoutcomplete', () => {
       // as patrulhas voltam com o novo dia
       this.setStory({ ...this.story, survival: night.state, defeated: [] });
-      this.registry.set('nightReport', [{ text: `Dia ${night.state.day}.` }, ...night.report.map((text) => ({ text }))]);
+      this.registry.set('nightReport', [{ text: `Dia ${calendarDay(this.story)}.` }, ...night.report.map((text) => ({ text }))]);
       this.scene.restart({ mapId: this.mapId, x: this.player.x, y: this.player.y, facing: 'down' });
     });
   },
@@ -57,7 +56,7 @@ export const shelterScript = {
     let shown = null;
     const paint = () => {
       const s = this.story.survival ?? createSurvival();
-      const line = `Dia ${s.day} · Mochila ${s.bag.food + s.bag.medicine + s.bag.scrap}/6`;
+      const line = `Dia ${calendarDay(this.story)} · Mochila ${s.bag.food + s.bag.medicine + s.bag.scrap}/6`;
       if (line !== shown) text.setText((shown = line));
     };
     paint();

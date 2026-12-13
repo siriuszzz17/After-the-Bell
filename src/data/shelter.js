@@ -1,5 +1,5 @@
 // O abrigo da praça: onde procurar suprimentos na cidade e o que se lê no quadro (dados puros).
-import { BAG_SIZE, bagCount, createSurvival, PEOPLE, pickUp, roster, SCRAP_PER_LEVEL } from '../logic/survival.js';
+import { BAG_SIZE, bagCount, calendarDay, createSurvival, PEOPLE, pickUp, roster, SCRAP_PER_LEVEL } from '../logic/survival.js';
 
 const narra = (text) => ({ text });
 
@@ -29,9 +29,6 @@ const spot = ({ id, kind }) => (story) => {
 
 export const SHELTER_INTERACTIONS = {
   ...Object.fromEntries(SPOTS.map((s) => [s.id, spot(s)])),
-  shelterBoard: (story) => (story.ch4Open
-    ? { lines: [narra('O quadro do abrigo: nomes, riscos e contas feitas a carvão.')], effect: 'openShelter' }
-    : { lines: [narra('Um quadro de avisos antigo, coberto de cartazes rasgados.')] }),
 };
 
 export function shelterStatus(story) {
@@ -39,7 +36,7 @@ export function shelterStatus(story) {
   const alive = roster(s, story);
   const sick = Object.keys(s.sick).map((id) => PEOPLE[id]);
   return [
-    narra(`Dia ${s.day}. Bocas: ${alive.length}. Comida: ${s.food}. Remédio: ${s.medicine}.`),
+    narra(`Dia ${calendarDay(story)}. Bocas: ${alive.length}. Comida: ${s.food}. Remédio: ${s.medicine}.`),
     narra(`Barricada: ${s.barricade}. Sucata: ${s.scrap} (${SCRAP_PER_LEVEL} reforçam um nível).`),
     narra(sick.length ? `Com febre: ${sick.join(', ')}.` : 'Ninguém com febre, por enquanto.'),
     ...(s.dead.length ? [narra(`Riscados: ${s.dead.map((id) => PEOPLE[id]).join(', ')}.`)] : []),

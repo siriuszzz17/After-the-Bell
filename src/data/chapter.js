@@ -406,6 +406,18 @@ export const CHAPTER_INTERACTIONS = {
   bakery: () => say(narra('Um cheiro de pão quente atravessa a praça. A padaria está de portas abertas, e ninguém para atender.')),
   squareFallen: () => say(eu('{triste}Respirando. A fenda ainda não os soltou.')),
   daviTalk: () => ({ lines: DAVI_AFTER }),
+  // O que o abrigo construiu.
+  gardenPlot: () => say(narra('Terra remexida, fileiras tortas. Alguém rega isto todo dia.')),
+  well: () => say(narra('O poço velho foi destampado. A água sobe turva, e depois clara.')),
+  scarecrow: () => say(eu('{neutro}Um espantalho com a camisa de alguém. {triste}Prefiro não perguntar de quem.')),
+  longTable: () => say(narra('Uma mesa comprida, feita de portas. Há mais pratos do que comida.')),
+  medTent: () => say(narra('Lona e cheiro de álcool. Cada frasco está anotado.')),
+  sacks: () => say(narra('Sacos de grão, contados e recontados a giz.')),
+  workbench: () => say(narra('A bigorna ainda está quente. Pregos tortos esperam para ser endireitados.')),
+  woodpile: () => say(narra('Lenha empilhada com cuidado. Parte dela já foi cadeira.')),
+  shack: () => say(narra('Paredes de tábua, telhado de chapa. Pela janela, uma luz acesa.')),
+  clothesline: () => say(narra('Roupa no varal. Faz tempo que você não via algo tão comum.')),
+  watchtower: () => say(narra('A torre de vigia range. De lá se vê a fenda por inteiro.')),
   // A primeira conversa com o Seu Tomás só acontece quando o jogador fala com ele.
   tomasTalk: (story) => (story.seen.includes('square-arrive')
     ? recadoTalk(story, 'tomas', AWAKE_TALK.tomas(story))

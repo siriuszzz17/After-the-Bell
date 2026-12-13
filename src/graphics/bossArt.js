@@ -2,13 +2,16 @@
 // Desenhados olhando para a esquerda. As medidas são de projeto; quanto mais Ícor (power), maior o `k`.
 // `at` é onde o eixo da parte fica em relação ao alvo (o núcleo do chefe); `pivot` é o eixo dentro da parte.
 import { BOSSES } from '../data/bosses.js';
-import { chain, crack, crystals, dot, ellipse, form, hash, INK, line, MATERIALS as M, poly, studs, surface, teeth, tube, tufts, vine } from './sculpt.js';
+import { HORROR } from './bossHorror.js';
+import { FOLLOW, JOINS } from './bossJoins.js';
+import { chain, crack, crystals, ellipse, form, hash, INK, line, MATERIALS as M, poly, studs, surface, teeth, tube, tufts, vine } from './sculpt.js';
 
 const RED = 0xff4a5c;
 const EMBER = 0xffa02e;
 const VIOLET = 0xc47aff;
 const ICE = 0x9ffff0;
 const scaleOf = (power) => 0.66 + power * 0.075;
+export const RES = 2; // cada parte é pintada no dobro da resolução
 
 // Onde o coração de cada um foi pintado: é o ponto que a luta usa como alvo.
 const HEARTS = {
@@ -21,15 +24,18 @@ function part(id, w, h, at, pivot, z, paint, extra = {}) {
 }
 
 // Aplica o tamanho do chefe a uma parte.
-function sized(p, k) {
+function sized(p, k, horror) {
   const scale = ([x, y]) => [x * k, y * k];
+  const w = Math.ceil(p.w * k);
   return {
     ...p,
-    w: Math.ceil(p.w * k), h: Math.ceil(p.h * k), at: scale(p.at), pivot: scale(p.pivot),
+    w, h: Math.ceil(p.h * k), at: scale(p.at), pivot: scale(p.pivot),
     glows: p.glows?.map((g) => ({ ...g, x: g.x * k, y: g.y * k, r: g.r * k })),
     paint: (s) => {
-      s.k = k;
+      s.res = s.w / w;
+      s.k = k * s.res;
       p.paint(s);
+      horror?.(s);
     },
   };
 }
@@ -324,7 +330,7 @@ function zack() {
       tufts(s, [[58, 24], [68, 28]], -1.6, 20, M.redfur, 13, 5);
       form(s, ellipse(42, 40, 5.5, 4.5), M.black, { bevel: 3, shadow: false });
       form(s, ellipse(63, 42, 4.5, 4), M.porcelain, { bevel: 3 });
-      dot(s, 62, 42, INK);
+      form(s, ellipse(62, 42, 1.4, 2), M.black, { bevel: 1, shadow: false });
       for (let i = 0; i < 4; i++) crack(s, 44, 40, 0.3 + i * 0.7, 20, M.corrupt.ramp[4], i + 5);
       line(s, [[56, 32], [70, 36]], M.fur.ramp[0], 2, true);
     }, { role: 'head', motion: { bob: [2, 3, 0.6], sway: [0.07, 2, 0] }, glows: [{ x: 42, y: 40, r: 2.8, color: VIOLET }] }),
@@ -625,12 +631,12 @@ const BUILDERS = { enfermeira, condutor, afogada, zack, sineiro, nobilis1, nobil
 
 export const BOSS_ART = Object.fromEntries(Object.entries(BUILDERS).map(([id, build]) => {
   const k = scaleOf(BOSSES[id].power);
-  return [id, { k, heart: [HEARTS[id][0] * k, HEARTS[id][1] * k], parts: build().map((p) => sized(p, k)) }];
+  return [id, { k, heart: [HEARTS[id][0] * k, HEARTS[id][1] * k], parts: [...build(), ...(JOINS[id] ?? [])].map((p) => sized({ ...p, follow: p.follow ?? FOLLOW[id]?.[p.id] }, k, HORROR[id]?.[p.id])) }];
 }));
 
 // Pinta uma parte: devolve a superfície pronta para virar textura.
 export function paintPart(p) {
-  const s = surface(p.w, p.h);
+  const s = surface(p.w * RES, p.h * RES);
   p.paint(s);
   return s;
 }

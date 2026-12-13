@@ -70,14 +70,14 @@ Todo o texto do jogo é em português do Brasil.
 
 ## Saga dos sinos (depois de `nobilisBack`)
 
-`logic/saga.js`, `data/saga.js`, `scenes/sagaScript.js`. O quadro do abrigo ganha "Ir atrás dos sinos": quatro regiões (`hospital`, `metro`, `dam`, `drowned`; mapas 30x14 por `regionMap`), cada uma com memórias, patrulhas e um chefe
+`logic/saga.js`, `data/saga.js`, `scenes/sagaScript.js`. A Pedra da praça ganha "Ir atrás dos sinos": quatro regiões (`hospital`, `metro`, `dam`, `drowned`; mapas 30x14 por `regionMap`), cada uma com memórias, patrulhas e um chefe
 (Enfermeira, Condutor, Afogada, Sineiro). Com os quatro sinos (`story.bells`), a praça dispara a **traição de Zack** (luta), o **cativeiro** (quadros ilustrados, `StoryScene`) e o **despertar** (núcleo Puro, `awakened`, Dona Cida e Jonas morrem).
 Só então o arco abre o Salão: Nobilis (duas formas), o **Reflexo** e a decisão final (os três finais de antes).
 
 ## Arena: chefes em tempo real (estilo Terraria)
 
-Chefes não usam turnos. `logic/arena.js` (puro, passo fixo, testado em `tests/arena.test.js`) + `data/bosses.js` + `scenes/ArenaScene.js` + `graphics/arenaArt.js` (herói): pulo duplo, esquiva com invulnerabilidade, golpe em três direções (para baixo quica),
-plataformas, aviso antes de cada ataque e segunda fase. Perder mostra "Levante." e repete a luta. Controles: A/D ou setas, W/Espaço pula, J/E/clique golpeia, K/Shift esquiva, 1/2/3 técnicas; no toque há botões extras. O Esc não sai da arena.
+Chefes não usam turnos. `logic/arena.js` (puro, passo fixo, testado em `tests/arena.test.js`) + `data/bosses.js` + `scenes/ArenaScene.js` + `scenes/heroRig.js` (herói): pulo duplo, esquiva com invulnerabilidade, golpe em três direções (para baixo quica),
+plataformas, aviso antes de cada ataque e segunda fase. Perder mostra "Levante." e repete a luta. Controles: A/D ou setas, W/Espaço pula, J/E/clique golpeia, K/Shift esquiva, 1-7 técnicas; no toque há botões extras. O Esc não sai da arena.
 
 ### Chefes: pixel art esculpida
 
@@ -89,9 +89,24 @@ Direção do autor: chefes **enormes, muito detalhados e bem diferentes** (criat
 - `data/bosses.js`: `power` 1 a 5 (tamanho e raio do alvo `r`), `home` e `low` (altura do núcleo).
 - `graphics/arenaBackdrop.js`: cenário de pedra por tema, chão (desenhado por cima do chefe) e lajes.
 
+### Golpes dos chefes
+
+Cada chefe tem golpes próprios, tirados do desenho dele (`data/bossMoves.js`: `tell`, `dur`, `move` e `cast`, que solta `shot`, `zone`, `ring` ou `pull`); nenhum golpe se repete entre chefes (`tests/bossMoves.test.js`). A figura de cada um está em `graphics/attackArt.js` e o desenho na tela em `scenes/attackFx.js` (avisos em riscos finos, sem retângulo aceso). As sombras que vêm à arena usam `aimed`, `ring`, `rain`, `charge`, `slam` e `sweep`, em Ícor escuro. Golpe novo: entrada em `MOVES`, `look` em `ATTACK_ART` e o id em `phases`.
+
+Os chefes são pintados no dobro da resolução (`RES` em `bossArt.js`); `graphics/bossHorror.js` é a segunda camada (olhos, bocas, suturas, veias, rostos presos), nas mesmas medidas de cada parte. Chefe entra saindo do escuro e ruge (não repete no "Levante."); o boneco escorre Ícor, pisca e pulsa (`scenes/bossRig.js`).
+
+### Herói, espada e barra de luta
+
+O herói da arena é um boneco de partes: `logic/heroPose.js` (poses puras: corrida, pulo, golpe em três tempos, conjuração, dano; `tests/heroPose.test.js`), `graphics/heroArt.js` (partes e a **espada da afinidade**, a da lição da forja; sem afinidade, lâmina de Ícor escuro) e `scenes/heroRig.js` (liga os ossos, jaqueta solta, rastro da lâmina). Nas lutas do mapa a mesma espada corta em arco (`skirmishScript.drawBlade`). A espada continua sem mudar a regra do combate.
+`ArenaScene` interpola entre os passos fixos da lógica e segura o tempo por um instante quando um golpe acerta. A vida do chefe fica fixa no alto.
+`scenes/hotbar.js` é a barra da arena e do mapa: medalhão da espada, vida, foco em gemas e casas com ícone. Cada técnica tem um ícone em `graphics/skillIcons.js` (técnica nova precisa de um; `tests/skillIcons.test.js` cobra).
+`graphics/bossJoins.js` prende as peças dos chefes (pescoços, mangas, tendões) e diz quem acompanha quem (`FOLLOW`); peça nova que possa boiar precisa de junção.
+
 ## Técnicas
 
-`data/skills.js`: três por afinidade (18), liberadas em Corrompido, Neutro e Energizado. Valem na arena e na luta por turnos (ação **Técnicas**). Desenho em `graphics/skillArt.js`; animação nos turnos em `scenes/skillFx.js`.
+`data/skills.js`: seis por afinidade mais uma suprema (42). Liberam uma ou duas a cada núcleo (2 no Corrompido, 2 no Neutro, 1 no Energizado, 1 no Puro; a suprema no Supremo). Teclas 1-6 e R ou 7. Tipos: `shot`, `nova`, `beam`, `rain`, `dash`, `ward`, `field` e `ult` (os dois últimos ferem em pulsos, `PULSES`; pulso não conta golpe para o limbo).
+
+**Desenho das técnicas:** nada é redesenhado por quadro (o `Graphics` travava). `graphics/spellSprites.js` pinta uma vez as peças de cada afinidade (motor de `sculpt.js`), `logic/spellShow.js` é a coreografia pura de cada técnica (`tests/spells.test.js`) e `scenes/spellFx.js` move um estoque de imagens. Técnica nova: entrada em `skills.js` e receita em `RECIPES`.
 
 ## Tom: fim do mundo
 
@@ -104,7 +119,16 @@ O mundo é pós-apocalíptico: as sombras dominam a cidade e a praça é o últi
 
 ## Sobrevivência (entrega 1 da história de 30h)
 
-A partir de `ch4Open`: `logic/survival.js` (dias, mochila de 6, comida, remédio, sucata, barricada, febre, fome, ataque a cada 3 noites; quem morre some do mapa), `data/shelter.js` (6 pontos de saque na Avenida, que voltam a cada noite; quadro do abrigo na praça) e `scenes/shelterScript.js` (ver contas, reforçar, dormir). Entrar na praça guarda a mochila; perder uma luta a esvazia. Mortais: Dona Cida, Jonas, Rute e, depois do resgate, Marta, Caio, Álvaro e Lia. Quem é necessário à história não morre.
+A partir de `ch4Open`: `logic/survival.js` (dias, mochila de 6, comida, remédio, sucata, barricada, febre, fome, ataque a cada 3 noites; quem morre some do mapa), `data/shelter.js` (6 pontos de saque na Avenida, que voltam a cada noite; a Pedra na praça) e `scenes/shelterScript.js` (ver contas, reforçar, dormir). Entrar na praça guarda a mochila; perder uma luta a esvazia. Mortais: Dona Cida, Jonas, Rute e, depois do resgate, Marta, Caio, Álvaro e Lia. Quem é necessário à história não morre.
+
+## Praça e a Pedra
+
+A praça (`data/chapterMaps.js`) tem eixo torre → pedra (lajes `m`, anel `o`), fonte e acampamento a oeste, feira a sudeste, padaria a nordeste. O antigo quadro do abrigo virou **a Pedra** (`bell-stone`, interação `bellStone`, `data/stone.js`, `logic/stone.js`, `graphics/stoneArt.js`, `scenes/stoneFx.js`, `tests/stone.test.js`): sai do chão em cinco estágios (rachadura, ponta na torre libertada, capítulo 4, Nobilis, inteira em `nobilisBack`). Pulsa e reage ao Ícor do herói perto dela. Só o herói a usa; os acordados têm Ícor mas não conseguem. Inteira, todos se juntam em volta (`stone-risen`). Gancho do autor: o "???" sairá de casa bem mais adiante para explicá-la (não escrever antes).
+
+### O abrigo que cresce
+
+A praça tem 44x34. Cada objeto pode ter `level` e só aparece a partir dele (`logic/shelterGrowth.js`: 1 torre libertada, 2 capítulo 4, 3 sobreviventes resgatados, 4 Nobilis de volta). A horta (12 canteiros) anda um estágio por dia. Ao sul ficam horta, poço, cozinha e barracos; a leste, feira, enfermaria e oficina. O Davi vai morar na praça em `ch4Open`.
+Os moradores têm rotina (`data/shelterLife.js`, `scenes/residentsFx.js`, caminho em `logic/routine.js`): andam, regam, plantam, martelam, varrem, cozinham, brincam e conversam em balões; param quando o herói encosta. **Personagem novo que for para o abrigo precisa de entrada em `SQUARE_NPCS`/`aftermath.js`, `ROUTINES` e `CHATS`** (`tests/shelterLife.test.js` cobra que todo lugar seja alcançável).
 
 ## Clima visual
 
@@ -131,7 +155,7 @@ Uma etapa por vez. Ao concluir e validar, **pare** para o teste no navegador.
 
 Atalhos de teste (só com `npm run dev`): `?cena=manha` (a investigação do segundo dia), `rua`, `escola`, `sala`, `janela`, `fenda`, `fuga`, `despertar`,
 `volta`, `guardiao`, `casa`, `noite`, `campos`, `velho` (já com os 3 Ecos), `espelho`; etapa 8: `treino`, `afinidade`, `ritual2`, `retorno`,
-`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`; etapa 10: `avenida`, `mercado`, `posto`, `floresta`, `acampamento`, `nobilis`, `lia`, `mae`, `nobilisvolta`; etapa 11: `arco` (entrada do Salão), `salao` (dentro, com núcleo Puro); saga: `sinos`, `hospital`, `traicao`, `desperto`.
+`reencontro`, `casazack`, `casaemy`, `praca`, `torre`, `farm`; etapa 9: `chamado`, `telhado`, `defesa`; etapa 10: `avenida`, `mercado`, `posto`, `floresta`, `acampamento`, `nobilis`, `lia`, `mae`, `nobilisvolta`; etapa 11: `arco` (entrada do Salão), `salao` (dentro, com núcleo Puro); saga: `sinos`, `pedra` (a Pedra terminando de sair), `hospital`, `traicao`, `desperto`.
 Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para trocar a classe do núcleo
 (ex.: `?cena=espelho&nucleo=puro`).
 
@@ -145,7 +169,7 @@ Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para tro
 
 ## Controles
 
-- Teclado: setas ou WASD andam; `E` ou Espaço interagem e avançam texto; `Esc` abre o menu de pausa; `I` abre o inventário; `M` liga e desliga o som.
+- Teclado: setas ou WASD andam; `E` ou Espaço interagem e avançam texto; `Esc` abre o menu de pausa; `I` abre o inventário; `U` (ou toque no objetivo) mostra o passo a passo da missão (`logic/missionDetails.js`; objetivo novo precisa de entrada ali); `M` liga e desliga o som.
 - Toque (`src/touch.js`): botões na tela (direcional, ação, menu, bolsa) que **mandam as mesmas teclas** do teclado, então nenhuma cena sabe se é toque ou teclado.
   Só aparecem em tela de toque (`pointer: coarse`). Em retrato mostra um aviso para girar o aparelho; no primeiro toque pede tela cheia e trava na horizontal onde o navegador deixar.
   Com "reduzir movimento" o aviso fica parado.
@@ -266,7 +290,7 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 - Poderes (`data/powers.js`): `sombras` Dreno Sombrio (drena), `luz` Lâmina de Luz (cura), `chamas` Brasa Viva (queima), `gelo` Geada (trava),
   `relampago` Faísca Seca (paralisa), `vento` Corte de Vento (esquiva). `AFFINITY_INFO` traz o texto da escolha.
 - Menu de pausa (`PauseScene`) e inventário (`InventoryScene`) abrem por cima do mapa, que fica parado e volta de onde parou.
-- **Mesa do refino** (`RefineScene`, `refinementPlan` em `logic/quests.js`): a escada das seis classes, o núcleo de agora, o próximo e a lista do que falta. O velho a abre depois de falar; o ritual só começa se o jogador confirmar. Na canalização do ritual o núcleo aparece e vira o próximo conforme a esfera fecha. Arte em `graphics/coreArt.js`.
+- **Mesa do refino** (`RefineScene`, `refinementPlan` em `logic/quests.js`): a escada das seis classes, o núcleo de agora, o próximo e a lista do que falta. O velho a abre depois de falar; o ritual só começa se o jogador confirmar. Na canalização do ritual o núcleo aparece e vira o próximo conforme a esfera fecha. Arte em `graphics/coreArt.js`. O núcleo é animado (laço de `CORE_FRAMES` quadros, `paint(s, quadro)`): toda tela usa `liveCore` (`scenes/coreFx.js`), que pinta cada quadro na primeira vez que aparece e anda devagar com "reduzir movimento".
 - **Afinidade:** `AffinityScene` tem seis cartas com símbolo próprio (`graphics/affinityArt.js`), setas ou toque, com as três técnicas de cada uma.
 
 ## Cheats (só para testar)
@@ -295,7 +319,7 @@ O reflexo é o próprio herói; não é um vilão e não revela nada da trama (i
 
 ## Batalha e inimigos
 
-Toda luta é em tempo real; não há mais luta por turnos. **Sombras básicas** (Errante, Densa, Espreitadora, Carapaça; `isBasic`) lutam **no próprio mapa** (`logic/skirmish.js`, puro, testado em `tests/skirmish.test.js`; `scenes/skirmishScript.js`): notam o herói, saem do lugar e perseguem contornando obstáculos, avisam antes do bote e desistem a mais de 9 tiles (as de cena da história não desistem, e portas e menu ficam travados). `E`, `J` ou clique golpeia; `1/2/3` soltam técnicas, também fora de luta; o HUD só aparece durante a luta. **Chefes, treino, Sombra Interior, Ancestral e Sentinela** vão para a arena (`ArenaScene`, `logic/arena.js`). `wildsScript.fight(enemy, onDone)` escolhe sozinho e devolve `won`, `lost` ou `fled` (na arena, tecla `F`, só com `canFlee`).
+Toda luta é em tempo real; não há mais luta por turnos. **Sombras básicas** (Errante, Densa, Espreitadora, Carapaça; `isBasic`) lutam **no próprio mapa** (`logic/skirmish.js`, puro, testado em `tests/skirmish.test.js`; `scenes/skirmishScript.js`): notam o herói, saem do lugar e perseguem contornando obstáculos, avisam antes do bote e desistem a mais de 9 tiles (as de cena da história não desistem, e portas e menu ficam travados). `E`, `J` ou clique golpeia; `1` a `7` (ou `R`, a suprema) soltam técnicas, também fora de luta; o HUD só aparece durante a luta. **Chefes, treino, Sombra Interior, Ancestral e Sentinela** vão para a arena (`ArenaScene`, `logic/arena.js`). `wildsScript.fight(enemy, onDone)` escolhe sozinho e devolve `won`, `lost` ou `fled` (na arena, tecla `F`, só com `canFlee`).
 `data/foes.js` transforma cada inimigo de `data/enemies.js` em corpo, vida, golpes e cenário; `graphics/foeArt.js` pinta as sombras em partes (Nobilis usa o corpo de chefe). Sem afinidade não há técnica: só o golpe.
 **Carapaça** corta o golpe comum pela metade. Perder contra sombra comum chama a consequência de quem iniciou (perde Ícor, volta); contra chefe, "Levante." e repete. O limbo (15º golpe) acontece dentro da arena.
 `logic/battle.js` ainda tem a regra antiga por turnos, usada só por `rewardFor` e por testes: pode ser removida numa limpeza.
