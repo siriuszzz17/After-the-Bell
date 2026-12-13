@@ -43,10 +43,14 @@ export const shelterScript = {
   // Depois de dormir, o mapa reabre e conta o que a noite levou.
   tellNight() {
     const report = this.registry.get('nightReport');
-    if (!report) return;
+    if (!report) return false;
     this.registry.set('nightReport', null);
     this.scripted = true;
-    this.say(report, () => this.resume());
+    this.say(report, () => {
+      this.resume();
+      this.checkEvents();
+    });
+    return true;
   },
 
   drawSupplies() {

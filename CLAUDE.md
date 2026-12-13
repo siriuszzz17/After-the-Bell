@@ -70,8 +70,10 @@ Todo o texto do jogo é em português do Brasil.
 
 ## Saga dos sinos (depois de `nobilisBack`)
 
-`logic/saga.js`, `data/saga.js`, `scenes/sagaScript.js`. A Pedra da praça ganha "Ir atrás dos sinos": quatro regiões (`hospital`, `metro`, `dam`, `drowned`; mapas 30x14 por `regionMap`), cada uma com memórias, patrulhas e um chefe
-(Enfermeira, Condutor, Afogada, Sineiro). Com os quatro sinos (`story.bells`), a praça dispara a **traição de Zack** (luta), o **cativeiro** (quadros ilustrados, `StoryScene`) e o **despertar** (núcleo Puro, `awakened`, Dona Cida e Jonas morrem).
+`logic/saga.js`, `data/saga.js`, `scenes/sagaScript.js`. A Pedra da praça ganha "Ir atrás dos sinos": quatro regiões (`hospital`, `metro`, `dam`, `drowned`; uma planta por região em `data/regionMaps.js`, chão, parede e água em `graphics/regionArt.js`, `tests/regions.test.js`). O herói vai **sozinho** (Zack e Emy esperam na praça e falam na volta, `back`). Cada uma tem memórias, patrulhas e um chefe
+(Enfermeira, Condutor, Afogada, Sineiro). Com os quatro sinos (`story.bells`), a praça dispara a **traição de Zack** (luta), o **cativeiro** (cutscene) e o **despertar** (núcleo Puro, `awakened`, Dona Cida e Jonas morrem).
+Antes da luta, `CORRUPTION` mostra Nobilis corrompendo o Zack até ele virar o chefe; depois dela, `BETRAYAL_END` e `CAPTIVITY`. As três são quadros animados
+(`StoryScene` + `graphics/dramaArt.js`, pintura 320x240 por código; o bicho usa as mesmas peças de `bossArt.js`; `tests/drama.test.js` cobra pintura e legenda de até 120 letras).
 Só então o arco abre o Salão: Nobilis (duas formas), o **Reflexo** e a decisão final (os três finais de antes).
 
 ## Arena: chefes em tempo real (estilo Terraria)
@@ -111,7 +113,7 @@ O herói da arena é um boneco de partes: `logic/heroPose.js` (poses puras: corr
 ## Tom: fim do mundo
 
 O mundo é pós-apocalíptico: as sombras dominam a cidade e a praça é o último abrigo. Nada de passeio. Regras que valem para texto e mapas:
-- **Rua e Avenida têm patrulhas** (`patrol` + `needs` em `maps.js`/`cityMaps.js`, filtradas por `withPatrols` em `logic/world.js`). Notam o herói a 2 tiles. Caem por visita (`defeated` zera ao sair da praça) e voltam. Perder uma luta na cidade leva à praça.
+- **Rua e Avenida têm patrulhas** (`patrol` + `needs` em `maps.js`/`cityMaps.js`, filtradas por `withPatrols` em `logic/world.js`). Notam o herói a 4 tiles (todas as sombras; aparecem a 6). Caem por visita (`defeated` zera ao sair da praça) e voltam. Perder uma luta na cidade leva à praça.
 - **Saque tem dono:** comida e remédio melhores ficam atrás de uma sombra (`AMBUSH` em `data/chapter4.js`, `chapter4Script.lootAmbush`): a luta vem antes do achado.
 - **Ninguém fala de longe:** a conversa de grupo (`chat` com `gather`) faz os NPCs andarem até os quatro lados do herói e voltarem (`escapeScript.gatherNpcs`). O pedido e as entregas do capítulo 4 são conversa direta com a Dra. Helena (`helenaStep`, interação `helenaTalk`), e Nobilis só fala quando o herói fala com ele (`nobilisSquare`); a mãe acorda ao falar com ela no sofá (`sofaMom`). No final bom ela fica de pé na sala (`momEnding`).
 - **Cenário:** barricadas, entulho e tambores de fogo (`ruinTextures` em `cityTextures.js`) na rua, na avenida e nos portões da praça.
@@ -188,13 +190,14 @@ Exe sem assinatura dispara o aviso do SmartScreen; assinar custa um certificado.
 
 ## Salvamento
 
-`src/logic/saveGame.js` (sem Phaser): `snapshot`, `restore` (valida e preenche campos novos, então saves antigos valem), `describeSave`, `createSaveStore`
-(nunca lança; sem armazenamento devolve `false`). Um slot só, chave `after-the-bell:save` no `localStorage`, em `src/scenes/saveStore.js`.
+`src/logic/saveGame.js` (sem Phaser): `snapshot`, `restore` (valida e preenche campos novos, então saves antigos valem), `describeSave`, `createSaveStore`, `createSaveSlots`
+(nunca lança; sem armazenamento devolve `false`). Três espaços (`SLOT_COUNT`) no `localStorage`: o primeiro usa a chave `after-the-bell:save`, os outros `:2` e `:3`; `src/scenes/saveStore.js` grava sempre no espaço escolhido no título.
 Salva sozinho **por arco** (`src/logic/arcs.js`: `ARCS`, `arcOf`, `shouldAutosave`): só quando um arco novo começa (fenda, despertar, volta, noite, Campos,
 Corrompido, retorno, praça, farm e as classes seguintes), nunca dentro do arco, nunca durante conversa, cena ou passo. `registry.savedArc` guarda o último arco salvo.
 **Salvamento manual:** `Esc` abre o menu de pausa (`PauseScene`: Continuar, Salvar jogo, Som, Voltar ao título); `MapScene.saveNow`. Não abre em conversa ou cena.
 O aviso é o **sino rachado** (`UIScene.saved`), que só toca no salvamento automático de arco novo; com "reduzir movimento" fica parado.
-`TitleScene` (Continuar, Novo jogo, Apagar save; os dois últimos pedem confirmação se há save). Se o save ficar ilegível, o jogo abre sem ele.
+`TitleScene` (Continuar o save mais recente, Novo jogo em um espaço, Carregar jogo com Apagar; sobrescrever e apagar pedem confirmação; regras em `logic/titleMenu.js`, `tests/title.test.js`). Save ilegível aparece como vazio.
+O palco do título é `scenes/titleStage.js` + `graphics/titleArt.js` (céu, cidade, penhasco), `capeArt.js` (capa em laço), `heroTitleArt.js` e `bellArt.js` (o sino, logo e ícone `sym-sino` 24x24); raios em `logic/storm.js`, sem clarão de tela cheia e desligados com "reduzir movimento".
 Atalhos `?cena=` não gravam save. Mudou o formato do save? Suba `SAVE_VERSION`.
 Não guarda: progresso no meio de batalha, canalização ou cutscene (volta ao último ponto salvo).
 
@@ -324,7 +327,7 @@ Toda luta é em tempo real; não há mais luta por turnos. **Sombras básicas** 
 **Carapaça** corta o golpe comum pela metade. Perder contra sombra comum chama a consequência de quem iniciou (perde Ícor, volta); contra chefe, "Levante." e repete. O limbo (15º golpe) acontece dentro da arena.
 `logic/battle.js` ainda tem a regra antiga por turnos, usada só por `rewardFor` e por testes: pode ser removida numa limpeza.
 
-**Sombras, desenho e surgimento:** cada espécie tem anatomia própria em `graphics/foeArt.js` (desenhada em coordenadas do bicho: núcleo em 0,0, chão em y=16). O sprite do mapa sai do mesmo corpo (`graphics/foeSprite.js`), então não há segundo desenho para manter. Nenhuma sombra aparece pronta: fica escondida até o herói chegar a 4 tiles e se monta (`logic/summon.js` + `scenes/summonFx.js`: poça, tendões trançados, massa, corpo de baixo para cima), no mapa e na arena. Enquanto se forma (`born`) não anda, não ataca e não apanha. Com "reduzir movimento" o corpo ainda se forma, sem massa voando nem fios tremendo.
+**Sombras, desenho e surgimento:** cada espécie tem anatomia própria em `graphics/foeArt.js` (desenhada em coordenadas do bicho: núcleo em 0,0, chão em y=16). O sprite do mapa sai do mesmo corpo (`graphics/foeSprite.js`), então não há segundo desenho para manter. Nenhuma sombra aparece pronta: fica escondida até o herói chegar a 6 tiles e se monta (`logic/summon.js` + `scenes/summonFx.js`: poça, tendões trançados, massa, corpo de baixo para cima), no mapa e na arena. Enquanto se forma (`born`) não anda, não ataca e não apanha. Com "reduzir movimento" o corpo ainda se forma, sem massa voando nem fios tremendo.
 
 ## Lugares de afinidade
 
@@ -333,7 +336,7 @@ Toda luta é em tempo real; não há mais luta por turnos. **Sombras básicas** 
 ## Campos da Fenda
 
 `src/data/wilds.js`: mapa aberto de 64x44, gerado por semente (sai igual sempre). **Sem sombras até `story.farmOpen`** (`world.js`: `wildsFor`). Do leste (cidade) para o oeste (fenda) cada zona
-é mais perigosa. As sombras são poucas, ficam escondidas e só aparecem a 4 tiles; notam o jogador a 2 (`logic/encounter.js`).
+é mais perigosa. As sombras são poucas, ficam escondidas e só aparecem a 6 tiles; notam o jogador a 4 (`logic/encounter.js`).
 As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite não. A casa do velho é o mapa `elderhouse`.
 
 ## Capítulo 2 e personagens

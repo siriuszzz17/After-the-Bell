@@ -12,21 +12,21 @@ const map = {
 
 describe('shadows noticing the player', () => {
   it('notices the player within the radius, never farther', () => {
-    expect(ENCOUNTER_RADIUS).toBe(2);
+    expect(ENCOUNTER_RADIUS).toBe(4);
     expect(REVEAL_RADIUS).toBeGreaterThan(ENCOUNTER_RADIUS);
-    expect(nearbyEnemy(map, { x: 10, y: 12 })?.id).toBe('a');
-    expect(nearbyEnemy(map, { x: 12, y: 8 })?.id).toBe('a');
-    expect(nearbyEnemy(map, { x: 10, y: 13 })).toBeNull();
-    expect(nearbyEnemy(map, { x: 13, y: 10 })).toBeNull();
+    expect(nearbyEnemy(map, { x: 10, y: 14 })?.id).toBe('a');
+    expect(nearbyEnemy(map, { x: 14, y: 6 })?.id).toBe('a');
+    expect(nearbyEnemy(map, { x: 10, y: 15 })).toBeNull();
+    expect(nearbyEnemy(map, { x: 15, y: 10 })).toBeNull();
   });
 
   it('counts every tile of a wide enemy', () => {
-    expect(nearbyEnemy(map, { x: 23, y: 10 })?.id).toBe('b');
-    expect(nearbyEnemy(map, { x: 24, y: 10 })).toBeNull();
+    expect(nearbyEnemy(map, { x: 25, y: 10 })?.id).toBe('b');
+    expect(nearbyEnemy(map, { x: 26, y: 10 })).toBeNull();
   });
 
   it('skips the ones that were spared', () => {
-    expect(nearbyEnemy(map, { x: 10, y: 12 }, new Set(['a']))).toBeNull();
+    expect(nearbyEnemy(map, { x: 10, y: 14 }, new Set(['a']))).toBeNull();
   });
 
   it('ignores scenery', () => {
@@ -36,9 +36,9 @@ describe('shadows noticing the player', () => {
 
 describe('shadows hiding until close', () => {
   it('shows only the ones within the reveal radius, and not twice', () => {
-    expect(revealedEnemies(map, { x: 10, y: 14 }, new Set()).map((o) => o.id)).toEqual(['a']);
-    expect(revealedEnemies(map, { x: 10, y: 15 }, new Set())).toEqual([]);
-    expect(revealedEnemies(map, { x: 10, y: 14 }, new Set(['a']))).toEqual([]);
+    expect(revealedEnemies(map, { x: 10, y: 16 }, new Set()).map((o) => o.id)).toEqual(['a']);
+    expect(revealedEnemies(map, { x: 10, y: 17 }, new Set())).toEqual([]);
+    expect(revealedEnemies(map, { x: 10, y: 16 }, new Set(['a']))).toEqual([]);
   });
 });
 

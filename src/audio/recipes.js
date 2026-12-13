@@ -86,6 +86,15 @@ export const SOUNDS = {
   erase: { layers: [tone('sawtooth', 400, 0.35, 0.07, { to: 80, filter: { type: 'lowpass', freq: 1500, to: 200 } }), noise(0.3, 0.07, { type: 'lowpass', freq: 3000, to: 200 })] },
   start: { layers: [...bell(196, 3, 0.12), ...bell(294, 2.4, 0.05, 0.5), tone('sine', 49, 2.6, 0.12, { attack: 0.2 })] },
 
+  // ---- tempestade do título ----
+  thunder: {
+    layers: [
+      noise(0.14, 0.09, { type: 'highpass', freq: 1800 }),
+      noise(2.6, 0.2, { type: 'lowpass', freq: 700, to: 60 }, { at: 0.06, attack: 0.05 }),
+      tone('sine', 52, 2.2, 0.12, { to: 28, at: 0.1, attack: 0.08 }),
+    ],
+  },
+
   // ---- batalha ----
   alert: { layers: [tone('square', 880, 0.06, 0.06), tone('square', 1175, 0.08, 0.06, { at: 0.07 }), tone('sawtooth', 220, 0.25, 0.05, { filter: { type: 'lowpass', freq: 900 } })] },
   battleStart: {
@@ -306,7 +315,8 @@ const TILE_MAPS = ['kitchen', 'hall', 'clocktower', 'market', 'clinic'];
 
 export function stepFor(mapId) {
   if (mapId === 'wilds' || mapId === 'forest') return 'stepGrass';
-  if (mapId === 'street' || mapId === 'avenue' || mapId === 'bellhall' || mapId === 'square' || mapId === 'schoolroof') return 'stepStone';
+  if (mapId === 'street' || mapId === 'avenue' || mapId === 'bellhall' || mapId === 'square' || mapId === 'schoolroof' || mapId === 'metro' || mapId === 'dam' || mapId === 'drowned') return 'stepStone';
+  if (mapId === 'hospital') return 'stepTile';
   return TILE_MAPS.includes(mapId) ? 'stepTile' : 'stepWood';
 }
 

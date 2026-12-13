@@ -1,8 +1,8 @@
 import { covers } from './map.js';
 
 // A que distância (em tiles) uma sombra percebe o jogador, e a partir de quando ela aparece.
-export const ENCOUNTER_RADIUS = 2;
-export const REVEAL_RADIUS = 4;
+export const ENCOUNTER_RADIUS = 4;
+export const REVEAL_RADIUS = 6;
 
 const reach = (o, radius = ENCOUNTER_RADIUS) => ({ x: o.x - radius, y: o.y - radius, w: (o.w ?? 1) + radius * 2, h: (o.h ?? 1) + radius * 2 });
 

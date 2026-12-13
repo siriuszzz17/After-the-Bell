@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { INTRO, LESSON } from '../data/dialogues.js';
 import { heroLook } from '../logic/appearance.js';
-import { placeBehind } from '../logic/followers.js';
+import { partyFollows, placeBehind } from '../logic/followers.js';
+import { regionTile } from '../graphics/regionArt.js';
 import { terrainField, touches } from '../logic/terrain.js';
 import { paintTerrain } from '../graphics/wildsArt.js';
 import { surface } from '../graphics/sculpt.js';
@@ -67,7 +68,8 @@ export class MapScene extends Phaser.Scene {
     this.stride = 1;
     this.registry.set('mapId', mapId);
 
-    if (this.map.outdoor) this.drawStreet();
+    if (this.map.theme) this.drawRegion();
+    else if (this.map.outdoor) this.drawStreet();
     else this.drawRoom();
     this.drawDoors();
     this.drawObjects();
@@ -89,7 +91,7 @@ export class MapScene extends Phaser.Scene {
     this.startLife();
     this.startResidents();
     this.drawSupplies();
-    this.tellNight();
+    const reporting = this.tellNight();
     this.tellArrival();
 
     this.keys = this.input.keyboard.addKeys({
@@ -110,16 +112,12 @@ export class MapScene extends Phaser.Scene {
     this.cameras.main.fadeIn(waking ? 900 : FADE_MS);
     if (waking) this.wakeUp();
     else this.autosave();
-    this.checkEvents();
+    if (!reporting) this.checkEvents(); // com um relato na tela, os eventos esperam ele fechar
     if (said) this.say(said);
   }
 
   partyFollows() {
-    const story = this.story;
-    const escaping = story.seen.includes('regroup') && !story.night && !story.dayTwo;
-    const searching = story.ch4Open && !story.ch4Rescued; // capítulo 4: Zack e Emy ajudam na procura
-    const bell = story.nobilisBack && !story.ending; // Parte 2: Zack e Emy entram no Salão do Sino
-    return escaping || bell || (story.reunited && (!story.farmOpen || searching));
+    return partyFollows(this.story, this.mapId);
   }
 
   // Grava o save agora, na posição atual. Devolve false se o aparelho não deixar.
@@ -263,6 +261,17 @@ export class MapScene extends Phaser.Scene {
       });
     });
     this.drawRoomLight();
+  }
+
+  // Regiões dos sinos: cada tile é desenhado, inclusive as paredes de dentro e a água.
+  drawRegion() {
+    const { map } = this;
+    this.drawBackdrop();
+    map.rows.forEach((row, y) => {
+      [...row].forEach((_, x) => {
+        this.add.image(x * TILE, y * TILE, regionTile(map, x, y)).setOrigin(0).setDepth(-3);
+      });
+    });
   }
 
   drawStreet() {

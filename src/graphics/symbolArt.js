@@ -1,6 +1,8 @@
+import { paintBell } from './bellArt.js';
 import { canvas } from './pixels.js';
+import { upload } from './upload.js';
 
-// Símbolos da história, em 16x16. Cada um vem de um ponto do mundo:
+// Símbolos da história, em 16x16 (o sino, em 24x24, vem de bellArt.js). Cada um vem de um ponto do mundo:
 //   sym-sino   o sinal da escola, rachado pela fenda (o nome do jogo; marca o salvamento)
 //   sym-fenda  a rachadura no céu
 //   sym-icor   a gota de Ícor, a energia das sombras
@@ -26,23 +28,7 @@ function shape(r, rows, tone) {
 }
 
 export function symbolTextures(scene) {
-  canvas(scene, 'sym-sino', 16, 16, (r) => {
-    r(6, 0, 4, 1, VOID);
-    r(7, 1, 2, 1, GOLD.base);
-    shape(r, [
-      [2, 6, 9], [3, 5, 10], [4, 4, 11], [5, 4, 11], [6, 4, 11],
-      [7, 3, 12], [8, 3, 12], [9, 3, 12], [10, 2, 13], [11, 1, 14], [12, 1, 14],
-    ], GOLD);
-    r(5, 3, 1, 5, GOLD.light); // brilho no ombro
-    // a fenda corta o sino de cima a baixo
-    for (const [x, y, h] of [[8, 2, 2], [7, 4, 2], [8, 6, 2], [7, 8, 2], [8, 10, 2], [7, 12, 1]]) {
-      r(x, y, 1, h, VIOLET.base);
-    }
-    r(8, 4, 1, 1, VIOLET.light);
-    r(7, 9, 1, 1, VIOLET.light);
-    r(6, 13, 4, 2, VOID);
-    r(7, 13, 2, 1, GOLD.dark);
-  });
+  upload(scene, 'sym-sino', paintBell(24));
 
   canvas(scene, 'sym-fenda', 16, 16, (r) => {
     const path = [[8, 0], [7, 2], [9, 4], [6, 6], [9, 8], [7, 10], [9, 12], [8, 14]];

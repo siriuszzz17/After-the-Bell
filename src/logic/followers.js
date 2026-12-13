@@ -1,5 +1,6 @@
 import { isWalkable } from './map.js';
 import { DIRECTIONS } from './player.js';
+import { BELLS } from './saga.js';
 
 const same = (a, b) => a.x === b.x && a.y === b.y;
 const offset = ({ x, y }, { dx, dy }, sign = 1) => ({ x: x + dx * sign, y: y + dy * sign });
@@ -34,4 +35,13 @@ export function stepParty(party, leaderBefore) {
     ahead = follower;
     return moved;
   });
+}
+
+// Quando Zack e Emy andam atrás do herói.
+export function partyFollows(story, mapId) {
+  if (BELLS.includes(mapId)) return false; // a Pedra só leva o herói
+  const escaping = story.seen.includes('regroup') && !story.night && !story.dayTwo;
+  const searching = story.ch4Open && !story.ch4Rescued; // capítulo 4: Zack e Emy ajudam na procura
+  const bell = story.nobilisBack && !story.ending; // Parte 2: Zack e Emy entram no Salão do Sino
+  return Boolean(escaping || bell || (story.reunited && (!story.farmOpen || searching)));
 }

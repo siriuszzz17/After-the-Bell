@@ -10,6 +10,10 @@ const PLACES = {
   bellhall: { ...INDOOR, tint: 0x0a1030, dark: 0.75, fog: 0.14, fogTint: 0x86a0e0, particle: 'spore' },
   market: { ...INDOOR, dark: 0.68 }, clinic: { ...INDOOR, tint: 0x102628, dark: 0.66 },
   clocktower: { ...INDOOR, dark: 0.66 },
+  hospital: { ...INDOOR, tint: 0x0e2230, dark: 0.66 },
+  metro: { ...INDOOR, tint: 0x120c14, dark: 0.82, fog: 0.12, fogTint: 0x9a8070, particle: 'ash' },
+  dam: { ...INDOOR, tint: 0x04202a, dark: 0.7, fog: 0.24, fogTint: 0x7fc4c4 },
+  drowned: { ...INDOOR, tint: 0x101040, dark: 0.74, fog: 0.22, fogTint: 0x8a86d0, particle: 'spore' },
 };
 const OUTDOOR = new Set(['street', 'avenue', 'square', 'wilds', 'forest', 'schoolroof']);
 

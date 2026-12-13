@@ -1,6 +1,6 @@
 export const WALL = '#';
-// Tiles do chão que bloqueiam: parede, asfalto (só a faixa 'z' atravessa a rua) e rio ('w'; congelado vira 'i').
-const BLOCKING = new Set([WALL, 'a', 'w']);
+// Tiles do chão que bloqueiam: parede, asfalto (só a faixa 'z' atravessa a rua) rio ('w'; congelado vira 'i') e água funda ('~').
+const BLOCKING = new Set([WALL, 'a', 'w', '~']);
 
 export function createMap({ rows, objects = [], npcs = [], doors = [], ...rest }) {
   return { ...rest, rows, objects, npcs, doors, width: rows[0].length, height: rows.length };

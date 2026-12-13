@@ -44,6 +44,7 @@ export function restore(save) {
   if (core && CORE_STAGES.indexOf(core.stage) >= CORE_STAGES.indexOf('neutro') && !loaded.homeward) loaded.farmOpen = true;
   return {
     where: { mapId: where.mapId, x: where.x, y: where.y, facing: where.facing },
+    savedAt: save.savedAt,
     story: loaded,
     core: core ? { ...createCore(), ...copy(core) } : null,
   };
@@ -54,6 +55,27 @@ export function describeSave(save) {
     place: PLACES[save.where.mapId] ?? '',
     core: save.core ? STAGE_NAMES[save.core.stage] : '',
     savedAt: save.savedAt,
+  };
+}
+
+export const SLOT_COUNT = 3;
+
+// Vários saves. O primeiro espaço usa a chave antiga, então o save de antes continua lá.
+export function createSaveSlots(storage = globalThis.localStorage) {
+  const stores = Array.from({ length: SLOT_COUNT }, (_, i) => createSaveStore(storage, i ? `${SAVE_KEY}:${i + 1}` : SAVE_KEY));
+  let slot = 0;
+  return {
+    get slot() {
+      return slot;
+    },
+    use(n) {
+      if (stores[n]) slot = n;
+    },
+    write: (save) => stores[slot].write(save),
+    read: () => stores[slot].read(),
+    // Cada espaço já validado; vazio ou quebrado vira null.
+    list: () => stores.map((store) => restore(store.read()) && store.read()),
+    erase: (n) => stores[n]?.clear(),
   };
 }
 

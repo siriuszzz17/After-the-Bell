@@ -1,4 +1,4 @@
-import { AWAKE_RETURN, BETRAYAL_END, CAPTIVITY, REGIONS } from '../data/saga.js';
+import { AWAKE_RETURN, BETRAYAL_END, CAPTIVITY, CORRUPTION, REGIONS } from '../data/saga.js';
 import { BELLS, restoreBell } from '../logic/saga.js';
 import { createSurvival } from '../logic/survival.js';
 import { heroLook } from '../logic/appearance.js';
@@ -65,21 +65,34 @@ export const sagaScript = {
     this.bossFight(region.boss, () => {
       this.setStory(restoreBell(this.story, this.mapId));
       audio.play('schoolBell');
+      // o que Zack e Emy têm a dizer fica para a praça
+      this.registry.set('nightReport', region.back);
       this.say(region.restored, () => this.leaveRegion());
-    }, { allies: 1 });
+    });
   },
 
-  // Ato 4: Zack abre o portão, o herói é levado, e volta outro.
+  // Quadros pintados por cima do mapa, que fica parado até o fim.
+  cutscene(panels, next) {
+    this.scripted = true;
+    this.scene.setVisible(false, 'ui');
+    this.scene.launch('story', {
+      panels,
+      onDone: () => {
+        this.scene.setVisible(true, 'ui');
+        this.scene.resume();
+        next();
+      },
+    });
+    this.scene.pause();
+  },
+
+  // Ato 4: Zack abre o portão, Nobilis o corrompe, o herói é levado, e volta outro.
   betrayal() {
-    this.bossFight('zack', () => this.say(BETRAYAL_END, () => this.captivity()));
+    this.cutscene(CORRUPTION, () => this.bossFight('zack', () => this.captivity()));
   },
 
   captivity() {
-    this.cameras.main.fadeOut(900);
-    this.cameras.main.once('camerafadeoutcomplete', () => {
-      this.scene.setVisible(false, 'ui');
-      this.scene.launch('story', { panels: CAPTIVITY, onDone: () => this.awakenHero() });
-    });
+    this.cutscene([...BETRAYAL_END, ...CAPTIVITY], () => this.awakenHero());
   },
 
   awakenHero() {
@@ -88,7 +101,6 @@ export const sagaScript = {
     const survival = this.story.survival ?? createSurvival();
     const dead = [...new Set([...survival.dead, 'cida', 'jonas'])];
     this.setStory({ ...this.story, awakened: true, survival: { ...survival, dead, day: survival.day + 9 } });
-    this.scene.setVisible(true, 'ui');
     this.registry.set('nightReport', AWAKE_RETURN);
     this.scene.restart(SQUARE);
   },

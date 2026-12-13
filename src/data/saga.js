@@ -1,5 +1,5 @@
 // Atos 3 a 5: as quatro regiões dos sinos, a traição, o cativeiro, o despertar e o Reflexo. Só dados e texto.
-import { createMap } from '../logic/map.js';
+import { regionMap } from './regionMaps.js';
 
 const eu = (text) => ({ speaker: 'Você', text });
 const zack = (text) => ({ speaker: 'Zack', text });
@@ -10,82 +10,53 @@ const narra = (text) => ({ text });
 
 export const REGIONS = {
   hospital: {
-    name: 'Hospital Santa Clara', boss: 'enfermeira', wall: 'wallpaper-blue', floor: 'tile', props: ['med-cabinet', 'rubble', 'fire-barrel'],
-    enemies: ['sombra-densa', 'sombra-espreitadora', 'sombra-carapaca'],
-    arrive: [narra('O Hospital Santa Clara. Macas enfileiradas no corredor, todas com alguém. Ninguém morto. Ninguém acordado.'), emy('{preocupado}Os fios saem de todos eles e vão para o mesmo lado.'), zack('{serio}Para o sino da capela. {preocupado}Claro.')],
+    name: 'Hospital Santa Clara', boss: 'enfermeira',
+    arrive: [narra('O Hospital Santa Clara. Macas enfileiradas no corredor, todas com alguém. Ninguém morto. Ninguém acordado.'), narra('Os fios saem de todos eles e vão para o mesmo lado.'), eu('{serio}Para o sino da capela. {preocupado}Claro.')],
     memories: [
-      [narra('Uma memória que não é sua: uma moça de jaleco, quarenta anos atrás, anota num caderno.'), narra('"Somos três. Ele ri do próprio medo. O outro nunca ri. Eu anoto, porque alguém precisa lembrar." Assinado: Nina.'), emy('{susto}Essa letra é {choro}da minha avó.')],
+      [narra('Uma memória que não é sua: uma moça de jaleco, quarenta anos atrás, anota num caderno.'), narra('"Somos três. Ele ri do próprio medo. O outro nunca ri. Eu anoto, porque alguém precisa lembrar." Assinado: Nina.'), eu('{susto}Essa letra... {preocupado}é a do caderno.')],
       [narra('O rapaz que ri segura um sino pequeno. "Selar cobra um preço", ele diz. "Se for o meu nome, que seja. Vocês me chamam de outra coisa."'), velho('{triste}...')],
       [narra('O terceiro, de costas. "E se não precisar pagar? E se a gente ficar com a força e não devolver nada?"'), narra('Nina fecha o caderno sem responder.')],
     ],
     restored: [narra('O sino da capela volta a ter voz. Nos leitos, três pessoas abrem os olhos ao mesmo tempo.'), velho('{sorriso}Lembrei de uma coisa. {triste}Eu gostava de chuva.')],
+    back: [emy('{preocupado}E lá? Você está branco.'), eu('{serio}Tinha uma memória. Uma moça de jaleco escrevendo. Assinava Nina.'), emy('{susto}Nina é {choro}a minha avó.')],
   },
   metro: {
-    name: 'Túneis do Metrô', boss: 'condutor', wall: 'school-wall', floor: 'hall', props: ['rubble', 'barricade', 'fire-barrel'],
-    enemies: ['sombra-carapaca', 'sombra-densa', 'sombra-espreitadora'],
-    arrive: [narra('Os túneis. Um trem parado com as portas abertas e o relógio da estação contando para trás.'), zack('{medo}Tem gente nos vagões. Sentada. {preocupado}Esperando parada.'), emy('{medo}Não olha para o condutor.')],
+    name: 'Túneis do Metrô', boss: 'condutor',
+    arrive: [narra('Os túneis. Um trem parado com as portas abertas e o relógio da estação contando para trás.'), narra('Tem gente nos vagões. Sentada. Esperando parada.'), eu('{medo}Não olha para o condutor.')],
     memories: [
       [narra('Os três descem estes mesmos trilhos com lampiões. O do meio conta piada para os outros não voltarem.'), eu('{serio}A gente anda igual.')],
       [narra('O terceiro volta sozinho de um túnel. Os olhos estão vermelhos. "Eu experimentei", ele diz. "Só um pouco. Não dói."')],
-      [narra('Nina escreve: "Ele passou a ter fome de coisas que não se comem. Eu finjo que não vejo, porque é meu amigo."'), zack('{preocupado}...'), zack('{triste}Amigo a gente não entrega assim, {preocupado}né?')],
+      [narra('Nina escreve: "Ele passou a ter fome de coisas que não se comem. Eu finjo que não vejo, porque é meu amigo."'), eu('{preocupado}...')],
     ],
     restored: [narra('O sino da estação bate. O relógio para, pensa, e começa a andar para a frente.'), velho('{susto}O nome dela era Nina. {choro}Eu a amei. Como eu pude esquecer isso?')],
+    back: [eu('{serio}O terceiro experimentou a força. {preocupado}Disse que não dói.'), zack('{preocupado}...'), zack('{triste}Amigo a gente não entrega assim, {preocupado}né?')],
   },
   dam: {
-    name: 'Represa Velha', boss: 'afogada', wall: 'wallpaper-blue', floor: 'hall', props: ['crate', 'rubble', 'barricade'],
-    enemies: ['sombra-densa', 'sombra-espreitadora', 'sombra-carapaca'],
-    arrive: [narra('A represa secou pela metade. No que sobrou da água, rostos dormem de olhos abertos.'), emy('{preocupado}Zack. Faz três noites que você não dorme.'), zack('{triste}Faz três noites que eu escuto ele. {medo}Ele fala baixo. {choro}Fala que consegue acordar o meu irmão.')],
+    name: 'Represa Velha', boss: 'afogada',
+    arrive: [narra('A represa secou pela metade. No que sobrou da água, rostos dormem de olhos abertos.'), eu('{preocupado}O Zack ia querer ver isto. {triste}Faz três noites que ele não dorme.')],
     memories: [
       [narra('A última noite dos três. O terceiro pede: "Venham comigo. Ninguém precisa esquecer nada se a gente mandar nela."')],
       [narra('O rapaz que ria não ri. "Não se manda em quem come memória. Só se alimenta."'), narra('O terceiro leva a mão ao próprio rosto. Quando tira, não há rosto.')],
-      [narra('O que ele arrancou de si cai no chão e se levanta, sem feições, com um dedo nos lábios.'), eu('{serio}O homem do telhado. {triste}Ele é o que sobrou de Nobilis.'), emy('{triste}Do homem que existia antes dele.')],
+      [narra('O que ele arrancou de si cai no chão e se levanta, sem feições, com um dedo nos lábios.'), eu('{serio}O homem do telhado. {triste}Ele é o que sobrou de Nobilis.'), eu('{triste}Do homem que existia antes dele.')],
     ],
-    restored: [narra('O sino submerso responde debaixo d\'água. Os rostos fecham os olhos, desta vez para dormir de verdade.'), zack('{triste}Ele disse que o meu irmão não vai acordar assim. {preocupado}Que só ele consegue.'), eu('{serio}E você acreditou?'), zack('{choro}Eu queria não ter acreditado.')],
+    restored: [narra('O sino submerso responde debaixo d\'água. Os rostos fecham os olhos, desta vez para dormir de verdade.')],
+    back: [emy('{preocupado}Zack. Faz três noites que você não dorme.'), zack('{triste}Faz três noites que eu escuto ele. {medo}Ele fala baixo. {choro}Fala que consegue acordar o meu irmão.'), zack('{triste}Ele disse que o Davi não vai acordar assim. {preocupado}Que só ele consegue.'), eu('{serio}E você acreditou?'), zack('{choro}Eu queria não ter acreditado.')],
   },
   drowned: {
-    name: 'Bairro Afogado', boss: 'sineiro', wall: 'school-wall', floor: 'tile', props: ['rubble', 'barricade', 'fire-barrel'],
-    enemies: ['sombra-carapaca', 'sombra-espreitadora', 'sombra-densa'],
-    arrive: [narra('O bairro onde a fenda caiu primeiro. As casas estão de pé, mas ninguém lembra de quem eram. Você passa por uma porta azul e para.'), eu('{preocupado}Essa casa... eu devia saber de quem é.'), emy('{triste}É a da sua tia. Você passava as férias aqui.'), eu('{preocupado}Eu não lembro.')],
+    name: 'Bairro Afogado', boss: 'sineiro',
+    arrive: [narra('O bairro onde a fenda caiu primeiro. As casas estão de pé, mas ninguém lembra de quem eram. Você passa por uma porta azul e para.'), eu('{preocupado}Essa casa... eu devia saber de quem é.')],
     memories: [
       [narra('Nina toca o sino sozinha. O selo fecha. O rapaz que ria esquece o próprio nome no meio de uma frase, e continua sorrindo para ela sem saber quem é.')],
       [narra('Do lado de fora do selo, um homem de máscara branca bate na pedra com as duas mãos, por dias.'), narra('Depois para de bater e começa a esperar.')],
-      [narra('Última página: "Vai abrir de novo quando houver três outra vez. Que os três sejam melhores que nós. Que nenhum feche a porta para o outro."'), zack('{triste}Desculpa.'), eu('{preocupado}Pelo quê?')],
+      [narra('Última página: "Vai abrir de novo quando houver três outra vez. Que os três sejam melhores que nós. Que nenhum feche a porta para o outro."'), eu('{preocupado}Três outra vez.')],
     ],
-    restored: [narra('O quarto sino toca. Do outro lado da cidade, o arco de pedra responde. O Salão está inteiro outra vez.'), velho('{serio}Volte. Agora. {medo}Ele estava esperando vocês saírem da praça.')],
+    restored: [narra('O quarto sino toca. Do outro lado da cidade, o arco de pedra responde. O Salão está inteiro outra vez.'), velho('{serio}Volte. Agora. {medo}Ele estava esperando você sair da praça.')],
+    back: [emy('{preocupado}Onde você foi?'), eu('{preocupado}Uma casa de porta azul. Eu não lembro de quem é.'), emy('{triste}É a da sua tia. Você passava as férias lá.'), eu('{preocupado}Eu não lembro.'), zack('{triste}Desculpa.'), eu('{preocupado}Pelo quê?')],
   },
 };
 
-// Cada região é um labirinto pequeno de três salas, com a memória em cada uma e o sino no fundo.
-function regionMap(id, r) {
-  const W = 30;
-  const H = 14;
-  const rows = Array.from({ length: H }, (_, y) => {
-    if (y < 2 || y === H - 1) return '#'.repeat(W);
-    return `#${Array.from({ length: W - 2 }, (_, i) => {
-      const x = i + 1;
-      if ((x === 10 && !(y >= 9 && y <= 11)) || (x === 20 && !(y >= 3 && y <= 5))) return '#';
-      return '.';
-    }).join('')}#`;
-  });
-  const [a, b, c] = r.props;
-  return createMap({
-    rows, floor: r.floor, wall: r.wall,
-    objects: [
-      { type: 'school-sign', x: 2, y: 10, w: 2, interact: `exit-${id}` },
-      { type: 'crate', x: 6, y: 3, interact: `memory-${id}-0` },
-      { type: 'crate', x: 15, y: 10, interact: `memory-${id}-1` },
-      { type: 'crate', x: 25, y: 10, interact: `memory-${id}-2` },
-      { type: 'tower-bell', x: 24, y: 2, w: 2, h: 2, interact: `bell-${id}` },
-      ...[[a, 3, 2], [b, 8, 7], [c, 2, 6], [a, 12, 3], [b, 17, 7], [c, 13, 2], [a, 22, 8], [b, 28, 6], [c, 28, 2], [c, 18, 11]].map(([type, x, y]) => ({ type, x, y })),
-      ...[[r.enemies[0], 7, 8], [r.enemies[1], 15, 5], [r.enemies[2], 24, 7]].map(([enemy, x, y], i) => ({
-        type: 'distorted', id: `${id}-${i}`, enemy, monster: `${id}-${i}`, x, y, patrol: true, needs: 'nobilisBack',
-      })),
-    ],
-  });
-}
-
-for (const [id, region] of Object.entries(REGIONS)) region.entry = { x: 4, y: 11, id };
-export const REGION_MAPS = Object.fromEntries(Object.entries(REGIONS).map(([id, r]) => [id, regionMap(id, r)]));
+export const REGION_MAPS = Object.fromEntries(Object.keys(REGIONS).map((id) => [id, regionMap(id)]));
+for (const [id, region] of Object.entries(REGIONS)) region.entry = { ...REGION_MAPS[id].entry, id };
 
 export const BETRAYAL_CALL = [
   narra('A praça está escura. A barricada está aberta por dentro, sem uma tábua quebrada.'),
@@ -95,24 +66,56 @@ export const BETRAYAL_CALL = [
   zack('{triste}Ele prometeu o meu irmão. {choro}Prometeu que o Davi acorda. {preocupado}Só precisava de você.'),
   eu('{susto}Zack...'),
   zack('{raiva}Não faz essa cara. {choro}Você faria o mesmo pela sua mãe. {triste}Não faria?'),
-  narra('O Ícor dele acende, errado, roxo. Atrás dele, um homem de máscara branca espera com as mãos para trás.'),
+  narra('Atrás dele, um homem de máscara branca sai do escuro, com as mãos para trás.'),
 ];
-export const BETRAYAL_END = [
-  narra('Zack cai de joelhos. Você baixa a mão. Não consegue bater no seu melhor amigo caído.'),
-  zack('{triste}Desculpa. {choro}Desculpa, desculpa.'),
-  narra('A pancada vem por trás. A última coisa que você ouve é a Emy gritando o seu nome, cada vez mais longe.'),
+// As cutscenes (scenes/StoryScene.js): cada quadro tem a pintura (`art`, em graphics/dramaArt.js), a legenda,
+// quem fala e o som. Quadros seguidos com a mesma pintura não recomeçam a animação.
+const quadro = (art, text, extra = {}) => ({ art, text, ...extra });
+const fala = (art, speaker, text, extra = {}) => ({ art, speaker, text, ...extra });
+
+// Entre a confissão e a luta: Nobilis cobra mais do que o combinado e faz do Zack o bicho.
+export const CORRUPTION = [
+  quadro('gate', 'Nobilis atravessa o portão sem pressa. Para atrás de Zack, como quem chega para um jantar.', { sound: 'thud' }),
+  fala('crying', 'Zack', 'Pronto. Eu abri. Ele está aqui. Agora acorda o meu irmão.'),
+  fala('whisper', 'Nobilis', 'Você abriu uma porta. Uma porta paga uma visita. Não paga um menino de volta.', { sound: 'whispers' }),
+  quadro('davi', 'Davi, do jeito que Zack o deixou. A colcha puxada até o peito. Três semanas sem virar de lado.'),
+  quadro('davi', 'A voz mostra o resto: Davi abrindo os olhos. Davi chamando. Cada vez mais escuro nas bordas.', { sound: 'heartbeat' }),
+  fala('refuse', 'Zack', 'Não. Você disse que era só o portão. Eu não vou encostar nele.'),
+  fala('mask', 'Nobilis', 'Não vai. Você não tem tamanho para isso. Ainda.', { sound: 'shadowRise' }),
+  quadro('pierce', 'A luva entra no peito sem abrir a roupa. Os dedos acham o núcleo e fecham.', { sound: 'glassCrack' }),
+  fala('veins', 'Zack', 'Tira. Tira isso de mim. Está subindo.', { sound: 'heartbeat' }),
+  fala('veins', 'Nobilis', 'É o mesmo Ícor que você já tinha. Só que agora ele tem o que comer: a sua culpa.'),
+  quadro('claws', 'Os ossos da mão estalam um por um. As unhas continuam crescendo depois que ele grita.', { sound: 'glassShatter' }),
+  quadro('swell', 'O Ícor sobe em volta dele como água num poço. Lá dentro, a sombra é grande demais para ser dele.', { sound: 'charge' }),
+  fala('halfwolf', 'Zack', 'Corre. Eu não consigo segurar. Eu não quero. Corre.'),
+  fala('halfwolf', 'Nobilis', 'Ele não vai correr. Vocês são amigos.'),
+  quadro('beast', 'O que se levanta ainda tem o cabelo dele. Uiva com duas vozes, e uma delas pede desculpa.', { sound: 'waveCrit' }),
 ];
 
-// O cativeiro: quadros ilustrados (scenes/StoryScene.js). `art` escolhe a ilustração.
+export const BETRAYAL_END = [
+  quadro('kneel', 'O pelo cai aos pedaços. Debaixo do bicho sobra um rapaz de joelhos, tremendo.', { sound: 'thud' }),
+  fala('kneel', 'Zack', 'Desculpa. Desculpa, desculpa.'),
+  quadro('kneel', 'Você baixa a mão. Não consegue bater no seu melhor amigo caído.'),
+  quadro('kneel', 'A pancada vem por trás. A última coisa que você ouve é a Emy gritando o seu nome, cada vez mais longe.', { sound: 'thud' }),
+];
+
+// O cativeiro.
 export const CAPTIVITY = [
-  { art: 'chains', text: 'Escuro. Ferro nos pulsos. O chão é de pedra preta e cheira a ferrugem.' },
-  { art: 'mask', text: '"Seu núcleo é pequeno", diz Nobilis, sem levantar a voz. "A porta precisa de um maior. Vamos fazer um."' },
-  { art: 'chains', text: 'Ele abre o núcleo e o refaz. Depois de novo. No terceiro dia você para de pedir para ele parar. No quinto, para de lembrar o rosto da sua mãe.' },
-  { art: 'mask', text: '"Trouxe companhia." Duas cadeiras. Numa, a Dona Cida. Na outra, o Jonas. "Uma delas volta para a praça. Escolha. Se não escolher, nenhuma volta."' },
-  { art: 'dark', text: 'Você escolhe. Ele sorri e solta nenhuma das duas. "Eu queria saber se você escolheria. Agora nós dois sabemos."' },
-  { art: 'reflex', text: 'No escuro, alguém senta do seu lado: você, de cabelo branco. "Enquanto você esperar ser salvo, ele vai continuar. Levanta."' },
-  { art: 'reflex', text: '"Eu não quero virar você." "Você já virou. A diferença é quem segura a corrente."' },
-  { art: 'awaken', text: 'A corrente estala. O cabelo cai branco sobre os olhos. Você não sente raiva. Não sente quase nada. Você se levanta.' },
+  quadro('chains', 'Escuro. Ferro nos pulsos. O chão é de pedra preta e cheira a ferrugem.', { sound: 'thud' }),
+  fala('visitor', 'Nobilis', 'Seu núcleo é pequeno. A porta precisa de um maior. Vamos fazer um.'),
+  quadro('opencore', 'Ele abre o núcleo e o refaz. Depois de novo.', { sound: 'glassCrack' }),
+  quadro('opencore', 'No terceiro dia você para de pedir para ele parar.', { sound: 'heartbeat' }),
+  quadro('opencore', 'No quinto, para de lembrar o rosto da sua mãe.'),
+  quadro('choice', 'Trouxe companhia. Numa cadeira, a Dona Cida. Na outra, o Jonas.', { sound: 'shadowRise' }),
+  fala('choice', 'Nobilis', 'Uma delas volta para a praça. Escolha. Se não escolher, nenhuma volta.'),
+  quadro('empty', 'Você escolhe. Ele sorri e não solta nenhuma das duas.', { sound: 'whispers' }),
+  fala('empty', 'Nobilis', 'Eu queria saber se você escolheria. Agora nós dois sabemos.'),
+  quadro('beside', 'No escuro, alguém senta do seu lado: você, de cabelo branco.', { sound: 'glassTick' }),
+  fala('beside', 'O outro', 'Enquanto você esperar ser salvo, ele vai continuar. Levanta.'),
+  fala('stare', 'Você', 'Eu não quero virar você.', { sound: 'heartbeat' }),
+  fala('stare', 'O outro', 'Você já virou. A diferença é quem segura a corrente.'),
+  quadro('awaken', 'A corrente estala. O cabelo cai branco sobre os olhos.', { sound: 'glassShatter' }),
+  quadro('awaken', 'Você não sente raiva. Não sente quase nada. Você se levanta.'),
 ];
 
 export const AWAKE_RETURN = [

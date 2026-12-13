@@ -640,7 +640,30 @@ const cart = [64, 52, (s) => {
   for (const x of [12, 50]) form(s, ellipse(x, 44, 5, 5), IRON, { bevel: 4 });
 }];
 
+// ---------- regiões dos sinos ----------
+const hospitalBed = [32, 64, (s) => {
+  shadow(s, 3);
+  block(s, 2, 2, 28, 58, STEEL, { bevel: 3 });
+  block(s, 4, 8, 24, 48, WHITE, { bevel: 6 });
+  block(s, 7, 10, 18, 10, mat(0xc8d4dc, TEX.cloth), { bevel: 5 });
+  form(s, ellipse(16, 17, 6, 6), mat(0xc8a488), { bevel: 5 });
+  form(s, ellipse(16, 12, 7, 4), mat(0x4a3a40, TEX.leaf), { bevel: 3 });
+  block(s, 4, 26, 24, 30, mat(0x5a8a90, TEX.cloth), { bevel: 7 });
+  line(s, [[16, 20], [27, 2]], 0x7a3a9a, 1);
+}];
+
+const trainCar = [192, 64, (s) => {
+  ground(s, 96, 58, 92, 6);
+  block(s, 2, 6, 188, 46, mat(0x6a7486, TEX.metal), { bevel: 7 });
+  block(s, 2, 36, 188, 7, mat(0x8a3a34, TEX.metal), { bevel: 2 });
+  for (let x = 12; x < 170; x += 32) glass(s, x, 13, 22, 19, IRON, 0x5a7890, 0x141c30, [1, 1]);
+  for (const x of [72, 136]) line(s, [[x, 9], [x, 50]], 0x232833, 2);
+  for (const x of [26, 52, 140, 166]) form(s, ellipse(x, 54, 9, 8), IRON, { bevel: 5 });
+}];
+
 export const INDOOR_ART = {
+  'hospital-bed': hospitalBed,
+  'train-car': trainCar,
   'floor-wood': [64, 64, boards],
   'floor-tile': [64, 64, checker(0xece7d9, 0xd2ccbc, 16)],
   'floor-hall': [64, 64, checker(0xd3d9c8, 0xb4c0ae, 32)],

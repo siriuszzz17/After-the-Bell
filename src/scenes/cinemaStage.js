@@ -5,15 +5,15 @@ import { FONT } from './UIScene.js';
 
 const FRAME_MS = 1000 / 30; // cadência de vídeo
 
-export function createStage(scene, key) {
+export function createStage(scene, key, { top = 40, bottom = 62 } = {}) {
   if (scene.textures.exists(key)) scene.textures.remove(key);
   const texture = scene.textures.createCanvas(key, W, H);
   const image = texture.getContext().createImageData(W, H);
   const frame = createFrame();
   const view = scene.add.image(320, 240, key).setScale(2);
-  scene.add.rectangle(0, 0, 640, 40, 0x05030a).setOrigin(0).setDepth(5);
-  scene.add.rectangle(0, 418, 640, 62, 0x05030a).setOrigin(0).setDepth(5);
-  const caption = scene.add.text(320, 449, '', { fontFamily: FONT, fontSize: '26px', color: TEXT.cream, align: 'center', wordWrap: { width: 600 } }).setOrigin(0.5).setDepth(6);
+  scene.add.rectangle(0, 0, 640, top, 0x05030a).setOrigin(0).setDepth(5);
+  scene.add.rectangle(0, 480 - bottom, 640, bottom, 0x05030a).setOrigin(0).setDepth(5);
+  const caption = scene.add.text(320, 480 - bottom / 2, '', { fontFamily: FONT, fontSize: '26px', color: TEXT.cream, align: 'center', wordWrap: { width: 600 } }).setOrigin(0.5).setDepth(6);
   let wait = 0;
   return {
     spare: createFrame(),
