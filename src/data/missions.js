@@ -77,7 +77,7 @@ export const MISSIONS = {
   },
   'febre-2': {
     giver: 'Dra. Helena', title: 'Os que dormem', opens: (s) => s.nobilisBack, after: 'febre',
-    steps: [{ kind: 'many', prefix: 'rescue-', count: 6, label: 'Pessoas trazidas para perto da Pedra' }],
+    steps: [{ kind: 'many', prefix: 'carry-', count: 3, label: 'Pessoas trazidas para perto da Pedra' }],
     reward: { icor: 1100, medicine: 2 },
     ask: [helena('{serio}Perto da Pedra, os fios de quem dorme ficam mais fracos. {preocupado}Traga quem você encontrar caído lá fora.')],
     done: [helena('{triste}Seis. Nenhum acordou. {serio}Mas nenhum piorou. Aqui isso é uma vitória.')],
@@ -102,7 +102,7 @@ export const MISSIONS = {
   // ---------- Davi: os vizinhos ----------
   vizinhos: {
     giver: 'Davi', title: 'Os vizinhos do Bairro Norte', opens: (s) => s.ch4Open,
-    steps: [{ kind: 'visit', map: 'north', label: 'Ir ao Bairro Norte' }, { kind: 'many', prefix: 'rescue-north', count: 2, label: 'Vizinhos trazidos' }],
+    steps: [{ kind: 'visit', map: 'north', label: 'Ir ao Bairro Norte' }, { kind: 'many', prefix: 'carry-north', count: 2, label: 'Vizinhos trazidos' }],
     reward: { icor: 600, food: 2 },
     ask: [davi('{preocupado}A dona Zezé e o seu Rui moravam no Bairro Norte. {triste}Eles me davam bala escondido.'), davi('{serio}Traz eles para cá. Mesmo dormindo.')],
     done: [davi('{triste}Eles estão dormindo igual ao meu irmão ficou. {serio}Mas estão aqui.')],

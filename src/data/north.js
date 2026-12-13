@@ -69,8 +69,8 @@ function objects() {
   );
   // quem dorme nos quintais e os Ecos Perdidos
   list.push(
-    { type: 'fallen-adult-a', id: 'rescue-north-0', x: 46, y: 15, w: 2, interact: 'rescue', goneIf: 'rescue-north-0' },
-    { type: 'fallen-adult-b', id: 'rescue-north-1', x: 14, y: 31, w: 2, interact: 'rescue', goneIf: 'rescue-north-1' },
+    { type: 'fallen-adult-a', id: 'carry-north-0', x: 46, y: 15, w: 2, interact: 'rescue', goneIf: 'carry-north-0' },
+    { type: 'fallen-adult-b', id: 'carry-north-1', x: 14, y: 31, w: 2, interact: 'rescue', goneIf: 'carry-north-1' },
     ...[[60, 2], [2, 20], [69, 34]].map(([x, y], i) => ({ type: 'lost-echo', id: `echo-north-${i}`, x, y, interact: 'lostEcho', goneIf: `echo-north-${i}` })),
   );
   // patrulhas nas ruas

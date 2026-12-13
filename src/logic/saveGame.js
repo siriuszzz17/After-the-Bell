@@ -1,5 +1,5 @@
 import { MAPS } from '../data/maps.js';
-import { CORE_STAGES, createCore, STAGE_NAMES } from '../systems/CoreSystem.js';
+import { addItem, CORE_STAGES, createCore, STAGE_NAMES } from '../systems/CoreSystem.js';
 import { estimateStrikes } from './limbo.js';
 import { createStoryState } from './StoryState.js';
 
@@ -42,11 +42,14 @@ export function restore(save) {
   if (typeof story.strikes !== 'number') loaded.strikes = estimateStrikes(loaded, core);
   // Saves de antes do capítulo 2: quem já passou do Corrompido não pode ficar sem sombras para caçar.
   if (core && CORE_STAGES.indexOf(core.stage) >= CORE_STAGES.indexOf('neutro') && !loaded.homeward) loaded.farmOpen = true;
+  let loadedCore = core ? { ...createCore(), ...copy(core) } : null;
+  const late = loadedCore && (loaded.bells?.length ?? 0) >= 2 && CORE_STAGES.indexOf(loadedCore.stage) < CORE_STAGES.indexOf('energizado');
+  if (late && !loadedCore.items['essencia-branca']) loadedCore = addItem(loadedCore, 'essencia-branca');
   return {
     where: { mapId: where.mapId, x: where.x, y: where.y, facing: where.facing },
     savedAt: save.savedAt,
     story: loaded,
-    core: core ? { ...createCore(), ...copy(core) } : null,
+    core: loadedCore,
   };
 }
 

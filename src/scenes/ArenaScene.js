@@ -377,7 +377,8 @@ export class ArenaScene extends Phaser.Scene {
     }
     audio.play('lose');
     // Contra sombra comum, cair tem preço: quem chamou decide qual.
-    if (this.foe) return void this.time.delayedCall(900, () => this.leave('lost'));
+    // Guardião (retry) é como chefe: levanta e tenta de novo, sem perder Ícor.
+    if (this.foe && !this.foe.retry) return void this.time.delayedCall(900, () => this.leave('lost'));
     this.add.rectangle(0, 0, 640, 480, 0x05030a, 0.75).setOrigin(0).setDepth(30);
     this.add.text(320, 210, 'Levante.', { fontFamily: FONT, fontSize: '56px', color: TEXT.cream }).setOrigin(0.5).setDepth(31);
     this.add.text(320, 268, 'E para tentar de novo', { fontFamily: FONT, fontSize: '24px', color: TEXT.dim }).setOrigin(0.5).setDepth(31);

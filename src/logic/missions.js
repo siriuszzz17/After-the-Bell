@@ -52,7 +52,7 @@ export function progress(story, mission, id = Object.keys(MISSIONS).find((k) => 
   });
 }
 
-export const ready = (story, id) => isTaken(story, id) && !isClaimed(story, id) && progress(story, MISSIONS[id], id).every((s) => s.done);
+export const ready = (story, id) => isTaken(story, id) && !isClaimed(story, id) && isGiverAlive(MISSIONS[id], story) && progress(story, MISSIONS[id], id).every((s) => s.done);
 
 // Entregar: Ícor inteiro no núcleo, mantimentos na praça, itens no inventário. null se não dá.
 export function claim(story, core, id) {
@@ -78,7 +78,7 @@ export function rewardLabel({ icor, food, medicine, scrap, items }) {
 
 // O diário: as aceitas (prontas primeiro), quantas novas há no mural e quantas já foram entregues.
 export function journal(story) {
-  const active = Object.keys(book(story).taken).map((id) => ({
+  const active = Object.keys(book(story).taken).filter((id) => isGiverAlive(MISSIONS[id], story)).map((id) => ({
     id, title: MISSIONS[id].title, giver: MISSIONS[id].giver, ready: ready(story, id),
     steps: progress(story, MISSIONS[id], id), reward: rewardLabel(MISSIONS[id].reward),
   })).sort((a, b) => Number(b.ready) - Number(a.ready));

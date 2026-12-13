@@ -73,7 +73,7 @@ export const wildsScript = {
     const core = this.registry.get('core');
     this.scene.setVisible(false, 'ui');
     this.scene.launch('arena', {
-      foe: { ...foeFor(enemy), canFlee: enemy.canFlee },
+      foe: { ...foeFor(enemy), canFlee: enemy.canFlee, retry: enemy.retry },
       stage: core.stage,
       affinity: core.affinity,
       pure: isPure(core),

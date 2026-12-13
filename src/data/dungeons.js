@@ -95,7 +95,7 @@ function build(id, z) {
   (z.memories ?? []).forEach((interact, i) => put('memory-knot', spread(i), { interact }));
   for (let i = 0; i < (z.echoes ?? 0); i++) put('lost-echo', spread(i + 2), { id: `echo-${id}-${i}`, interact: 'lostEcho', goneIf: `echo-${id}-${i}` });
   for (let i = 0; i < (z.survivors ?? 0); i++) {
-    put(i % 2 ? 'fallen-adult-b' : 'fallen-adult-a', spread(i + 1), { id: `rescue-${id}-${i}`, interact: 'rescue', goneIf: `rescue-${id}-${i}` }, true);
+    put(i % 2 ? 'fallen-adult-b' : 'fallen-adult-a', spread(i + 1), { id: `carry-${id}-${i}`, interact: 'rescue', goneIf: `carry-${id}-${i}` }, true);
   }
   (z.loot ?? []).forEach((kind, i) => put(kind === 'scrap' ? 'rubble' : 'crate', null, { id: `loot-${id}-${i}`, interact: 'loot', kind }));
   const mix = MIXES[z.danger ?? 'mid'];
