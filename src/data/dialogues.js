@@ -474,7 +474,7 @@ export const ELDER_CRYSTAL = [
   velho('{serio}Então escute a pior parte. {preocupado}Nada que a fenda deixa por aí é de graça. {raiva}Isso é um empréstimo.'),
   eu('{susto}De quem?'),
   velho('{preocupado}Não sei. {medo}Nunca vi esse rosto. {serio}Só sei que quem empresta assim cobra de um jeito que a gente não escolhe.'),
-  velho('{serio}Mas o cristal é verdadeiro. Com ele e com Ícor bastante, o Neutro vira Energizado. {preocupado}Só não use por pressa.'),
+  velho('{serio}Mas o cristal é verdadeiro. Um núcleo Neutro, com ele e Ícor bastante, vira Energizado. {preocupado}Só não use por pressa.'),
 ];
 
 export const ELDER_READY = [
@@ -520,7 +520,7 @@ export const ELDER_LESSONS = {
   ],
 };
 
-// Depois do refino que fecha o Núcleo Corrompido: ele manda o herói para casa.
+// Fechadas as três lições do Corrompido, ele manda o herói para casa.
 export const ELDER_SEND_HOME = [
   velho('{preocupado}Espere. Antes de ir.'),
   velho('{susto}A fenda acabou de pulsar, e não foi para mim. {medo}Foi para a cidade. {serio}Algo lá embaixo acordou ou foi acordado.'),

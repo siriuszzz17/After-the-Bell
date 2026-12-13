@@ -299,7 +299,11 @@ export const wildsScript = {
     audio.play('refine');
     this.sprite.setTexture(this.heroTexture());
     const change = isPure(core) && !isPure(before) ? PURE_CHANGE : [];
-    this.say([...CORE_UP(STAGE_NAMES[core.stage]), ...change, ...(ELDER_LESSONS[core.stage] ?? [])], () => this.resume());
+    this.say([...CORE_UP(STAGE_NAMES[core.stage]), ...change, ...(ELDER_LESSONS[core.stage] ?? [])], () => {
+      this.resume();
+      // classe nova se salva sozinha: o Neutro não abre arco, e refazer o ritual seria perder a caçada
+      if (!this.registry.get('nosave') && this.saveNow()) this.ui.saved();
+    });
   },
 
   // Fechadas as lições, o velho manda o herói para casa: começa o capítulo seguinte.

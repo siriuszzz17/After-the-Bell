@@ -38,7 +38,7 @@ Todo o texto do jogo é em português do Brasil.
 12. **Segundo dia (investigação):** a mãe tem febre → água na geladeira → cuidar dela → rádio na TV → a vizinha da casa azul conta do homem a oeste (`momFever`, `hasWater`, `momTended`, `heardRadio`, `heardOfElder`). Na rua, uma sombra passa e o herói não consegue fazer nada (`FIRST_TRY`). Só então abre a saída para os Campos.
 12b. **O velho e o primeiro treino:** ele dá o nome ao núcleo e ao Ícor, ensina a soltar (canalização) e solta a Sombra Amarrada (`treino-onda`, `elderStep` → `firstTraining`). **Só depois disso há combate e poder.**
 13. **Campos:** mapa aberto, poucas sombras escondidas, três **Ecos da Fenda** e a casa do velho.
-14. **Refino grátis (Quebrado e Corrompido):** sem farm. Quebrado→Corrompido pede só os 3 Ecos; o Corrompido tem **três lições** do velho
+14. **Refino do Quebrado (grátis):** pede só os 3 Ecos. O Corrompido tem **três lições** do velho
     (**escolher a afinidade**, **forjar a espada** dela numa cutscene, controlar numa sombra amarrada) e o ritual que fecha a classe. Os Campos não têm sombras até a farm abrir.
 15. **A volta (capítulo 2):** o velho manda o herói para casa (passaram 3 dias). Reencontro com Zack e Emy na sala, casa do Zack (Davi e o
     homem do telhado), casa da Emy (caderno da Vó Nina), **Praça do Relógio** (Seu Tomás), torre do relógio (o pêndulo preso; cada afinidade
@@ -78,7 +78,7 @@ Todo o texto do jogo é em português do Brasil.
 
 ## Mundo grande (branch `mundo-grande`, aguarda teste)
 
-- **Ícor sem farm** (`logic/icor.js`): `TIER` por mapa (cidade 1 a Catedral 5) multiplica o que cada sombra rende; missões, chefes (`BOSS_ICOR`) e Ecos Perdidos pagam Ícor inteiro (`grant`). Refino pela classe atual: Corrompido 1200, Neutro 3000, Energizado 6000, Puro 15000.
+- **Ícor sem farm** (`logic/icor.js`): `TIER` por mapa (cidade 1 a Catedral 3) multiplica o que cada sombra rende; missões, chefes (`BOSS_ICOR`) e Ecos Perdidos pagam Ícor sem o desconto da eficiência (`grant`). Refino pela classe atual: Corrompido 1200, Neutro 3000, Energizado 6000, Puro 15000.
 - **Masmorras** (`logic/dungeon.js` gera por semente, sempre conexo; `data/dungeons.js` monta): cada sino tem três alas (`hospital`, `hospital-2`, `hospital-3`): três fios vermelhos (memórias), o guardião da Ala 2 tranca a descida, o selo da Ala 3 só abre com as três memórias e o chefe fala antes. Passagens: objeto `passage` ligado por `linkPassages` em `data/maps.js`; porta com `need(story)`/`hint` também vale.
 - **Ordem dos sinos** (`bellGate` em `logic/saga.js`): o 2º pede o mapa do Seu Tomás (`tomas-map`, Bairro Norte); represa e bairro pedem Energizado (a Essência Branca chega com o 2º sino); o 4º pede o badalo (`guardiao-ruins-down`).
 - **Zonas da fenda** pela rachadura a sudoeste dos Campos (`RIFT_GATE`): Bosque de Vidro (`plazaDefended`), Ruínas Suspensas (`nobilisBack`), Mar de Cinzas (2 sinos), Catedral dos Ecos (`awakened`, Coração Supremo). Arte em `graphics/riftArt.js` e temas em `regionArt.js`.
@@ -302,7 +302,7 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
   Cada uma dá um **poder** na batalha (`data/powers.js`, ação "Poder"; gasta foco, Defender devolve). `CONTROL` por classe
   (`controlOf`) dosa o dano e a duração dos efeitos; `maxFocusOf` sobe com a classe.
 - O núcleo aproveita só uma fração de cada sombra (`EFFICIENCY`: 1, .8, .6, .45, .3, .2): quanto mais refinado, mais difícil.
-- `REFINEMENTS`: Ícor exigido (0, 0, 3000, 8000, 20000) e, do Neutro em diante, um item de história
+- `REFINEMENTS` (pela classe atual): Ícor exigido (0, 1200, 3000, 6000, 15000) e, do Neutro em diante, um item de história
   (Cristal Ciano, Essência Branca, Coração Supremo). O **Selo Cinza** (Sombra Ancestral) ficou sem uso por ora.
 - O primeiro refino exige as **três missões dos Ecos** (`src/logic/quests.js`), agora sem guardas; o segundo exige as **três lições** (`LESSONS`).
   `logic/elderFlow.js` (`elderStep`) decide o que o velho faz; `wildsScript.elder` executa.
@@ -328,7 +328,7 @@ O refino é uma **missão secundária constante**: antes de Ícor e item, o velh
 - **Caçadas** (`kind: 'hunt'`) contam `story.kills[tipo]`, incrementado em `wildsScript.winAgainst` depois que `farmOpen`. Ex.: 10 Sombras Errantes e 4 Densas no Neutro.
 - **Recados** (`kind: 'seen'`) são conversas na praça (`RECADOS` e `recadoTalk` em `data/chapter.js`): Orlando→Helena, Bia→Seu Tomás, Helena→Orlando. Um libera o seguinte.
 - `elderStep` devolve `waitQuest` antes de `waitEnergy`; o objetivo mostra "Missão: ..." e o inventário lista cada missão com o progresso.
-- Ícor exigido: Neutro 3000, Energizado 8000, Puro 20000. Saves antigos começam com `kills: {}` e refazem as caçadas.
+- Saves antigos começam com `kills: {}` e refazem as caçadas.
 
 ## Limbo (15º golpe)
 

@@ -195,7 +195,7 @@ export const SQUARE_PLAN = [
   helena('{preocupado}Os Campos da Fenda ficaram agitados depois do toque do relógio. As sombras estão voltando, {medo}mais densas e em bando.'),
   helena('{triste}Eu não peço que vocês arrisquem a vida. {serio}Mas quem tem núcleo é quem pode proteger a praça.'),
   zack('{serio}A gente treina. Eu, a Emy, a Bia. {sorriso}Aprende a segurar o que sai do peito antes que o peito decida por nós.'),
-  emy('{serio}E você volta ao velho. {preocupado}Quando estiver mais forte, mais perto daquilo que ele chamou de energizado.'),
+  emy('{serio}E você volta ao velho. {preocupado}Quando estiver mais forte, ele vai saber o que fazer com isso.'),
   eu('{serio}Eu volto aos Campos. Mas desta vez eu sei o que procurar: Ícor, pedra e o homem do sino.'),
   zack('{preocupado}Sem sumir três dias dessa vez, {sorriso}tá?'),
   eu('{sorriso}Prometo. {triste}Três dias já são suficientes para uma vida.'),
