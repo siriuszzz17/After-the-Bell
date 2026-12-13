@@ -636,7 +636,8 @@ export const BOSS_ART = Object.fromEntries(Object.entries(BUILDERS).map(([id, bu
 
 // Pinta uma parte: devolve a superfície pronta para virar textura.
 export function paintPart(p) {
-  const s = surface(p.w * RES, p.h * RES);
+  const res = p.res ?? RES;
+  const s = surface(p.w * res, p.h * res);
   p.paint(s);
   return s;
 }

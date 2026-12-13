@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { BUSTS } from '../graphics/bustArt.js';
 import { forgeShots, paintShots, shotAt } from '../graphics/shots.js';
-import { paletteOf } from '../graphics/cinemaArt.js';
+import { cuppedHand, fist, hilt, paletteOf } from '../graphics/cinemaArt.js';
 import { isPure } from '../logic/appearance.js';
 import { calm } from './aftermathFx.js';
 import { createStage } from './cinemaStage.js';
@@ -22,6 +22,12 @@ export class ForgeScene extends Phaser.Scene {
     this.clock = 0;
     this.index = -1;
     this.scene.setVisible(false, 'ui');
+    // punho, cabo e mãos pintados já aqui: no meio da cena o primeiro desenho dava um engasgo
+    const sleeve = pure ? 'puro' : 'uniforme';
+    fist(sleeve);
+    hilt(affinity);
+    cuppedHand(-1, sleeve);
+    cuppedHand(1, sleeve);
     this.shots = forgeShots({ look: BUSTS[pure ? 'hero-pure' : 'hero'], affinity, sleeve: pure ? 'puro' : 'uniforme', calm: this.reduced });
     this.stage = createStage(this, 'cine-forge');
     const color = `#${paletteOf(affinity)[2].toString(16).padStart(6, '0')}`;

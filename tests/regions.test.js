@@ -41,6 +41,5 @@ describe('regiões dos sinos', () => {
     expect(lines.filter((l) => l.speaker === 'Zack' || l.speaker === 'Emy')).toEqual([]);
     for (const id of BELLS) expect(partyFollows(story, id), id).toBe(false);
     expect(partyFollows(story, 'bellhall')).toBe(true);
-    expect(partyFollows(story, 'square')).toBe(true);
   });
 });

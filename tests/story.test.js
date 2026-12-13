@@ -87,8 +87,8 @@ describe('a chamada e os finais', () => {
 describe('o Vazio', () => {
   it('anda sozinho até o caderno ser lido', () => {
     const s = story({ nobilisBack: true, awakened: true, seen: ['beat:voce-nao-serve'] });
-    expect(partyFollows(s, 'square')).toBe(false);
-    expect(partyFollows(markBeat(s, 'caderno-lido'), 'square')).toBe(true);
+    expect(partyFollows(s, 'bellhall')).toBe(false);
+    expect(partyFollows(markBeat(s, 'caderno-lido'), 'bellhall')).toBe(true);
   });
 });
 

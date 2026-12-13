@@ -39,12 +39,15 @@ export const wildsScript = {
 
   revealNear() {
     if (!this.shown) return;
+    let rose = false;
     for (const spot of revealedEnemies(this.map, this.player, this.shown)) {
       this.shown.add(spot.id);
       if (!this.monsters.has(spot.monster)) continue;
       this.summonShadow(spot.monster);
-      alert(this, this.sprite);
+      rose = true;
     }
+    // um aviso só, mesmo que surjam várias no mesmo passo
+    if (rose) alert(this, this.sprite);
   },
 
   // Uma sombra percebeu o jogador? Devolve true se a batalha começou.

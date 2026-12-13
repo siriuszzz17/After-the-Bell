@@ -1,7 +1,7 @@
 // Quadros das cutscenes de Ícor, sem Phaser: tudo é pintado num buffer 320x240 (a cena amplia 2x).
 // Cada quadro é uma função do tempo, então a animação é contínua e dá para conferir fora do jogo.
 import { drawBust, mix } from './charArt.js';
-import { ellipse, form, line, MATERIALS, poly, surface, tube, vnoise, hash } from './sculpt.js';
+import { dot, ellipse, form, line, MATERIALS, poly, surface, tube, vnoise, hash } from './sculpt.js';
 
 export const W = 320;
 export const H = 240;
@@ -43,12 +43,23 @@ export function blend(f, x, y, color, alpha) {
   d[i + 3] = 255;
 }
 
+// Escrito direto no buffer: são dezenas de milhares de pixels, várias vezes por quadro.
 export function glow(f, cx, cy, radius, color, alpha) {
-  if (radius <= 0) return;
+  if (radius <= 0 || alpha <= 0) return;
+  const data = f.data;
+  const [r, g, b] = [color >> 16, (color >> 8) & 255, color & 255];
+  const [x0, x1] = [Math.max(0, (cx - radius) | 0), Math.min(W - 1, cx + radius)];
   for (let y = Math.max(0, (cy - radius) | 0); y <= Math.min(H - 1, cy + radius); y++) {
-    for (let x = Math.max(0, (cx - radius) | 0); x <= Math.min(W - 1, cx + radius); x++) {
-      const d = 1 - Math.hypot(x - cx, y - cy) / radius;
-      if (d > 0) blend(f, x, y, color, alpha * d * d);
+    const dy2 = (y - cy) * (y - cy);
+    for (let x = x0; x <= x1; x++) {
+      const d = 1 - Math.sqrt((x - cx) * (x - cx) + dy2) / radius;
+      if (d <= 0) continue;
+      const a = Math.min(1, alpha * d * d);
+      const i = (y * W + x) * 4;
+      data[i] += (r - data[i]) * a;
+      data[i + 1] += (g - data[i + 1]) * a;
+      data[i + 2] += (b - data[i + 2]) * a;
+      data[i + 3] = 255;
     }
   }
 }
@@ -63,8 +74,9 @@ export function stroke(f, ax, ay, bx, by, color, alpha, width = 1) {
 }
 
 // Fundo: escuro com um halo baixo da cor do Ícor e poeira que sobe devagar.
-export function backdrop(f, t, palette, strength = 0.5, calm = false) {
-  const d = f.data;
+let night = null; // o degradê do fundo não muda: calcula uma vez e copia
+function paintNight() {
+  const d = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++) {
     const k = y / H;
     for (let x = 0; x < W; x++) {
@@ -76,6 +88,11 @@ export function backdrop(f, t, palette, strength = 0.5, calm = false) {
       d[i + 3] = 255;
     }
   }
+  return d;
+}
+
+export function backdrop(f, t, palette, strength = 0.5, calm = false) {
+  f.data.set((night ??= paintNight()));
   glow(f, 160, 130, 170, palette[0], 0.25 + 0.45 * strength);
   for (let i = 0; i < (calm ? 14 : 40); i++) {
     const speed = 6 + hash(i, 3) * 14;
@@ -103,12 +120,16 @@ export function blit(f, s, dx = 0, dy = 0, tint = null) {
   }
 }
 
+// Mistura duas cores 0xRRGGBB sem criar função nenhuma (roda por pixel, a cada quadro).
+export const mixInt = (c, color, k) => {
+  const [r, g, b] = [c >> 16, (c >> 8) & 255, c & 255];
+  return ((r + ((color >> 16) - r) * k) << 16) | ((g + (((color >> 8) & 255) - g) * k) << 8) | (b + ((color & 255) - b) * k);
+};
+
 // Luz do Ícor batendo na pele: só tinge o que a superfície cobre, mais forte perto da fonte.
 const lit = (cx, cy, reach, color, strength) => (x, y, c) => {
   const k = strength * clamp01(1 - Math.hypot(x - cx, y - cy) / reach);
-  if (k <= 0) return c;
-  const at = (shift) => ((c >> shift) & 255) + (((color >> shift) & 255) - ((c >> shift) & 255)) * k;
-  return (at(16) << 16) | (at(8) << 8) | at(0);
+  return k <= 0 ? c : mixInt(c, color, k);
 };
 
 // ---------- mãos ----------
@@ -119,6 +140,7 @@ const once = (key, make) => {
 };
 
 const SLEEVES = { uniforme: MATERIALS.white, puro: MATERIALS.black };
+const NAIL = { ramp: [0x7a4240, 0xb0705c, 0xd8a090, 0xecbcae, 0xfbded4], rim: 0xfbded4, tex: () => 0 };
 
 // Pele do herói: clara, com sombra rosada.
 const SKIN = { ramp: [0x4a232c, 0x7a4240, 0xb0705c, 0xd59a80, 0xefc0a2, 0xfddfc6], rim: 0xc9a0d8, tex: (x, y, seed) => (vnoise(x / 7, y / 7, seed) - 0.5) * 0.09 };
@@ -144,45 +166,92 @@ function details(s, points, radii) {
   }
 }
 
-function crease(s, points, radii, side) {
-  const edge = points.map(([x, y], i) => {
-    const [ax, ay] = points[Math.max(0, i - 1)];
-    const [bx, by] = points[Math.min(points.length - 1, i + 1)];
-    const n = Math.atan2(by - ay, bx - ax) + (side < 0 ? Math.PI / 2 : -Math.PI / 2);
-    return [x + Math.cos(n) * radii[i] * 0.92, y + Math.sin(n) * radii[i] * 0.92];
-  });
-  line(s, edge, SKIN.ramp[1], 1, true);
+// Clareia (ou escurece) a pele já pintada dentro de uma forma, subindo de tom na própria rampa.
+function shade(s, shape, steps) {
+  const [x0, y0, x1, y1] = shape.box;
+  for (let y = Math.max(0, y0 | 0); y <= Math.min(s.h - 1, y1); y++) {
+    for (let x = Math.max(0, x0 | 0); x <= Math.min(s.w - 1, x1); x++) {
+      const tone = SKIN.ramp.indexOf(s.px[y * s.w + x]);
+      if (tone < 0 || !shape.has(x + 0.5, y + 0.5)) continue;
+      s.px[y * s.w + x] = SKIN.ramp[Math.max(1, Math.min(SKIN.ramp.length - 1, tone + steps))];
+    }
+  }
 }
 
-// Uma mão em concha vista de frente, com o antebraço saindo do canto. `side` -1 esquerda, 1 direita.
+// A mão esquerda vista pelas costas (a direita é o espelho): do mindinho ao indicador, cada dedo
+// com base, duas juntas e ponta. Os vãos entre eles são de verdade, o fundo aparece.
+const FINGERS = [
+  { pts: [[46, 142], [33, 114], [33, 92], [41, 75]], radii: [10, 7.5, 6.5, 5.5] },
+  { pts: [[59, 128], [53, 94], [57, 68], [70, 50]], radii: [11, 8.5, 7.5, 6] },
+  { pts: [[77, 122], [77, 83], [86, 56], [103, 41]], radii: [11.5, 9, 8, 6.5] },
+  { pts: [[94, 128], [101, 93], [111, 72], [127, 60]], radii: [11, 8.5, 7.5, 6] },
+];
+const THUMB = { pts: [[80, 180], [108, 164], [127, 166], [145, 156]], radii: [17, 11, 9, 6.5] };
+const BACK = [[42, 138], [58, 122], [77, 115], [96, 122], [101, 140], [103, 154], [116, 162], [106, 180], [90, 196], [84, 206], [52, 190], [40, 164]];
+
+// Uma mão em concha, com o antebraço saindo do canto. `side` -1 esquerda, 1 direita.
 function paintCupped(side, sleeve) {
   const s = surface(W, H);
   const m = (pts) => pts.map(([x, y]) => [side < 0 ? x : W - x, y]);
-  const digits = [
-    [[[86, 146], [80, 100], [94, 66], [120, 52]], [11, 8.5, 7, 5.5]],
-    [[[82, 154], [62, 112], [68, 78], [92, 60]], [11.5, 9, 7.5, 5.5]],
-    [[[80, 164], [54, 134], [50, 104], [66, 84]], [10.5, 8.5, 7, 5]],
-    [[[80, 174], [55, 158], [42, 136], [48, 116]], [9.5, 7.5, 6, 4.5]],
-    [[[88, 180], [114, 188], [136, 182], [152, 170]], [15, 11, 8.5, 6]],
-  ].map(([pts, radii]) => [m(pts), radii]);
-  const [[px, py]] = m([[88, 162]]);
-  const shape = union([
-    tube(m([[60, 192], [84, 166]]), [15, 17]),
-    ellipse(px, py, 24, 30, side * -0.55),
-    ...digits.map(([pts, radii]) => tube(pts, radii)),
-  ]);
+  const oval = (x, y, rx, ry, angle = 0) => ellipse(m([[x, y]])[0][0], y, rx, ry, side < 0 ? angle : Math.PI - angle);
+  const digits = [...FINGERS, THUMB].map(({ pts, radii }) => ({ pts: m(pts), radii }));
+  const shape = union([poly(m(BACK)), tube(m([[68, 186], [50, 204]]), [19, 20]), ...digits.map(({ pts, radii }) => tube(pts, radii))]);
+  // a luz vem do alto à esquerda nas duas: o volume não espelha, só a forma
   form(s, shape, SKIN, { bevel: 9, seed: 5, lift: 0.04 });
-  digits.forEach(([pts, radii], i) => {
-    if (i < 4) crease(s, pts, radii, side);
-    details(s, pts, radii);
+
+  // nós dos dedos: só a covinha entre um e outro e um risco de luz em cima de cada
+  FINGERS.forEach(({ pts: [[x, y]] }, i) => {
+    shade(s, oval(x - 1, y + 1, 4.5, 2, -0.15), 1);
+    if (i < 3) {
+      const [nx, ny] = FINGERS[i + 1].pts[0];
+      shade(s, tube(m([[(x + nx) / 2, (y + ny) / 2 + 2], [(x + nx) / 2 + 1, (y + ny) / 2 + 12]]), [1.6, 0.4]), -1);
+    }
   });
-  // linhas da palma
-  line(s, m([[82, 144], [92, 158], [108, 166], [118, 176]]), SKIN.ramp[2], 1, true);
-  line(s, m([[74, 156], [84, 172], [96, 180]]), SKIN.ramp[2], 1, true);
-  form(s, tube(m([[-14, 268], [34, 218], [62, 190]]), [36, 27, 19]), SLEEVES[sleeve], { bevel: 16, seed: 3 });
-  form(s, tube(m([[52, 182], [74, 202]]), [6.5, 6.5]), SLEEVES[sleeve], { bevel: 5, seed: 6, lift: 0.1 });
+  // a dobra da pele entre o polegar e o indicador, e o músculo da base do polegar
+  shade(s, tube(m([[99, 137], [97, 155], [87, 170]]), [1, 2.6, 0.8]), -1);
+  shade(s, oval(93, 176, 10, 4, -0.55), 1);
+
+  digits.forEach(({ pts, radii }, i) => {
+    const thumb = i === FINGERS.length;
+    // dobras das juntas: dois riscos curtos, não uma volta inteira no dedo
+    for (let j = thumb ? 2 : 1; j <= 2; j++) {
+      const [x, y] = pts[j];
+      const [px, py] = pts[j - 1];
+      const [ux, uy] = [(x - px) / Math.hypot(x - px, y - py), (y - py) / Math.hypot(x - px, y - py)];
+      const w = radii[j] * 0.5;
+      for (const [off, k] of [[0, 1], [2.5, 0.6]]) {
+        const [cx, cy] = [x + ux * off, y + uy * off];
+        line(s, [[cx + uy * w * k, cy - ux * w * k], [cx - ux, cy - uy], [cx - uy * w * k, cy + ux * w * k]], SKIN.ramp[2], 1, true);
+      }
+    }
+    // unha deitada na última falange
+    const [a, b] = pts.slice(-2);
+    const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const r = radii[radii.length - 1];
+    const [nx, ny] = [b[0] - Math.cos(angle) * r * 0.35, b[1] - Math.sin(angle) * r * 0.35];
+    form(s, ellipse(nx, ny, r * 1.15, r * 0.66, angle), NAIL, { bevel: 3, shadow: false, outline: false });
+    dot(s, nx - 1, ny - 1, NAIL.ramp[4]);
+    dot(s, nx, ny - 2, NAIL.ramp[4]);
+  });
+
+  // manga e punho da camisa, atravessado no pulso
+  form(s, tube(m([[-20, 274], [24, 232], [55, 204]]), [38, 29, 23]), SLEEVES[sleeve], { bevel: 17, seed: 3 });
+  form(s, poly(m([[39, 180], [48, 178], [86, 214], [84, 222], [72, 232], [65, 230], [29, 194], [30, 189]])), SLEEVES[sleeve], { bevel: 7, seed: 6, lift: 0.08 });
+  line(s, m([[35, 186], [76, 226]]), SLEEVES[sleeve].ramp[1], 1, true);
+  const [[bx, by]] = m([[72, 212]]);
+  form(s, ellipse(bx, by, 3, 3), SLEEVES[sleeve], { bevel: 2, seed: 8, lift: 0.2 });
   return s;
 }
+
+// A borda da mão virada para a esfera acende com a cor dela.
+const rimLit = (s, cx, cy, color, strength, base) => (x, y, c) => {
+  const lighted = base(x, y, c);
+  const d = Math.hypot(cx - x, cy - y) || 1;
+  const [tx, ty] = [Math.round(x + ((cx - x) / d) * 2.2), Math.round(y + ((cy - y) / d) * 2.2)];
+  if (tx >= 0 && ty >= 0 && tx < s.w && ty < s.h && s.px[ty * s.w + tx] >= 0) return lighted;
+  const k = strength * clamp01(1.5 - d / 130);
+  return k <= 0 ? lighted : mixInt(lighted, color, k);
+};
 
 export const cuppedHand = (side, sleeve = 'uniforme') => once(`cup${side}${sleeve}`, () => paintCupped(side, sleeve));
 
@@ -279,7 +348,7 @@ export function orb(f, cx, cy, radius, palette, t, formed, calm = false) {
 }
 
 // Ícor fugindo pelos vãos dos dedos: jatos que saem, caem e somem.
-const GAPS = [[104, 56, -0.5, -1], [216, 56, 0.5, -1], [74, 70, -1, -0.6], [246, 70, 1, -0.6], [58, 100, -1, 0], [262, 100, 1, 0], [160, 184, 0, 1], [52, 124, -0.9, 0.2], [268, 124, 0.9, 0.2]];
+const GAPS = [[115, 57, -0.5, -1], [205, 57, 0.5, -1], [87, 50, -0.7, -1], [233, 50, 0.7, -1], [52, 80, -1, -0.3], [268, 80, 1, -0.3], [160, 180, 0, 1], [106, 142, -0.9, 0.4], [214, 142, 0.9, 0.4]];
 export function leaks(f, cx, cy, amount, palette, t, calm = false) {
   if (amount <= 0.02) return;
   const jets = calm ? 4 : GAPS.length;
@@ -333,7 +402,11 @@ export function handsShot(f, { t, progress, leak, strain = 0, rise = 1, stretch 
   const size = (9 + 37 * easeInOut(progress) + Math.sin(t * 7) * 1.2 * (1 - progress)) * clamp01(rise * 1.3);
   glow(f, cx, cy, 90, palette[1], 0.3 * rise);
   const tint = lit(cx, cy, 130 + progress * 40, palette[2], (0.22 + progress * 0.35) * rise);
-  for (const side of [-1, 1]) blit(f, cuppedHand(side, sleeve), side * squeeze + sx, drop + breathe + sy, tint);
+  for (const side of [-1, 1]) {
+    const hand = cuppedHand(side, sleeve);
+    const [dx, dy] = [side * squeeze + sx, drop + breathe + sy];
+    blit(f, hand, dx, dy, rimLit(hand, cx - dx, cy - dy, palette[2], (0.35 + progress * 0.5) * rise, tint));
+  }
   // a esfera se estica em lâmina
   if (stretch > 0) {
     const reach = 92 * easeInOut(stretch);

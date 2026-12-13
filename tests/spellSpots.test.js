@@ -26,7 +26,7 @@ describe('lugares que respondem à afinidade', () => {
 
   it.each(SPOTS.map((s) => [s.id, s]))('%s está livre, à vista de quem anda e sem fechar caminho', (_, spot) => {
     const raw = MAPS[spot.map];
-    const map = applySpots(spot.map, raw, story);
+    const map = applySpots(spot.map, raw, story, spot.affinity);
     const at = reachable(map, ENTRY[spot.map]);
     const before = reachable(raw, ENTRY[spot.map]);
     // tudo o que importa no mapa continua alcançável
@@ -43,9 +43,9 @@ describe('lugares que respondem à afinidade', () => {
   it('o rio prende a caixa numa ilha até o gelo fazer a ponte', () => {
     for (const spot of SPOTS.filter((s) => s.affinity === 'gelo')) {
       const [cx, cy] = spot.stash;
-      const closed = applySpots(spot.map, MAPS[spot.map], story);
+      const closed = applySpots(spot.map, MAPS[spot.map], story, spot.affinity);
       expect(near(reachable(closed, ENTRY[spot.map]), cx, cy)).toBe(false);
-      const frozen = applySpots(spot.map, MAPS[spot.map], open(story, spot));
+      const frozen = applySpots(spot.map, MAPS[spot.map], open(story, spot), spot.affinity);
       expect(near(reachable(frozen, ENTRY[spot.map]), cx, cy)).toBe(true);
       expect(isWalkable(frozen, ...spot.water[0].slice(0, 2))).toBe(true);
       expect(isWalkable(closed, ...spot.water[0].slice(0, 2))).toBe(false);
@@ -66,13 +66,13 @@ describe('lugares que respondem à afinidade', () => {
     const got = openSpot(story, core, spot);
     expect(got.core.rawEnergy).toBeGreaterThan(core.rawEnergy);
     expect(got.lines.length).toBeGreaterThan(0);
-    expect(mapFor('wilds', got.story).objects.some((o) => o.spot === spot.id)).toBe(false);
-    expect(mapFor('wilds', story).objects.some((o) => o.spot === spot.id)).toBe(true);
+    expect(mapFor('wilds', got.story, spot.affinity).objects.some((o) => o.spot === spot.id)).toBe(false);
+    expect(mapFor('wilds', story, spot.affinity).objects.some((o) => o.spot === spot.id)).toBe(true);
   });
 
   it('olhar de perto explica o que poderia abrir', () => {
     const spot = SPOTS.find((s) => s.map === 'wilds' && s.affinity === 'luz');
-    const result = interact(mapFor('wilds', story), { x: spot.x, y: spot.y + 1, facing: 'up' }, story);
+    const result = interact(mapFor('wilds', story, spot.affinity), { x: spot.x, y: spot.y + 1, facing: 'up' }, story);
     expect(result.lines[0].text).toContain('breu');
     expect(result.effect).toBe('trySpot');
   });

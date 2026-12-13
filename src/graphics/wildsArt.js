@@ -72,11 +72,15 @@ const LIMIT = 0.45;
 // Pinta um pedaço do terreno que começa no pixel (ox, oy) do mapa. O resto fica vazio: a grama aparece por baixo.
 export function paintTerrain(s, kind, field, ox, oy) {
   const { paint, rim, lip, detail } = TERRAIN[kind];
-  const value = (x, y) => field(x, y) + (vnoise(x / 13, y / 13, 11) - 0.5) * 0.24 + (vnoise(x / 4, y / 4, 12) - 0.5) * 0.09;
+  const edge = (x, y) => (vnoise(x / 13, y / 13, 11) - 0.5) * 0.24 + (vnoise(x / 4, y / 4, 12) - 0.5) * 0.09;
+  const value = (x, y) => field(x, y) + edge(x, y);
   for (let y = 0; y < s.h; y++) {
     for (let x = 0; x < s.w; x++) {
       const [wx, wy] = [x + ox, y + oy];
-      const f = value(wx, wy);
+      // longe da borda o ruído (no máximo ±0,165) não muda o resultado: nem se calcula
+      const base = field(wx, wy);
+      if (base < LIMIT - 0.256) continue;
+      const f = base > LIMIT + 0.256 ? base : base + edge(wx, wy);
       if (f < LIMIT) {
         // franja: fiapos de capim morrendo em volta
         if (f > LIMIT - 0.09 && hash(wx, wy, 40) < 0.3) s.px[y * s.w + x] = lip;

@@ -11,7 +11,7 @@ import { interact, targetOf, tryStep } from '../logic/interaction.js';
 import { WALL } from '../logic/map.js';
 import { createPlayer, DIRECTIONS } from '../logic/player.js';
 import { passThrough } from '../logic/StoryState.js';
-import { mapFor } from '../logic/world.js';
+import { looted, mapFor } from '../logic/world.js';
 import { stairsOf } from '../logic/stairs.js';
 import { calm, sleepWisps } from './aftermathFx.js';
 import { escapeScript } from './escapeScript.js';
@@ -55,7 +55,7 @@ export class MapScene extends Phaser.Scene {
 
   create({ mapId, x, y, facing, waking = false, said = null }) {
     this.mapId = mapId;
-    this.map = mapFor(mapId, this.story);
+    this.map = mapFor(mapId, this.story, this.registry.get('core')?.affinity);
     this.player = { ...createPlayer(x, y), facing };
     this.ui = this.scene.get('ui');
     this.moving = false;
@@ -71,6 +71,7 @@ export class MapScene extends Phaser.Scene {
     this.stride = 1;
     this.registry.set('mapId', mapId);
 
+    this.terrainQueue = []; // pedaços de chão fora da tela, para os próximos quadros
     if (this.map.theme) this.drawRegion();
     else if (this.map.outdoor) this.drawStreet();
     else this.drawRoom();
@@ -163,9 +164,19 @@ export class MapScene extends Phaser.Scene {
   // Muda a história e o mapa que dela depende.
   setStory(story) {
     this.registry.set('story', story);
-    this.map = mapFor(this.mapId, story);
+    this.map = mapFor(this.mapId, story, this.registry.get('core')?.affinity);
     this.liftSpots();
+    this.dropLooted();
     if (this.mapId === 'square' && this.residents) this.copyNpcs();
+  }
+
+  // O que acabou de ser saqueado sai da tela.
+  dropLooted() {
+    for (const [object, image] of this.lootImages ?? []) {
+      if (!looted(object, this.story)) continue;
+      image.destroy();
+      this.lootImages.delete(object);
+    }
   }
 
   // Mapas menores que a tela ficam centralizados; os maiores seguem o jogador.
@@ -328,6 +339,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   // Pintado em blocos de 8x8 tiles, uma vez por mapa; as visitas seguintes reaproveitam as texturas.
+  // Na entrada só o que aparece na tela; o resto é pintado um bloco por quadro (paintPending).
   drawTerrain(map, tile, depth) {
     if (!map.rows.some((row) => row.includes(tile))) return;
     const side = 8;
@@ -338,14 +350,26 @@ export class MapScene extends Phaser.Scene {
         // o gelo muda o mapa: cada abertura pede textura nova
         const version = this.story.seen.filter((id) => id.startsWith('spell-')).length;
         const key = `terrain-${this.mapId}-${tile}-${x}-${y}-${version}`;
-        if (!this.textures.exists(key)) {
-          const s = surface(Math.min(side, map.width - x) * TILE, Math.min(side, map.height - y) * TILE);
-          paintTerrain(s, tile, field, x * TILE, y * TILE);
-          upload(this, key, s);
-        }
-        this.add.image(x * TILE, y * TILE, key).setOrigin(0).setDepth(depth);
+        const paint = () => {
+          if (!this.textures.exists(key)) {
+            const s = surface(Math.min(side, map.width - x) * TILE, Math.min(side, map.height - y) * TILE);
+            paintTerrain(s, tile, field, x * TILE, y * TILE);
+            upload(this, key, s);
+          }
+          this.add.image(x * TILE, y * TILE, key).setOrigin(0).setDepth(depth);
+        };
+        // a câmera segue o herói e para nas bordas do mapa: a tela nunca passa disto
+        const near = (from, hero, view, size) => (from + side) * TILE > Math.min(hero - view / 2, size - view) && from * TILE < Math.max(hero + view / 2, view);
+        const onScreen = near(x, (this.player.x + 0.5) * TILE, this.scale.width, map.width * TILE)
+          && near(y, (this.player.y + 0.5) * TILE, this.scale.height, map.height * TILE);
+        if (onScreen || this.textures.exists(key)) paint();
+        else this.terrainQueue.push(paint);
       }
     }
+  }
+
+  paintPending() {
+    this.terrainQueue?.shift()?.();
   }
 
   label(x, y, text, depth) {
@@ -371,6 +395,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   drawObjects() {
+    this.lootImages = new Map();
     for (const object of this.map.objects) {
       const { type, x, y, w = 1, h = 1 } = object;
       const bottom = (y + h) * TILE;
@@ -394,6 +419,7 @@ export class MapScene extends Phaser.Scene {
       image.setDepth(object.solid === false ? 1 : bottom);
       if (object.id === 'bell-stone') this.lightStone(object, image);
       if (object.id) this.objectImages.set(object.id, image);
+      if (object.interact) this.lootImages.set(object, image);
     }
   }
 
@@ -496,6 +522,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   update(_, delta) {
+    this.paintPending();
     if (!this.busy) this.step();
     this.tickSkirmish(delta);
     this.updatePrompt();

@@ -72,11 +72,12 @@ const FALLEN = [
 ];
 
 // Uma busca: acha uma coisa uma vez só; depois, só um comentário.
-const search = (id, found, progress) => (story) => {
+// `loot` é o id que marca o achado em `seen`: o mapa tira de cena o que já foi (logic/world.js).
+const search = (id, found, progress) => Object.assign((story) => {
   if (story.seen.includes(id)) return say(narra('Já vasculhado. Só sobrou poeira e o eco dos próprios passos.'));
   const next = { ...story, seen: [...story.seen, id] };
   return { lines: [...found, narra(progress(next))], set: { seen: next.seen } };
-};
+}, { loot: id });
 const food = (story) => `Comida para a praça: ${foodCount(story)}/${FOOD_NEEDED}.`;
 const medicine = (story) => `Remédio para a praça: ${medicineCount(story)}/${MEDICINE_NEEDED}.`;
 
@@ -308,9 +309,9 @@ const survivor = (id, meet, retry, done) => (story) => {
 };
 
 // Achados com guarda: a primeira vez vira luta; depois de vasculhado, só poeira.
-const ambushed = (name) => (story) => (story.seen.includes(AMBUSH[name].id)
+const ambushed = (name) => Object.assign((story) => (story.seen.includes(AMBUSH[name].id)
   ? say(narra('Já vasculhado. Só sobrou poeira e o eco dos próprios passos.'))
-  : { lines: AMBUSH[name].warn, effect: 'lootAmbush' });
+  : { lines: AMBUSH[name].warn, effect: 'lootAmbush' }), { loot: AMBUSH[name].id });
 
 export const CITY_INTERACTIONS = {
   avenueSign: () => say(narra('Uma placa de rua, torta: "AVENIDA DO LESTE". Embaixo, alguém escreveu a tinta: "SEGUE ATÉ A MATA. NÃO SEGUE SOZINHO."')),

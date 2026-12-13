@@ -14,8 +14,9 @@ const tilesOf = (spot) => spot.water
   : [{ x: spot.x, y: spot.y }, { x: spot.x + 1, y: spot.y }];
 
 // O mapa com os lugares: rio (ou gelo), obstáculos e caixas. O mato some de cima deles.
-export function applySpots(mapId, map, story) {
-  const here = SPOTS.filter((s) => s.map === mapId);
+// Só existe na tela o lugar da afinidade do herói.
+export function applySpots(mapId, map, story, affinity) {
+  const here = SPOTS.filter((s) => s.map === mapId && s.affinity === affinity);
   if (!here.length) return map;
   const rows = map.rows.map((row) => [...row]);
   const extras = [];

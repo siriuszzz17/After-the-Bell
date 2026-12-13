@@ -25,6 +25,7 @@ export class TitleScene extends Phaser.Scene {
     audio.ambience([]);
     this.slots = saves.list();
     this.menu = createMenu();
+    // A chuva e o vento andam mesmo com "reduzir movimento"; `still` só tira raios e balanços.
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     titleBackdrop(this, still);
     this.logo(still);
@@ -52,11 +53,11 @@ export class TitleScene extends Phaser.Scene {
   }
 
   logo(still) {
-    const bell = this.add.image(218, 4, 'title-bell').setOrigin(0.5, 0).setDepth(19);
-    const title = this.text(218, 158, 'After the Bell', 72).setOrigin(0.5).setStroke('#0b0612', 9).setShadow(0, 5, '#4a2a80', 0, true, true);
+    const bell = this.add.image(128, 4, 'title-bell').setOrigin(0.5, 0).setDepth(19);
+    const title = this.text(128, 158, 'After the Bell', 44).setOrigin(0.5).setStroke('#0b0612', 9).setShadow(0, 5, '#4a2a80', 0, true, true);
     const rule = this.add.graphics().setDepth(20);
-    rule.fillStyle(PAL.gold, 0.9).fillRect(70, 191, 74, 2).fillRect(292, 191, 74, 2);
-    this.text(218, 192, 'o sino tocou', 22, TEXT.gold).setOrigin(0.5).setStroke('#0b0612', 5);
+    rule.fillStyle(PAL.gold, 0.9).fillRect(8, 191, 46, 2).fillRect(202, 191, 46, 2);
+    this.text(128, 192, 'o sino tocou', 22, TEXT.gold).setOrigin(0.5).setStroke('#0b0612', 5);
     if (still) return;
     this.tweens.add({ targets: bell, angle: { from: -3.5, to: 3.5 }, duration: 2400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.tweens.add({ targets: title, y: 161, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -92,12 +93,12 @@ export class TitleScene extends Phaser.Scene {
 
     if (screen === 'main') {
       const items = mainItems(this.slots);
-      panel(frame, 80, 220, 240, 24 + items.length * 40, { alpha: 0.86 });
+      panel(frame, 16, 220, 226, 24 + items.length * 40, { alpha: 0.86 });
       items.forEach((id, i) => {
-        label(126, 232 + i * 40, LABEL[id], 32, i === choice ? TEXT.gold : TEXT.cream);
-        hit(80, 230 + i * 40, 240, 40, i);
+        label(60, 232 + i * 40, LABEL[id], 32, i === choice ? TEXT.gold : TEXT.cream);
+        hit(16, 230 + i * 40, 226, 40, i);
       });
-      mark(104, 242 + choice * 40);
+      mark(38, 242 + choice * 40);
       this.help.setText('Setas para escolher · E ou Enter para confirmar · M liga/desliga o som');
       return;
     }

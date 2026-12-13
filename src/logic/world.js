@@ -1,4 +1,5 @@
 import { AFTERMATH } from '../data/aftermath.js';
+import { CITY_INTERACTIONS } from '../data/chapter4.js';
 import { MAPS } from '../data/maps.js';
 import { VILLAINS } from '../data/villains.js';
 import { covers } from './map.js';
@@ -18,7 +19,8 @@ function wildsFor(base, story) {
   return {
     ...base,
     objects: [
-      ...base.objects.filter((o) => !gone(o)),
+      // os Ecos só se mostram a quem já ouviu o velho
+      ...base.objects.filter((o) => !gone(o) && (o.type !== 'echo-stone' || story.metElder)),
       ...villainObjects(VILLAINS, 'wilds', story).filter((o) => !story.seen.includes(`${o.id}-down`)),
     ],
   };
@@ -41,16 +43,26 @@ function withPatrols(map, story) {
   return { ...map, objects: map.objects.filter((o) => !gone(o)) };
 }
 
-// O que já foi: guardiões derrubados (`once`), gente levada à praça e Ecos Perdidos pegos (`goneIf`).
+// Já saqueado? Achados do capítulo 4 ficam em `seen`; entulho e caixas, em `searched` (volta a cada noite).
+// Casa saqueada continua de pé.
+export function looted(o, story) {
+  if (!o.interact || o.type.startsWith('house')) return false;
+  const found = CITY_INTERACTIONS[o.interact]?.loot;
+  if (found) return story.seen.includes(found);
+  const spot = o.interact === 'loot' ? o.id : /^spot\d+$/.test(o.interact) ? o.interact : null;
+  return !!spot && !!story.survival?.searched?.includes(spot);
+}
+
+// O que já foi: saques, guardiões derrubados (`once`), gente levada à praça e Ecos Perdidos pegos (`goneIf`).
 function taken(map, story) {
-  const gone = (o) => (o.goneIf && story.seen.includes(o.goneIf)) || (o.once && o.enemy && story.seen.includes(`${o.id}-down`));
+  const gone = (o) => looted(o, story) || (o.goneIf && story.seen.includes(o.goneIf)) || (o.once && o.enemy && story.seen.includes(`${o.id}-down`));
   return map.objects.some(gone) ? { ...map, objects: map.objects.filter((o) => !gone(o)) } : map;
 }
 
 // O mapa como ele está agora, de acordo com a história.
-export function mapFor(mapId, story) {
-  if (mapId === 'wilds') return applySpots(mapId, wildsFor(MAPS.wilds, story), story);
-  if (mapId === 'forest') return applySpots(mapId, forestFor(MAPS.forest, story), story);
+export function mapFor(mapId, story, affinity = null) {
+  if (mapId === 'wilds') return applySpots(mapId, wildsFor(MAPS.wilds, story), story, affinity);
+  if (mapId === 'forest') return applySpots(mapId, forestFor(MAPS.forest, story), story, affinity);
   const change = story.riftOpened && AFTERMATH[mapId];
   const map = taken(withPatrols(change ? change(MAPS[mapId], story) : MAPS[mapId], story), story);
   // Quem não passou da noite não está mais lá.

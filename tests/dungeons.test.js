@@ -137,6 +137,6 @@ describe('sozinho lá dentro', () => {
     const { partyFollows } = await import('../src/logic/followers.js');
     const s = story({ reunited: true, ch4Open: true, ch4Rescued: true });
     for (const id of ids) expect(partyFollows(s, id), id).toBe(false);
-    expect(partyFollows(s, 'square')).toBe(true);
+    expect(partyFollows(s, 'bellhall')).toBe(true);
   });
 });

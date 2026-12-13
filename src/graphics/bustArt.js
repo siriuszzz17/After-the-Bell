@@ -6,7 +6,7 @@ import { drawBust } from './charArt.js';
 export const BUSTS = {
   // Protagonista no estilo do Kaneki antes de acordar: franja preta bagunçada, olhos escuros e um sorriso tímido.
   hero: { skin: '#f6d6bf', hair: '#14111a', style: 'shaggy', eye: '#2a2833', brow: '#14111a', shirt: '#f1f0ea', trim: '#2f4a7d', mood: 'gentle' },
-  'hero-pure': { skin: '#f1cfc0', hair: '#ecebf4', style: 'shaggy', eye: '#c4232f', brow: '#b3afc8', shirt: '#262032', trim: '#8a1f2c', mood: 'grim', pure: true },
+  'hero-pure': { skin: '#f1cfc0', hair: '#ecebf4', style: 'straight', eye: '#c4232f', brow: '#b3afc8', shirt: '#262032', trim: '#8a1f2c', mood: 'grim', pure: true, patch: true },
   zack: { skin: '#f0c09a', hair: '#c9482f', style: 'spiky', eye: '#3a2a22', brow: '#a63a25', shirt: '#33324a', trim: '#f2994a', mood: 'smile' },
   emy: { skin: '#f4cfb0', hair: '#2b2147', style: 'ponytail', eye: '#2a2a3a', brow: '#2b2147', shirt: '#2f8f86', trim: '#f2e3c6', mood: 'soft' },
   mom: { skin: '#f2c8a6', hair: '#7a3b2a', style: 'long', eye: '#5a3a2a', brow: '#6a3224', shirt: '#c65f5f', trim: '#f2e3c6', mood: 'soft', apron: true },

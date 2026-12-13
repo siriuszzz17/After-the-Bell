@@ -68,6 +68,8 @@ export function grid(w, h) {
   return g;
 }
 
+const PATCH = { strap: '#26171a', plate: '#9c352c', light: '#b85546', dark: '#6a1a1a', stud: '#c8ccd0' };
+
 const mirrored = (g) => {
   const m = grid(g.w, g.h);
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) m.set(g.w - 1 - x, y, g.get(x, y));
@@ -195,19 +197,14 @@ function face(g, l, facing, b, blink) {
   };
   if (side) eye(10, l.pure);
   else {
-    eye(10, l.pure);
-    eye(18, false);
-    if (l.pure) g.rect(18, 18 + b, 4, 2, '#5d1620'); // o outro olho, apagado e fundo
-    if (l.pure && !blink) g.rect(19, 18 + b, 2, 2, '#c8c2cf');
+    if (!l.patch) eye(10, l.pure);
+    eye(18, l.pure);
   }
   const mouth = side ? 10 : 15;
   if (l.pure) g.rect(mouth, 23 + b, side ? 3 : 3, 1, '#7a3a44');
   else {
     g.rect(mouth, 23 + b, 2, 1, '#a4524e');
     for (const x of side ? [12] : [9, 21]) g.rect(x, 21 + b, 2, 1, mix(skin, '#e8707a', 0.45));
-  }
-  if (l.pure) {
-    for (const [x, y] of [[10, 21], [9, 22], [9, 23], [12, 21], [13, 22], [8, 15], [9, 14]]) g.set(x, y + b, VEIN);
   }
   if (l.veins) {
     for (const [x, y] of [[9, 12], [10, 13], [10, 14], [9, 15], [11, 22], [10, 23], [13, 14]]) g.set(x, y + b, '#8a4fd0');
@@ -243,7 +240,15 @@ function hairFront(g, l, facing, b) {
   const y = (v) => v + b;
   const P = (pts) => pts.map(([px, py]) => [px, y(py)]);
   g.layer((t) => {
-    if (facing === 'up') {
+    if (l.straight) {
+      // liso e pesado, caindo até o queixo
+      const bob = {
+        up: [[5, 23], [5, 10], [10, 3], [22, 3], [27, 10], [27, 23], [22, 25], [16, 24], [10, 25]],
+        left: [[8, 14], [9, 6], [14, 2], [22, 3], [27, 9], [27, 23], [23, 24], [20, 22], [20, 14], [16, 12], [13, 16], [11, 12], [9, 15]],
+        down: [[6, 22], [5, 9], [10, 3], [16, 2], [22, 3], [27, 9], [26, 22], [23, 23], [23, 13], [20, 16], [18, 12], [16, 19], [13, 12], [10, 16], [9, 13], [9, 23]],
+      };
+      t.poly(P(bob[facing] ?? bob.down), h);
+    } else if (facing === 'up') {
       t.poly(P([[5, 15], [7, 6], [12, 2], [21, 2], [26, 7], [27, 16], [25, 24], [21, 22], [18, 26], [14, 22], [10, 25], [7, 22]]), h);
     } else if (facing === 'left') {
       t.poly(P([[7, 14], [8, 6], [14, 2], [22, 3], [27, 9], [27, 19], [24, 25], [22, 19], [20, 23], [19, 15], [16, 12], [14, 17], [13, 11], [10, 16], [9, 12]]), h);
@@ -257,9 +262,6 @@ function hairFront(g, l, facing, b) {
     }
     if (l.spiky) {
       for (const pts of [[[6, 11], [3, 3], [11, 6]], [[9, 6], [11, 0], [16, 4]], [[15, 4], [21, 0], [21, 5]], [[21, 5], [29, 2], [26, 10]], [[25, 9], [31, 12], [26, 15]], [[6, 12], [2, 15], [7, 17]]]) t.poly(P(pts), h);
-    }
-    if (l.pure) {
-      for (const pts of [[[6, 12], [2, 22], [9, 17]], [[25, 12], [30, 22], [23, 18]], [[10, 4], [7, 0], [15, 3]], [[20, 3], [27, 1], [25, 8]]]) t.poly(P(pts), h);
     }
   });
   // sombra e brilho dentro do cabelo
@@ -290,6 +292,18 @@ function extras(g, l, facing, b) {
   if (l.pencil && facing !== 'up') g.layer((t) => t.rect(24, 8 + b, 2, 8, '#f2c14e'));
 }
 
+// Tapa-olho no boneco: chapa vermelha com rebite e correia. `x` é o canto do olho coberto.
+function spritePatch(g, x, b, side) {
+  const y = 16 + b;
+  g.rect(x - 3, y, side ? 17 : 4, 1, PATCH.strap);
+  g.rect(x + 4, y - 1, side ? 0 : 12, 1, PATCH.strap);
+  g.rect(x - 1, y + 1, 6, 5, PATCH.strap);
+  g.rect(x, y + 1, 5, 4, PATCH.plate);
+  g.rect(x, y + 1, 5, 1, PATCH.light);
+  g.set(x, y + 3, PATCH.stud);
+  g.set(x + 4, y + 2, PATCH.stud);
+}
+
 export function drawSprite(look, facing, frame) {
   const l = facing === 'right' ? { ...look } : look;
   const dir = facing === 'right' ? 'left' : facing;
@@ -304,10 +318,26 @@ export function drawSprite(look, facing, frame) {
   face(g, l, dir, b, blink);
   hairFront(g, l, dir, b);
   extras(g, l, dir, b);
+  // o olho coberto é o direito dele: aparece de frente e de perfil para a direita (desenhado espelhado)
+  if (l.patch && (facing === 'down' || facing === 'right')) spritePatch(g, 10, b, facing === 'right');
   return facing === 'right' ? mirrored(g) : g;
 }
 
 // ---------------------------------------------------------------- busto 128x160
+
+// Tapa-olho no busto, por cima da franja, igual ao da tela de título.
+function bustPatch(g) {
+  // correias: somem no cabelo dos dois lados
+  g.poly([[60, 56], [92, 40], [94, 44], [62, 61]], PATCH.strap);
+  g.poly([[30, 68], [42, 60], [43, 65], [31, 73]], PATCH.strap);
+  g.layer((t) => t.poly([[39, 62], [50, 56], [63, 55], [65, 63], [56, 74], [43, 77], [39, 72]], PATCH.plate), PATCH.strap);
+  g.poly([[41, 63], [50, 58], [62, 57], [63, 60], [50, 62], [41, 68]], PATCH.light);
+  g.poly([[41, 73], [56, 70], [63, 63], [56, 73], [43, 76]], PATCH.dark);
+  for (const [x, y] of [[43, 71], [59, 60]]) {
+    g.rect(x, y, 3, 3, PATCH.stud);
+    g.rect(x, y, 1, 1, '#ffffff');
+  }
+}
 
 // Cada expressão: sobrancelha [ponta de fora, ponta de dentro] (positivo desce), abertura do olho,
 // tamanho da pupila e a boca. Os retratos só sorriem quando a fala pede.
@@ -442,12 +472,12 @@ export function drawBust(c, face = 'neutro', { blink = false, talk = false } = {
     if (female) g.poly(P([[-2, 62], [-6, 58], [2, 59]]), OUT);
     g.poly(P([[4, 75], [15, 75], [10, 77]]), s2);
   };
-  eye(42, false, c.pure, c.veins ? '#c58bff' : c.eye);
-  eye(67, true, false, c.pure ? '#8f8a9c' : c.eye);
+  if (!c.patch) eye(42, false, c.pure, c.veins ? '#c58bff' : c.eye);
+  eye(67, true, c.pure, c.eye);
   // sobrancelhas: a base é de quem fala, a expressão empurra as pontas
   const [outer, inner] = e.brow;
   const tilt = grim || c.pure ? 2 : 0;
-  g.poly([[41, 49 + outer], [61, 50 + inner + tilt], [61, 53 + inner + tilt], [42, 52 + outer]], c.brow);
+  if (!c.patch) g.poly([[41, 49 + outer], [61, 50 + inner + tilt], [61, 53 + inner + tilt], [42, 52 + outer]], c.brow);
   g.poly([[87, 49 + outer], [67, 50 + inner + tilt], [67, 53 + inner + tilt], [86, 52 + outer]], c.brow);
   // nariz
   g.poly([[64, 70], [67, 82], [62, 83], [65, 80]], s2);
@@ -468,15 +498,6 @@ export function drawBust(c, face = 'neutro', { blink = false, talk = false } = {
   }
   if (e.vein) for (const [x, y, w, h] of [[80, 38, 8, 2], [83, 35, 2, 8]]) g.rect(x, y, w, h, '#c4353f');
 
-  if (c.pure) {
-    // veias que saem do olho negro
-    for (const path of [[[44, 74], [40, 80], [42, 86], [38, 92]], [[50, 76], [49, 83], [53, 88]], [[42, 68], [37, 70], [36, 78]], [[43, 56], [38, 50], [40, 44]]]) {
-      for (let i = 0; i + 1 < path.length; i++) {
-        const [[ax, ay], [bx, by]] = [path[i], path[i + 1]];
-        for (let k = 0; k <= 8; k++) g.rect(Math.round(ax + ((bx - ax) * k) / 8), Math.round(ay + ((by - ay) * k) / 8), 2, 1, VEIN);
-      }
-    }
-  }
   if (c.veins) {
     let x = 46;
     for (let y = 30; y < 94; y += 2) {
@@ -517,6 +538,11 @@ export function drawBust(c, face = 'neutro', { blink = false, talk = false } = {
   // cabelo da frente em mechas pontudas
   const top = [[30, 66], [27, 40], [36, 22], [52, 12], [70, 11], [88, 18], [99, 34], [99, 58], [96, 76]];
   g.layer((t) => {
+    if (c.style === 'straight') {
+      // liso: cai reto dos lados e a franja abre só o olho que se vê
+      t.poly([[30, 104], [25, 70], [27, 38], [37, 19], [52, 10], [74, 9], [92, 18], [102, 38], [103, 70], [99, 102], [95, 90], [92, 100], [91, 66], [88, 50], [84, 58], [80, 45], [75, 55], [70, 43], [66, 74], [59, 48], [55, 66], [51, 47], [46, 68], [43, 52], [39, 80], [37, 66], [36, 98], [33, 90]], h);
+      return;
+    }
     if (c.style === 'old') {
       t.poly([[32, 56], [33, 34], [46, 20], [64, 16], [82, 20], [95, 34], [96, 56], [90, 44], [82, 34], [64, 32], [46, 34], [38, 44]], h);
       return;
@@ -534,9 +560,6 @@ export function drawBust(c, face = 'neutro', { blink = false, talk = false } = {
     if (c.style === 'spiky') {
       for (const pts of [[[30, 42], [12, 24], [40, 24]], [[36, 24], [36, 2], [58, 14]], [[54, 14], [72, 0], [78, 16]], [[76, 14], [104, 8], [94, 30]], [[94, 28], [116, 40], [99, 52]], [[30, 46], [14, 58], [32, 62]]]) t.poly(pts, h);
     }
-    if (c.pure) {
-      for (const pts of [[[30, 46], [14, 84], [38, 64]], [[96, 44], [115, 80], [90, 66]], [[40, 22], [22, 8], [56, 14]], [[86, 18], [110, 10], [98, 34]]]) t.poly(pts, h);
-    }
   });
   // fios: sombra do lado direito e faixa de brilho
   for (let y = 4; y < 92; y++) {
@@ -553,5 +576,6 @@ export function drawBust(c, face = 'neutro', { blink = false, talk = false } = {
   for (const [x, y, dx] of [[44, 34, -1], [56, 26, -1], [70, 24, 1], [82, 30, 1], [50, 30, -1]]) {
     for (let i = 0; i < 14; i++) if (g.get(x + Math.floor((i * dx) / 3), y + i) === h) g.set(x + Math.floor((i * dx) / 3), y + i, hs);
   }
+  if (c.patch) bustPatch(g);
   return g;
 }
