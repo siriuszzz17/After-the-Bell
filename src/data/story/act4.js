@@ -1,7 +1,7 @@
 // Ato 4: quem tem o direito. Os Vigias, Vera, o pai e a escolha sobre quem dorme.
 import { alvaro, ask, chose, claudio, emy, eu, fala, fight, helena, mae, narra, quadro, renan, say, show, vera, when, run } from './talk.js';
 
-const open = (s) => s.nobilisBack && !(s.bells?.length);
+const open = (s) => s.nobilisBack && !(s.bells?.length) && !s.seen.includes('beat:claudio');
 
 export const JULIA = [
   quadro('julia-car', 'Fim de tarde. Vera estaciona a viatura, dez minutos atrasada. O rádio avisa que a cidade está dormindo.'),
@@ -92,7 +92,7 @@ export const ACT4 = [
     ],
   },
   {
-    id: 'mapa-nome', map: 'square', when: (s) => open(s) && s.seen.includes('beat:claudio'),
+    id: 'mapa-nome', map: 'square', when: (s) => !s.bells?.length && s.seen.includes('beat:claudio'),
     steps: [say(narra('Naquela noite você escreve no caderno os nomes de quem tirou, não só de quem perdeu. A caneta rasga a folha.'))],
   },
 ];
