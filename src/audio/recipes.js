@@ -318,7 +318,7 @@ export function stepFor(fullId) {
   if (mapId === 'glass') return 'stepTile';
   if (['ruins', 'ash', 'cathedral'].includes(mapId)) return 'stepStone';
   if (mapId === 'wilds' || mapId === 'forest') return 'stepGrass';
-  if (mapId === 'street' || mapId === 'avenue' || mapId === 'bellhall' || mapId === 'square' || mapId === 'schoolroof' || mapId === 'metro' || mapId === 'dam' || mapId === 'drowned') return 'stepStone';
+  if (mapId === 'street' || mapId === 'avenue' || mapId === 'north' || mapId === 'bellhall' || mapId === 'square' || mapId === 'schoolroof' || mapId === 'metro' || mapId === 'dam' || mapId === 'drowned') return 'stepStone';
   if (mapId === 'hospital') return 'stepTile';
   return TILE_MAPS.includes(mapId) ? 'stepTile' : 'stepWood';
 }
@@ -344,7 +344,7 @@ export const interactSound = (id) => BY_OBJECT[id] ?? 'interact';
 // Fundo sonoro: lista de camadas contínuas. Depois da fenda o ar fica pesado; de noite, grilos.
 export function ambienceFor(mapId, story) {
   if (story.night) return ['night'];
-  if (story.riftOpened) return ['wilds', 'street', 'square', 'schoolroof', 'avenue', 'forest'].includes(mapId) ? ['wind', 'rift'] : ['rift'];
+  if (story.riftOpened) return ['wilds', 'street', 'square', 'schoolroof', 'avenue', 'forest', 'north'].includes(mapId) ? ['wind', 'rift'] : ['rift'];
   if (mapId === 'wilds' || mapId === 'forest') return ['wind', 'rift'];
   return mapId === 'street' ? ['wind'] : [];
 }

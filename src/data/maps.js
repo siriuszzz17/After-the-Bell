@@ -5,6 +5,7 @@ import { clocktower, emyhouse, GATE, schoolroof, square, zackhouse } from './cha
 import { avenue, bellhall, clinic, market } from './cityMaps.js';
 import { forest } from './forest.js';
 import { wilds } from './wilds.js';
+import { north } from './north.js';
 
 // Onde o protagonista fica ao levantar da cama.
 export const START = { mapId: 'bedroom', x: 3, y: 3, facing: 'down' };
@@ -201,6 +202,7 @@ export const MAPS = {
   market,
   clinic,
   forest,
+  north,
 
   hall: createMap({
     floor: 'hall',

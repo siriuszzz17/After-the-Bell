@@ -16,7 +16,9 @@ function avenueRows() {
   // o asfalto da praça segue reto; há faixas em frente ao Mercado e ao Posto, e a terra começa no fim
   const road = Array.from({ length: AVENUE_WIDTH - 3 }, (_, x) => ([15, 16, 33, 34].includes(x) ? 'z' : 'r')).join('') + 'ddd';
   const walk = 's'.repeat(AVENUE_WIDTH - 3) + 'ddd';
-  return [...Array(6).fill(grass), walk, road, road, road, walk, ...Array(3).fill(grass)];
+  // a trilha que sobe para o Bairro Norte, entre o Posto e as casas
+  const north = grass.slice(0, 39) + 'dd' + grass.slice(41);
+  return [...Array(6).fill(north), walk, road, road, road, walk, ...Array(3).fill(grass)];
 }
 
 const fallen = (type, x, y) => ({ type, x, y, w: 2, interact: 'avenueFallen' });
@@ -36,7 +38,7 @@ export const AVENUE_PATROL = [
 export const avenue = createMap({
   outdoor: true,
   rows: avenueRows(),
-  labels: [{ text: 'MERCADO', x: 15.1, y: 3 }, { text: 'POSTO DE SAÚDE', x: 32.3, y: 3 }],
+  labels: [{ text: 'MERCADO', x: 15.1, y: 3 }, { text: 'POSTO DE SAÚDE', x: 32.3, y: 3 }, { text: 'BAIRRO NORTE', x: 40, y: 0.6 }],
   objects: [
     // fachadas: casas, o Mercado (porta em 15 e 16) e o Posto de Saúde (porta em 33 e 34)
     { type: 'house-green', x: 2, y: 2, w: 6, h: 4 },
@@ -46,7 +48,7 @@ export const avenue = createMap({
     { type: 'house-home', x: 42, y: 2, w: 6, h: 4 },
     { type: 'house-green', x: 50, y: 2, w: 6, h: 4 },
     ...[15, 16, 33, 34].map((x) => ({ type: 'path', x, y: 6, solid: false })),
-    ...[1, 8, 20, 29, 40, 49, 57].map((x) => ({ type: 'bush', x, y: 6 })),
+    ...[1, 8, 20, 29, 41, 49, 57].map((x) => ({ type: 'bush', x, y: 6 })),
     ...[5, 18, 31, 44, 56].map((x) => ({ type: 'lamppost', x, y: 10 })),
     ...[[3, 11], [11, 11], [25, 11], [35, 11], [47, 11], [54, 11]].map(([x, y]) => ({ type: 'tree', x, y, w: 2 })),
     ...Array.from({ length: 6 }, (_, i) => ({ type: 'fence', x: 6 + i * 2, y: 13, w: 2 })),
@@ -71,6 +73,7 @@ export const avenue = createMap({
   ],
   doors: [
     ...GATE_ROWS.map((y, i) => ({ x: 0, y: 7 + i, targetMap: 'square', targetX: 42, targetY: y, facingDirection: 'left' })),
+    ...[39, 40].map((x, i) => ({ x, y: 0, targetMap: 'north', targetX: 35 + i, targetY: 46, facingDirection: 'up' })),
     ...[15, 16].map((x, i) => ({ x, y: 5, targetMap: 'market', targetX: 7 + i, targetY: 8, facingDirection: 'up' })),
     ...[33, 34].map((x, i) => ({ x, y: 5, targetMap: 'clinic', targetX: 6 + i, targetY: 8, facingDirection: 'up', requires: ['ch4Food'] })),
     ...[7, 8, 9].map((y, i) => ({

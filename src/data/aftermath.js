@@ -166,6 +166,8 @@ export const AFTERMATH = {
       { id: 'school-call', type: 'chat', gather: CROWD, lines: 'SCHOOL_CALL', set: { schoolOpen: true }, when: (s) => s.farmOpen && !s.schoolOpen },
       { id: 'nobilis-sight', type: 'chat', lines: 'NOBILIS_SIGHT', when: (s) => s.ch4Rescued && !s.ch4Done },
       { id: 'nobilis-back-sight', type: 'chat', lines: 'NOBILIS_BACK_SIGHT', when: (s) => s.ch4Done && !s.nobilisBack && nightsLeft(s) === 0 },
+      { id: 'tomas-map-ask', type: 'chat', gather: ['tomas'], lines: 'TOMAS_MAP_ASK', when: (s) => (s.bells?.length ?? 0) >= 1 && !s.seen.includes('tomas-map') },
+      { id: 'badalo-ask', type: 'chat', lines: 'BADALO_ASK', when: (s) => (s.bells?.length ?? 0) === 3 && !s.seen.includes('guardiao-ruins-down') },
       { id: 'betrayal', type: 'chat', lines: 'BETRAYAL_CALL', then: 'betrayal', when: (s) => (s.bells?.length ?? 0) === 4 && !s.awakened },
       { id: 'square-defend', type: 'chat', gather: CROWD, lines: 'DEFEND_START', then: 'defendSquare', when: (s) => s.roofDone && !s.plazaDefended },
     ],

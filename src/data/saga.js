@@ -58,6 +58,23 @@ export const REGIONS = {
 export const REGION_MAPS = Object.fromEntries(Object.keys(REGIONS).map((id) => [id, regionMap(id)]));
 for (const [id, region] of Object.entries(REGIONS)) region.entry = { ...REGION_MAPS[id].entry, id };
 
+// Entre um sino e outro, a praça conversa: ninguém sai correndo para o próximo chefe.
+const tomas = (text) => ({ speaker: 'Seu Tomás', text });
+export const TOMAS_MAP_ASK = [
+  tomas('{preocupado}Ouvi o sino. Daqui da praça, ouvi.'),
+  tomas('{serio}Eu consertei relógio nesta cidade a vida inteira. Os sinos também. {triste}Desenhei onde cada um ficava, antes de esquecer.'),
+  tomas('{preocupado}O desenho ficou em casa, no Bairro Norte. A casa de esquina com relógio na janela. {serio}Sobe pela trilha da Avenida.'),
+  eu('{serio}Por que não falou antes?'),
+  tomas('{triste}Porque eu não lembrava que tinha desenhado. {preocupado}Lembrei agora, quando o sino tocou.'),
+];
+export const BADALO_ASK = [
+  emy('{preocupado}Eu li de novo o caderno da minha avó. {serio}Tem uma coisa sobre o último sino.'),
+  emy('"O do bairro de baixo perdeu o badalo na primeira noite. Ficou do outro lado, numa torre que não está em lugar nenhum."'),
+  zack('{preocupado}Torre que não está em lugar nenhum.'),
+  eu('{serio}As Ruínas Suspensas. {preocupado}Pela fenda dos Campos, depois do Bosque de Vidro.'),
+  emy('{triste}Sem badalo, o sino não toca. {preocupado}Você vai sozinho de novo, não vai?'),
+];
+
 // Depois do segundo sino: o velho lembra de uma coisa e manda pela Emy o que guardava.
 export const ESSENCE_GIVEN = [
   emy('{preocupado}O velho mandou isto. Veio andando dos Campos até aqui, sozinho, só para me entregar.'),

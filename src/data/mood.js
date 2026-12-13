@@ -3,7 +3,7 @@ const RUIN = { tint: 0x101a3a, dark: 0.78, fog: 0.16, fogTint: 0x7fa6c4, particl
 const INDOOR = { tint: 0x1a1430, dark: 0.55, fog: 0.05, fogTint: 0x8f86b8, particle: 'mote', fringe: false };
 
 const PLACES = {
-  street: {}, avenue: { tint: 0x171a36, dark: 0.82 }, square: { tint: 0x16223c, dark: 0.6 },
+  street: {}, avenue: { tint: 0x171a36, dark: 0.82 }, north: { tint: 0x141a30, dark: 0.84, fog: 0.2 }, square: { tint: 0x16223c, dark: 0.6 },
   wilds: { tint: 0x22123c, dark: 0.8, fog: 0.26, fogTint: 0x9b7fc4 },
   forest: { tint: 0x07202a, dark: 0.84, fog: 0.3, fogTint: 0x7fc4ae, particle: 'spore' },
   schoolroof: { tint: 0x22103a, dark: 0.62 },
@@ -20,7 +20,7 @@ const PLACES = {
   ash: { ...INDOOR, tint: 0x1e0c08, dark: 0.76, fog: 0.3, fogTint: 0xc0907a, particle: 'ash' },
   cathedral: { ...INDOOR, tint: 0x0c0624, dark: 0.8, fog: 0.18, fogTint: 0xc8b0ff, particle: 'spore' },
 };
-const OUTDOOR = new Set(['street', 'avenue', 'square', 'wilds', 'forest', 'schoolroof']);
+const OUTDOOR = new Set(['street', 'avenue', 'square', 'wilds', 'forest', 'schoolroof', 'north']);
 
 export function moodFor(mapId, story) {
   // Antes da fenda o cotidiano é claro: o contraste é o ponto.
