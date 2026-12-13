@@ -6,6 +6,7 @@ import { STONE_INTERACTIONS, STONE_RISEN } from './stone.js';
 import { BADALO_ASK, BETRAYAL_CALL, SAGA_INTERACTIONS, TOMAS_MAP_ASK } from './saga.js';
 import { DUNGEON_INTERACTIONS, DUNGEON_TALKS } from './dungeons.js';
 import { NORTH_INTERACTIONS } from './north.js';
+import { MISSION_INTERACTIONS } from './missions.js';
 import { helenaStep, MOM_WAKE, AFTER_NOBILIS, CHAPTER4_TALKS, CITY_INTERACTIONS } from './chapter4.js';
 const eu = (text) => ({ speaker: 'Você', text });
 const mae = (text) => ({ speaker: 'Mãe', text });
@@ -720,7 +721,7 @@ export const LIMBO_BACK = 'O ar volta de uma vez. O coração aos poucos desacel
   INTERACTIONS.helenaTalk = (story) => helenaStep(story) ?? before(story);
 }
 
-Object.assign(INTERACTIONS, SHELTER_INTERACTIONS, STONE_INTERACTIONS, SAGA_INTERACTIONS, DUNGEON_INTERACTIONS, NORTH_INTERACTIONS);
+Object.assign(INTERACTIONS, SHELTER_INTERACTIONS, STONE_INTERACTIONS, SAGA_INTERACTIONS, DUNGEON_INTERACTIONS, NORTH_INTERACTIONS, MISSION_INTERACTIONS);
 Object.assign(TALKS, DUNGEON_TALKS);
 TALKS.STONE_RISEN = STONE_RISEN;
 TALKS.BETRAYAL_CALL = BETRAYAL_CALL;

@@ -35,5 +35,5 @@ describe('rosto desenhado', () => {
       expect(draw(BUSTS[name], 'neutro', { blink: true })).not.toBe(draw(BUSTS[name]));
       expect(draw(BUSTS[name], 'neutro', { talk: true })).not.toBe(draw(BUSTS[name]));
     }
-  });
+  }, 20000); // pinta 55 bustos: lento quando a suíte inteira roda em paralelo
 });

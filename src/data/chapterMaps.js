@@ -162,6 +162,8 @@ export const square = createMap({
     ...at('flowers', [[4, 5], [3, 5], [11, 4], [15, 32], [18, 30], [23, 30], [28, 11], [33, 3]], { solid: false }),
     ...FALLEN_IN_SQUARE.map(([who, x, y]) => ({ type: `fallen-${who}`, x, y, w: 2, interact: 'squareFallen' })),
     { type: 'cat', x: 11, y: 8, interact: 'cat' },
+    // o mural de pedidos: as missões de quem mora na praça (data/missions.js)
+    { type: 'mission-board', x: 27, y: 6, w: 2, interact: 'missionBoard', level: 1 },
     { type: 'school-sign', x: 41, y: 6, w: 2, interact: 'avenueGateSign' },
     // A barricada da praça: o último abrigo. Marcas de garra e tambores de fogo nos portões.
     ...at('barricade', [[40, 12], [20, 6]], { w: 2 }),

@@ -52,6 +52,8 @@ export function createStoryState() {
     ending: null, // 'selar' | 'abrir' | 'lacos': o final que o jogador escolheu
     defeated: [], // sombras derrubadas nesta visita aos Campos
     kills: {}, // sombras derrubadas desde que a farm abriu, por tipo (missões de caça)
+    missions: { taken: {}, claimed: [] }, // o mural da praça (logic/missions.js)
+    visited: [], // mapas onde o herói já pisou (missões de ir até um lugar)
     strikes: 0, // golpes dados em todas as lutas; no 15º o herói cai no limbo
     seen: [], // acontecimentos que já dispararam
   };

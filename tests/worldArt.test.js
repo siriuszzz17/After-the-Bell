@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { fallenArt, INDOOR_ART } from '../src/graphics/indoorArt.js';
 import { OUTDOOR_ART } from '../src/graphics/outdoorArt.js';
+import { RIFT_ART } from '../src/graphics/riftArt.js';
 import { surface } from '../src/graphics/sculpt.js';
 import { MAPS } from '../src/data/maps.js';
 import { isWalkable } from '../src/logic/map.js';
 
-const ART = { ...INDOOR_ART, ...OUTDOOR_ART };
+const ART = { ...INDOOR_ART, ...OUTDOOR_ART, ...RIFT_ART };
 const render = (key) => {
   const [w, h, paint] = ART[key];
   const s = surface(w, h);
@@ -15,7 +16,7 @@ const render = (key) => {
 
 describe('arte dos mapas em resolução cheia', () => {
   it('todo objeto e todo chão dos mapas de cidade e das casas tem pintura própria', () => {
-    const maps = ['bedroom', 'kitchen', 'livingroom', 'street', 'hall', 'classroom', 'square', 'avenue', 'market', 'clinic', 'zackhouse', 'emyhouse', 'clocktower'];
+    const maps = ['bedroom', 'kitchen', 'livingroom', 'street', 'hall', 'classroom', 'square', 'avenue', 'market', 'clinic', 'zackhouse', 'emyhouse', 'clocktower', 'north'];
     for (const id of maps) {
       const map = MAPS[id];
       for (const o of map.objects) {

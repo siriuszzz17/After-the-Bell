@@ -109,6 +109,7 @@ export class MapScene extends Phaser.Scene {
     this.input.keyboard.addCapture('SPACE');
     this.input.keyboard.on('keydown-ESC', (event) => !event.repeat && this.openPause());
     this.input.keyboard.on('keydown-I', (event) => !event.repeat && this.openPause('inventory'));
+    this.input.keyboard.on('keydown-Q', (event) => !event.repeat && this.openJournal());
     this.input.keyboard.on('keydown-U', (event) => !event.repeat && !this.ui.isOpen && this.ui.toggleDetails());
 
     audio.ambience(ambienceFor(mapId, this.story));

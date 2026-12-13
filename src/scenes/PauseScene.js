@@ -57,6 +57,7 @@ export class PauseScene extends Phaser.Scene {
     return [
       { id: 'resume', label: 'Continuar' },
       { id: 'inventory', label: 'Inventário' },
+      { id: 'journal', label: 'Diário' },
       ...(CHEATS_ENABLED ? [{ id: 'cheats', label: 'Cheats (teste)' }] : []),
       { id: 'save', label: 'Salvar jogo' },
       { id: 'sound', label: audio.muted ? 'Som: desligado' : 'Som: ligado' },
@@ -88,6 +89,7 @@ export class PauseScene extends Phaser.Scene {
     if (id === 'resume') return this.resume();
     if (id === 'sound') return audio.toggleMute();
     if (id === 'inventory') return this.inventory(false);
+    if (id === 'journal') return this.journal();
     if (id === 'cheats') return this.cheats();
     audio.play('menuSelect');
     if (id === 'save') return this.save();
@@ -105,6 +107,20 @@ export class PauseScene extends Phaser.Scene {
         this.scene.setVisible(true);
         this.scene.resume();
         if (direct) this.resume();
+      },
+    });
+  }
+
+  journal() {
+    this.scene.pause();
+    this.scene.setVisible(false);
+    this.scene.launch('journal', {
+      story: this.from.story,
+      core: this.from.registry.get('core'),
+      mapId: this.from.mapId,
+      onClose: () => {
+        this.scene.setVisible(true);
+        this.scene.resume();
       },
     });
   }

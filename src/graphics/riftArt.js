@@ -40,12 +40,13 @@ const memoryKnot = [32, 48, (s) => {
 // O selo diante do sino: um círculo gravado no chão (plano, sem colisão).
 const sealMark = [64, 64, (s) => {
   for (let a = 0; a < TAU; a += 0.02) {
-    for (const r of [28, 22]) dot(s, 32 + Math.cos(a) * r, 34 + Math.sin(a) * r * 0.62, r === 28 ? 0x55347a : GLOW);
+    for (const [r, c] of [[29, 0x2a1a3c], [28, 0x55347a], [23, 0x8a5ad0], [22, GLOW], [21, 0x6a44b0]]) dot(s, 32 + Math.cos(a) * r, 34 + Math.sin(a) * r * 0.62, c);
   }
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU;
     line(s, [[32 + Math.cos(a) * 22, 34 + Math.sin(a) * 13.6], [32 + Math.cos(a + 2) * 22, 34 + Math.sin(a + 2) * 13.6]], 0x6a44b0, 1);
   }
+  for (let i = 0; i < 18; i++) dot(s, 32 + (hash(i, 6) - 0.5) * 30, 34 + (hash(i, 7) - 0.5) * 18, HOT);
 }];
 
 // Árvore de vidro do Bosque: tronco translúcido e folhas que são cacos.
@@ -128,7 +129,22 @@ const ashMound = [64, 32, (s) => {
   for (let i = 0; i < 9; i++) dot(s, 10 + hash(i, 1) * 44, 18 + hash(i, 2) * 10, i % 3 ? 0xff7a3a : 0xffc070, true);
 }];
 
+// O mural da praça: tábuas em dois postes, bilhetes presos com prego.
+const missionBoard = [64, 64, (s) => {
+  ground(s, 32, 60, 26, 4);
+  const WOOD = mat(0x7a4a30, TEX.upright);
+  for (const x of [8, 52]) block(s, x, 14, 5, 48, WOOD, { bevel: 2 });
+  block(s, 2, 10, 60, 34, mat(0x5a3424, TEX.grain), { bevel: 3 });
+  block(s, 0, 6, 64, 6, WOOD, { bevel: 2 });
+  for (const [x, y, w, h, c] of [[7, 15, 13, 15, 0xe8dcc0], [23, 13, 12, 12, 0xd8ccb0], [38, 16, 16, 12, 0xeee2c8], [14, 30, 14, 10, 0xd0c4a8], [34, 29, 18, 11, 0xe8dcc0]]) {
+    block(s, x, y, w, h, mat(c, TEX.flat), { bevel: 1, shadow: false });
+    for (let r = y + 3; r < y + h - 2; r += 3) line(s, [[x + 2, r], [x + w - 3, r]], 0x8a7a68, 1, true);
+    dot(s, x + w / 2, y + 1, 0x3a3048);
+  }
+}];
+
 export const RIFT_ART = {
+  'mission-board': missionBoard,
   passage,
   'memory-knot': memoryKnot,
   'seal-mark': sealMark,
