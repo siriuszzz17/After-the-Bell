@@ -6,7 +6,7 @@ import { surface } from './sculpt.js';
 export const HERO = { w: 480, h: 480, scale: 1 };
 export const HAIR_FRAMES = 8;
 
-const K = HERO.w / 1080;
+let K = HERO.w / 1080;
 const LEFT = 395;
 const toGrid = (x, y) => [Math.round((x - LEFT) * K), Math.round(y * K)];
 HERO.eye = toGrid(1115, 300);
@@ -152,7 +152,7 @@ const FACE = [
   [962, 815], [1052, 762], [1132, 688], [1192, 600], [1232, 515], [1252, 415], [1262, 200, 1],
 ];
 
-function face(s) {
+function face(s, bare = false) {
   shape(s, FACE, SKIN.base);
   // orelha
   shape(s, [[1246, 525], [1275, 500], [1302, 515], [1296, 555], [1265, 580], [1232, 585, 1]], SKIN.soft);
@@ -185,6 +185,7 @@ function face(s) {
   line(s, [[893, 408], [889, 432], [880, 444]], SKIN.soft);
   oval(s, 908, 464, 20, 11, SKIN.glow);
 
+  if (bare) return; // quem desenha a expressão põe a própria boca
   // boca fechada: lábios quase da cor da pele, um risco frio no meio
   shape(s, [[815, 600, 1], [862, 580], [898, 576], [918, 584], [940, 576], [980, 581], [1038, 598, 1], [975, 594], [918, 598], [862, 596]], SKIN.mid);
   line(s, [[812, 600], [850, 593], [884, 592], [918, 599], [952, 592], [992, 592], [1042, 599]], SKIN.deep);
@@ -242,12 +243,12 @@ function patch(s) {
 }
 
 // Rosto, gola e pescoço: a parte parada.
-export function paintHeroBody(shut = false) {
+export function paintHeroBody(shut = false, bare = false) {
   const s = surface(HERO.w, HERO.h);
   neck(s);
   collar(s);
-  face(s);
-  eye(s, shut);
+  face(s, bare);
+  if (!bare) eye(s, shut);
   patch(s);
   return s;
 }
@@ -354,6 +355,23 @@ export function paintHero(frame, shut = false, body = paintHeroBody(shut)) {
   castShadow(skin, hair);
   return fringe(stack(paintHeroBack(frame), skin, hair));
 }
+
+// O mesmo desenho em outro tamanho (lado do quadrado, em pixels), para o espelho e os retratos.
+// `bare` deixa sem olho e sem boca, para a expressão da fala; `lens` é a franja colorida das bordas.
+export function paintHeroAt(size, { bare = false, lens = true } = {}) {
+  const [w, h, k] = [HERO.w, HERO.h, K];
+  [HERO.w, HERO.h, K] = [size, size, size / 1080];
+  const hair = paintHeroHair(0);
+  const skin = stack(paintHeroBody(false, bare));
+  castShadow(skin, hair);
+  const whole = stack(paintHeroBack(0), skin, hair);
+  const art = lens ? fringe(whole) : whole;
+  [HERO.w, HERO.h, K] = [w, h, k];
+  return art;
+}
+
+// Onde um ponto da composição cai num quadro daquele tamanho.
+export const heroPoint = (size, [x, y]) => [Math.round(((x - LEFT) * size) / 1080), Math.round((y * size) / 1080)];
 
 // A franja joga sombra na pele logo abaixo: cada tom desce um degrau.
 const DARKER = new Map([[SKIN.glow, SKIN.light], [SKIN.light, SKIN.soft], [SKIN.base, SKIN.mid], [SKIN.soft, SKIN.mid], [SKIN.mid, SKIN.shade]]);

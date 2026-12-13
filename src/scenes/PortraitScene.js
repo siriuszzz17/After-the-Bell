@@ -14,7 +14,7 @@ export class PortraitScene extends Phaser.Scene {
     this.onDone = onDone;
     this.done = false;
     this.add.rectangle(0, 0, 640, 480, 0x0b0612, 0.82).setOrigin(0);
-    const image = this.add.image(48, 16, pure ? 'portrait-pure' : after ? 'portrait-after' : 'portrait').setOrigin(0).setScale(2).setAlpha(0);
+    const image = this.add.image(48, 16, pure ? 'portrait-pure' : after ? 'portrait-after' : 'portrait').setOrigin(0).setScale(pure ? 1 : 2).setAlpha(0);
     this.tweens.add({ targets: image, alpha: 1, duration: 500 });
 
     const lines = PORTRAIT_TEXT[pure ? 'pure' : after ? 'after' : 'normal'];

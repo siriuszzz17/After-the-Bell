@@ -1,3 +1,4 @@
+import { heroPoint, paintHeroAt } from './heroTitleArt.js';
 // Arte dos personagens, sem canvas: cada peça (cabelo, rosto, casaco) é uma camada numa grade,
 // ganha o próprio contorno e é empilhada. O resultado é uma lista de cores por pixel.
 
@@ -125,7 +126,11 @@ function body(g, l, facing, b, step) {
       t.poly([[side ? 17 : 18, 26 + b], [x1, 26 + b], [x1 + 2, 42], [x1 - 1, 39], [x1 - 3, 43], [19, 40]], dark(shirt, 0.18));
     });
   }
-  if (facing === 'down') {
+  if (l.pure && facing !== 'up') {
+    // gola alta, escura, com o fio de luz na borda
+    g.layer((t) => t.poly(side ? [[11, 23 + b], [15, 27 + b], [20, 23 + b], [20, 29 + b], [11, 29 + b]] : [[10, 23 + b], [16, 28 + b], [22, 23 + b], [22, 29 + b], [10, 29 + b]], '#0d0709'));
+    for (const [x, d] of side ? [[11, 1], [19, -1]] : [[10, 1], [21, -1]]) for (let i = 0; i < 3; i++) g.set(x + i * d, 23 + b + i, '#e8cfd0');
+  } else if (facing === 'down') {
     g.poly([[12, 25 + b], [16, 30 + b], [20, 25 + b]], l.trim);
     g.poly([[14, 25 + b], [16, 28 + b], [18, 25 + b]], skin);
     if (!l.coat && !l.apron && !l.overalls) g.rect(15, 35, 2, 2, '#f2c14e');
@@ -190,9 +195,10 @@ function face(g, l, facing, b, blink) {
       return;
     }
     g.rect(x, 16 + b, 4, 1, OUT);
-    g.rect(x, 17 + b, 4, 4, red ? SCLERA : '#ffffff');
-    g.rect(x + 1, 17 + b, 2, 4, red ? RED : iris);
-    g.rect(x + 1, 19 + b, 2, 1, red ? '#ff8a7a' : lite(iris, 0.4));
+    g.rect(x, 17 + b, 4, 4, red ? '#c2d0ce' : '#ffffff');
+    g.rect(x + 1, 17 + b, 2, 4, red ? '#5c6c6e' : iris);
+    if (red) g.rect(x + 1, 18 + b, 2, 2, '#d83022');
+    else g.rect(x + 1, 19 + b, 2, 1, lite(iris, 0.4));
     g.set(x + 1, 17 + b, '#ffffff');
   };
   if (side) eye(10, l.pure);
@@ -234,9 +240,9 @@ function face(g, l, facing, b, blink) {
 
 // Mechas: cada estilo é uma silhueta própria, para reconhecer o personagem de longe.
 function hairFront(g, l, facing, b) {
-  const h = l.pure ? '#ecebf4' : l.hair;
-  const shade = l.pure ? '#b3afc8' : dark(h, 0.3);
-  const shine = l.pure ? '#ffffff' : lite(h, 0.22);
+  const h = l.pure ? '#dde3de' : l.hair;
+  const shade = l.pure ? '#a7b3b0' : dark(h, 0.3);
+  const shine = l.pure ? '#fcfdfa' : lite(h, 0.22);
   const y = (v) => v + b;
   const P = (pts) => pts.map(([px, py]) => [px, y(py)]);
   g.layer((t) => {
@@ -272,6 +278,26 @@ function hairFront(g, l, facing, b) {
     }
   }
   for (const [x, yy] of [[10, 7], [11, 6], [12, 6], [13, 5], [14, 5], [15, 5], [11, 8], [18, 5], [19, 5], [20, 6]]) if (inside(x, y(yy))) g.set(x, y(yy), shine);
+  if (l.pure) pureLocks(g, facing, b);
+}
+
+// Como na tela de título: mechas compridas até o queixo, pontas frias e uma que cruza o rosto.
+function pureLocks(g, facing, b) {
+  const lock = (points, color) => g.poly(points.map(([x, y]) => [x, y + b]), color);
+  if (facing === 'down') {
+    lock([[5, 16], [8, 16], [8, 27], [7, 24], [6, 29], [5, 23]], '#55777a');
+    lock([[24, 16], [27, 16], [27, 23], [26, 29], [25, 24], [24, 27]], '#55777a');
+    lock([[6, 12], [9, 12], [9, 23], [8, 21], [7, 25]], '#dde3de');
+    lock([[23, 12], [26, 12], [26, 22], [25, 25], [24, 20], [23, 23]], '#dde3de');
+    lock([[13, 8], [16, 8], [17, 16], [17, 20], [15, 17]], '#eef1ec');
+    for (const [x, y] of [[9, 6], [20, 7], [12, 5]]) g.rect(x, y + b, 1, 8, '#a7b3b0');
+  } else if (facing === 'left') {
+    lock([[21, 17], [27, 17], [26, 28], [25, 24], [23, 30], [22, 24]], '#55777a');
+    lock([[20, 12], [25, 12], [24, 26], [22, 22], [21, 27]], '#dde3de');
+  } else {
+    lock([[5, 20], [27, 20], [26, 30], [23, 26], [20, 31], [16, 27], [12, 31], [9, 26], [6, 30]], '#a7b3b0');
+    lock([[5, 18], [27, 18], [25, 26], [21, 23], [16, 26], [11, 23], [7, 26]], '#dde3de');
+  }
 }
 
 function extras(g, l, facing, b) {
@@ -324,6 +350,88 @@ export function drawSprite(look, facing, frame) {
 }
 
 // ---------------------------------------------------------------- busto 128x160
+
+// O desperto usa as formas da tela de título, pintadas pequenas; só o olho e a boca mudam com a fala.
+const PURE_SIZE = 124;
+const PURE_AT = [2, 8]; // onde o quadro pintado entra no busto
+const paintedPure = new Map();
+const hexOf = (c) => `#${c.toString(16).padStart(6, '0')}`;
+const titlePoint = (p) => heroPoint(PURE_SIZE, p).map((v, i) => v + PURE_AT[i]);
+
+function pureArt(bare) {
+  if (!paintedPure.has(bare)) paintedPure.set(bare, paintHeroAt(PURE_SIZE, { bare, lens: false }));
+  return paintedPure.get(bare);
+}
+
+function pureEye(g, e, face, blink) {
+  const [x, y] = titlePoint([1116, 297]);
+  const open = blink ? 0 : e.open;
+  const [outer, inner] = e.brow;
+  g.poly([[x + 11, y - 9 + outer / 2], [x - 10, y - 8 + inner / 2], [x - 10, y - 7 + inner / 2], [x + 11, y - 8 + outer / 2]], '#6c8283');
+  if (open === 0) {
+    g.poly(face === 'dor' && !blink ? [[x - 11, y - 3], [x, y + 2], [x + 11, y - 2], [x, y + 4]] : [[x - 11, y - 1], [x, y + 3], [x + 11, y - 1], [x, y + 5]], '#46595c');
+    return;
+  }
+  const tall = Math.max(2, Math.round(4 * Math.min(1.2, open)));
+  g.poly([[x - 11, y], [x - 5, y - tall], [x + 4, y - tall], [x + 11, y - 1], [x + 4, y + tall - 1], [x - 5, y + tall - 1]], '#c2d0ce');
+  const r = 3.5 * (e.pupil ?? 1);
+  g.ellipse(x, y, r + 0.5, Math.min(tall, r + 0.5), '#5c6c6e');
+  g.rect(x - 1, y - 1, 3, 3, '#d83022');
+  g.set(x, y, '#8a1a14');
+  g.set(x + 1, y + 2, '#ffffff');
+  // pálpebra pesada em cima, fio fino embaixo
+  g.poly([[x - 12, y], [x - 5, y - tall - 1], [x + 4, y - tall - 1], [x + 12, y - 1], [x + 4, y - tall + 1], [x - 5, y - tall + 1]], '#46595c');
+  g.rect(x - 5, y + tall, 10, 1, '#93a9aa');
+}
+
+function pureBust(c, face, { blink = false, talk = false } = {}) {
+  const e = EXPRESSIONS[face] ?? EXPRESSIONS.neutro;
+  const g = grid(128, 160);
+  // o casaco continua abaixo do quadro pintado, até a base do retrato
+  g.layer((t) => {
+    t.poly([[24, 122], [104, 122], [126, 132], [126, 160], [2, 160], [2, 132]], '#45171b');
+    t.poly([[98, 128], [126, 132], [126, 160], [100, 160]], '#231014');
+    t.poly([[52, 126], [76, 126], [72, 160], [56, 160]], '#0d0709');
+    t.poly([[3, 134], [30, 123], [32, 127], [6, 139]], '#93393a');
+  });
+  const quiet = e.mouth === 'flat' && !talk; // a boca fechada é a do título
+  const art = pureArt(!quiet);
+  // o olho sempre é desenhado aqui: no quadro pintado ele é limpo com a pele em volta
+  for (let y = 0; y < art.h; y++) {
+    for (let x = 0; x < art.w; x++) {
+      const color = art.px[y * art.w + x];
+      if (color >= 0) g.set(x + PURE_AT[0], y + PURE_AT[1], hexOf(color));
+    }
+  }
+  // a pintura do título sai do quadro por cima; no retrato a cabeça fecha redonda
+  const [left, right] = [titlePoint([430, 0])[0], titlePoint([1448, 0])[0]];
+  g.poly([[left, 9], [left + 8, 4], [left + 26, 1], [right - 26, 1], [right - 8, 4], [right, 9]], '#dde3de');
+  g.poly([[left + 14, 6], [left + 30, 3], [left + 24, 9]], '#fcfdfa');
+  g.poly([[right - 22, 4], [right - 6, 7], [right - 4, 9], [right - 18, 9]], '#c6cfca');
+  pureEye(g, e, face, blink);
+  if (!quiet) {
+    const [mx, my] = titlePoint([918, 599]);
+    const lips = grid(128, 160);
+    bustMouth(lips, e.mouth, talk, '#93a9aa');
+    lips.cells.forEach((color, i) => color && g.set((i % 128) + mx - 64, Math.floor(i / 128) + my - 92, color));
+  }
+  if (e.tears) {
+    const [x, y] = titlePoint([1150, 340]);
+    g.rect(x, y, 2, 14, '#9fd4f2');
+    g.ellipse(x + 1, y + 15, 2, 2.5, '#9fd4f2');
+  }
+  if (e.sweat) {
+    g.ellipse(100, 46, 3, 4, '#bfe4f8');
+    g.poly([[97, 44], [100, 36], [103, 44]], '#bfe4f8');
+  }
+  if (e.vein) for (const [x, y, w, h] of [[92, 28, 8, 2], [95, 25, 2, 8]]) g.rect(x, y, w, h, '#c4353f');
+  if (c.scars) {
+    for (let i = 0; i < 18; i++) g.rect(72 + Math.floor(i * 0.7), 58 + i, 2, 2, '#a8485a');
+    for (let i = 0; i < 12; i++) g.rect(46 + i, 72 + i, 2, 2, '#a8485a');
+  }
+  return g;
+}
+
 
 // Tapa-olho no busto, por cima da franja, igual ao da tela de título.
 function bustPatch(g) {
@@ -394,6 +502,7 @@ function bustMouth(g, type, talk, s2) {
 }
 
 export function drawBust(c, face = 'neutro', { blink = false, talk = false } = {}) {
+  if (c.pure) return pureBust(c, face, { blink, talk });
   const e = EXPRESSIONS[face] ?? EXPRESSIONS.neutro;
   const g = grid(128, 160);
   const skin = c.skin;

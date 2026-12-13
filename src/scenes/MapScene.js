@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { INTRO, LESSON } from '../data/dialogues.js';
 import { heroLook } from '../logic/appearance.js';
 import { partyFollows, placeBehind } from '../logic/followers.js';
-import { regionTile } from '../graphics/regionArt.js';
+import { regionLayers } from '../graphics/regionLayers.js';
 import { terrainField, touches } from '../logic/terrain.js';
 import { paintTerrain } from '../graphics/wildsArt.js';
 import { surface } from '../graphics/sculpt.js';
@@ -282,11 +282,38 @@ export class MapScene extends Phaser.Scene {
   drawRegion() {
     const { map } = this;
     this.drawBackdrop();
-    map.rows.forEach((row, y) => {
-      [...row].forEach((_, x) => {
-        this.add.image(x * TILE, y * TILE, regionTile(map, x, y)).setOrigin(0).setDepth(-3);
-      });
-    });
+    // milhares de peças assadas numa textura só: o chão fica detalhado sem pesar a cada quadro
+    const { images, shades, washes, floors } = regionLayers(map);
+    const key = `ground-of-${this.mapId}`;
+    if (this.textures.exists(key)) this.textures.remove(key);
+    const texture = this.textures.createCanvas(key, map.rows[0].length * TILE, map.rows.length * TILE);
+    const ctx = texture.getContext();
+    const stamp = (list) => list.forEach((i) => ctx.drawImage(this.textures.get(i.key).getSourceImage(), i.x, i.y));
+    const box = (x, y, w, h, color, alpha) => {
+      ctx.fillStyle = `rgba(${color >> 16}, ${(color >> 8) & 255}, ${color & 255}, ${alpha})`;
+      ctx.fillRect(x, y, w, h);
+    };
+    stamp(images.slice(0, floors));
+    for (const w of washes) box(w.x, w.y, w.size, w.size, w.color, w.alpha);
+    for (const { x, y, side } of shades) {
+      if (side === 'top') [0.42, 0.28, 0.14].forEach((a, i) => box(x, y + i * 4, TILE, 4, 0x0a0414, a));
+      if (side === 'left') [0.36, 0.2, 0.09].forEach((a, i) => box(x + i * 3, y, 3, TILE, 0x0a0414, a));
+      if (side === 'right') [0.22, 0.1].forEach((a, i) => box(x + TILE - 3 - i * 3, y, 3, TILE, 0x0a0414, a));
+      if (side === 'rim-north') { box(x, y, TILE, 2, 0xfff2c8, 0.34); box(x, y + 2, TILE, 2, 0x0a0414, 0.5); }
+      if (side === 'rim-south') { box(x, y + TILE - 3, TILE, 2, 0xfff2c8, 0.3); box(x, y + TILE - 1, TILE, 1, 0x0a0414, 0.6); }
+      if (side === 'rim-west') { box(x, y, 2, TILE, 0xfff2c8, 0.3); box(x + 2, y, 2, TILE, 0x0a0414, 0.45); }
+      if (side === 'rim-east') { box(x + TILE - 2, y, 2, TILE, 0xfff2c8, 0.3); box(x + TILE - 4, y, 2, TILE, 0x0a0414, 0.45); }
+    }
+    stamp(images.slice(floors));
+    texture.refresh();
+    this.add.image(0, 0, key).setOrigin(0).setDepth(-3);
+  }
+
+  // Do menu de pausa: apaga a tela e vai para o lugar de fora.
+  leaveTo(spot) {
+    this.leaving = true;
+    this.cameras.main.fadeOut(400);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart(spot));
   }
 
   drawStreet() {

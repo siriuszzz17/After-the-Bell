@@ -72,6 +72,8 @@ Todo o texto do jogo é em português do Brasil.
 
 - **Ícor sem farm** (`logic/icor.js`): `TIER` por mapa (cidade 1 a Catedral 5) multiplica o que cada sombra rende; missões, chefes (`BOSS_ICOR`) e Ecos Perdidos pagam Ícor inteiro (`grant`). Refino: Neutro 2000, Energizado 6000, Puro 15000.
 - **Masmorras** (`logic/dungeon.js` gera por semente, sempre conexo; `data/dungeons.js` monta): cada sino tem três alas (`hospital`, `hospital-2`, `hospital-3`): três fios vermelhos (memórias), o guardião da Ala 2 tranca a descida, o selo da Ala 3 só abre com as três memórias e o chefe fala antes. Passagens: objeto `passage` ligado por `linkPassages` em `data/maps.js`; porta com `need(story)`/`hint` também vale.
+- **Ambientação das áreas fundas** (`graphics/regionDetail.js`: versões do chão, coisas caídas, enfeites de parede, peças grandes e o que boia; `graphics/regionLayers.js` monta o mapa; `MapScene.drawRegion` assa tudo numa textura só; `tests/regionDetail.test.js`). Tema novo precisa de entrada em `DETAIL` e `WASH`.
+- **Sair de uma área funda:** `Esc` → "Voltar aos Campos" ou "Voltar à praça" (`logic/dungeonExit.js`), de qualquer andar.
 - **Ordem dos sinos** (`bellGate` em `logic/saga.js`): o 2º pede o mapa do Seu Tomás (`tomas-map`, Bairro Norte); represa e bairro pedem Energizado (a Essência Branca chega com o 2º sino); o 4º pede o badalo (`guardiao-ruins-down`).
 - **Zonas da fenda** pela rachadura a sudoeste dos Campos (`RIFT_GATE`): Bosque de Vidro (`plazaDefended`), Ruínas Suspensas (`nobilisBack`), Mar de Cinzas (2 sinos), Catedral dos Ecos (`awakened`, Coração Supremo). Arte em `graphics/riftArt.js` e temas em `regionArt.js`.
 - **Bairro Norte** (`data/north.js`) pela trilha no alto da Avenida.

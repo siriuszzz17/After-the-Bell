@@ -20,7 +20,7 @@ export const CHARACTERS = {
   'mate-c': { hair: '#6b4a2f', shirt: '#d98c4a', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b' },
   zack: { hair: '#c9482f', shirt: '#33324a', trim: '#f2994a', pants: '#51607a', shoes: '#e9ecef', spiky: true, headphones: true, bracelet: true },
   // Desperto (núcleo Puro): cabelo branco em mechas, olho vermelho, tapa-olho sobre o que ficou roxo, casaco negro.
-  'hero-pure': { straight: true, pure: true, patch: true, coat: true, hair: '#ecebf4', shirt: '#262032', trim: '#8a1f2c', pants: '#17131f', shoes: '#0e0b14', skin: '#f1cfc0' },
+  'hero-pure': { straight: true, pure: true, patch: true, coat: true, hair: '#dde3de', shirt: '#45171b', trim: '#93393a', pants: '#17131f', shoes: '#0e0b14', skin: '#dcecec' },
   // O velho sem nome: metade do rosto e um dos olhos tomados por veias roxas.
   elder: { hair: '#c9c5d0', shirt: '#6b5a4a', trim: '#a89a85', pants: '#4a4150', shoes: '#2a1c24', skin: '#d9b99c', veins: true, beard: true },
   // A sombra interior: o protagonista em silhueta, com os olhos acesos.

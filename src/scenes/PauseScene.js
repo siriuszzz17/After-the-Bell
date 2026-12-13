@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { arcOf } from '../logic/arcs.js';
 import { CHEATS_ENABLED } from '../logic/cheats.js';
+import { dungeonExit } from '../logic/dungeonExit.js';
 import { describeSave } from '../logic/saveGame.js';
 import { audio } from '../audio/index.js';
 import { PAL, panel, TEXT } from './uiKit.js';
@@ -34,8 +35,11 @@ export class PauseScene extends Phaser.Scene {
       fontFamily: FONT, fontSize: '19px', color: TEXT.dim,
     }).setOrigin(0.5);
 
+    this.exit = dungeonExit(from.mapId);
+    // com uma linha a mais, o menu aperta um pouco
+    this.step = Math.min(ROW.step, 200 / (this.items.length - 1));
     this.texts = this.items.map((_, i) =>
-      this.add.text(BOX.x + 62, ROW.y + i * ROW.step - 14, '', { fontFamily: FONT, fontSize: '30px', color: TEXT.cream }));
+      this.add.text(BOX.x + 62, ROW.y + i * this.step - 14, '', { fontFamily: FONT, fontSize: '30px', color: TEXT.cream }));
     this.pointer = this.add.triangle(BOX.x + 38, ROW.y, 0, 0, 12, 7, 0, 14, PAL.gold).setOrigin(0);
     this.note = this.add.text(320, BOX.y + BOX.h - 28, '', { fontFamily: FONT, fontSize: '21px', color: TEXT.mint }).setOrigin(0.5);
     this.add.text(320, 468, 'Setas escolhem · E confirma · Esc volta ao jogo', { fontFamily: FONT, fontSize: '18px', color: TEXT.dim }).setOrigin(0.5);
@@ -56,6 +60,7 @@ export class PauseScene extends Phaser.Scene {
   get items() {
     return [
       { id: 'resume', label: 'Continuar' },
+      ...(this.exit ? [{ id: 'exit', label: this.exit.mapId === 'square' ? 'Voltar à praça' : 'Voltar aos Campos' }] : []),
       { id: 'inventory', label: 'Inventário' },
       { id: 'journal', label: 'Diário' },
       ...(CHEATS_ENABLED ? [{ id: 'cheats', label: 'Cheats (teste)' }] : []),
@@ -67,7 +72,7 @@ export class PauseScene extends Phaser.Scene {
 
   paint() {
     this.items.forEach(({ label }, i) => this.texts[i].setText(label).setColor(i === this.choice ? TEXT.gold : TEXT.cream));
-    this.pointer.setY(ROW.y + this.choice * ROW.step - 7);
+    this.pointer.setY(ROW.y + this.choice * this.step - 7);
   }
 
   say(text, color = TEXT.mint) {
@@ -93,6 +98,7 @@ export class PauseScene extends Phaser.Scene {
     if (id === 'cheats') return this.cheats();
     audio.play('menuSelect');
     if (id === 'save') return this.save();
+    if (id === 'exit') return this.getOut();
     this.leave();
   }
 
@@ -149,6 +155,15 @@ export class PauseScene extends Phaser.Scene {
     audio.play('save');
     this.say(`Jogo salvo às ${hour(Date.now())}.`);
     this.tweens.add({ targets: this.bell, angle: { from: -12, to: 12 }, duration: 140, yoyo: true, repeat: 2, onComplete: () => this.bell.setAngle(0) });
+  }
+
+  // Sai da área funda direto, de qualquer andar.
+  getOut() {
+    this.closing = true;
+    this.scene.setVisible(true, 'ui');
+    this.scene.resume('map');
+    this.from.leaveTo(this.exit);
+    this.scene.stop();
   }
 
   // Voltar ao título perde o que veio depois do último save: pede para apertar de novo.

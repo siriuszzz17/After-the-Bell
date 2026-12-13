@@ -1,6 +1,7 @@
 import { canvas, INK } from './pixels.js';
 import { drawBust } from './charArt.js';
 import { BUSTS } from './bustArt.js';
+import { paintHeroAt } from './heroTitleArt.js';
 
 // O retrato do espelho: o mesmo desenho dos diálogos dentro de uma moldura de 96x112 (ampliada 2x).
 const W = 96;
@@ -8,7 +9,6 @@ const H = 112;
 const LOOKS = {
   portrait: { bust: BUSTS.hero, face: 'sorriso' },
   'portrait-after': { bust: BUSTS.hero, face: 'triste' },
-  'portrait-pure': { bust: BUSTS['hero-pure'] },
   // O reflexo do limbo: o desperto com cicatrizes, dentro de um cristal escuro em vez de um espelho.
   'portrait-reflex': { bust: { ...BUSTS['hero-pure'], skin: '#d9c4bd', scars: true }, reflex: true },
 };
@@ -61,6 +61,33 @@ function portrait(scene, key, look) {
   texture.refresh();
 }
 
+// O desperto no espelho é a pintura da tela de título, inteira em resolução: moldura ampliada 2x, rosto 1x.
+function pureMirror(scene, key) {
+  if (scene.textures.exists(key)) return;
+  const [w, h, size] = [W * 4, H * 4, 400];
+  const texture = scene.textures.createCanvas(key, w, h);
+  const ctx = texture.getContext();
+  const r = (x, y, width, height, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x * 4, y * 4, width * 4, height * 4);
+  };
+  mirrorFrame(r);
+  const art = paintHeroAt(size);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(28, 28, w - 56, h - 56); // só dentro do vidro
+  ctx.clip();
+  const [left, top] = [(w - size) / 2, h - 28 - size];
+  art.px.forEach((color, i) => {
+    if (color < 0) return;
+    ctx.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
+    ctx.fillRect(left + (i % size), top + Math.floor(i / size), 1, 1);
+  });
+  ctx.restore();
+  texture.refresh();
+}
+
 export function portraitTextures(scene) {
+  pureMirror(scene, 'portrait-pure');
   for (const [key, look] of Object.entries(LOOKS)) portrait(scene, key, look);
 }

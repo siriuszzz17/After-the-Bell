@@ -37,4 +37,14 @@ describe('detalhes da missão (tecla U)', () => {
       expect(missionDetails(`Missão: ${quest.name}`, story, core), id).not.toEqual([]);
     }
   });
+
+  it('separa a missão do velho do objetivo principal', () => {
+    const story = { ...createStoryState(), seen: ['recado-orlando', 'recado-bia'], kills: { 'sombra-fraca': 99 } };
+    const core = { stage: 'puro', rawEnergy: 0, items: {} };
+    const lines = missionDetails('Busque o badalo nas Ruínas Suspensas, pela fenda dos Campos · Missão: O recado da Dra. Helena', story, core);
+    const header = lines.findIndex((line) => line.includes('velho'));
+    expect(header).toBe(2);
+    expect(lines[header + 1]).toContain('Dra. Helena');
+    expect(missionDetails('Missão: O recado da Dra. Helena', story, core)[0]).not.toContain('velho');
+  });
 });

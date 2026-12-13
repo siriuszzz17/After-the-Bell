@@ -1,6 +1,7 @@
 // Chão, parede e água de cada região dos sinos (puro). Cada chave é [largura, altura, pintura].
 import { mix, paintAll, shade } from './artKit.js';
 import { hash, vnoise } from './sculpt.js';
+import { DETAIL } from './regionDetail.js';
 
 const noisy = (c, x, y, seed, amount = 0.3) => mix(c, shade(c, 0.6), vnoise(x / 6, y / 6, seed) * amount + (hash(x, y, seed) < 0.04 ? 0.2 : 0));
 
@@ -38,9 +39,10 @@ const face = (color, w, h, band, seed) => (s) => {
 };
 
 // topo da parede: escuro, com borda clara para ler onde não se passa
-const top = (color, seed) => (s) => paintAll(s, (x, y) => (
-  x === 0 || y === 0 ? mix(color, 0xffffff, 0.18) : noisy(color, x, y, seed, 0.6)
-));
+const top = (color, seed) => (s) => paintAll(s, (x, y) => {
+  if (hash(x, y, seed + 1) < 0.02) return mix(color, 0xffffff, 0.14);
+  return noisy(shade(color, (x + y * 3) % 16 < 2 ? 0.85 : 1), x, y, seed, 0.6);
+});
 
 // beira de pedra entre o chão e a água
 const edge = (stone, liquid) => (s) => paintAll(s, (x, y) => {
@@ -104,8 +106,10 @@ Object.assign(THEMES, {
   },
 });
 
-export const REGION_ART = Object.fromEntries(Object.entries(THEMES).flatMap(([theme, tiles]) =>
-  Object.entries(tiles).map(([name, paint]) => [`rg-${theme}-${name}`, [32, 32, paint]])));
+export const REGION_ART = Object.fromEntries(Object.entries(THEMES).flatMap(([theme, tiles]) => Object.entries({
+  ...Object.fromEntries(Object.entries(tiles).map(([name, paint]) => [name, [32, 32, paint]])),
+  ...DETAIL[theme], // chão em várias versões, o que há caído e o que há nas paredes
+}).map(([name, art]) => [`rg-${theme}-${name}`, art])));
 
 // Qual imagem vai no tile (x, y) de uma região.
 export function regionTile(map, x, y) {

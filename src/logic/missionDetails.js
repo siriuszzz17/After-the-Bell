@@ -73,10 +73,17 @@ const DETAILS = [
 ];
 
 // Linhas de detalhe para o texto do objetivo (partes separadas por ' · '). Vazio se não há o que dizer.
+// Depois da primeira parte, o que sobra é o refino do velho: ganha um título, senão parece passo do objetivo.
 export function missionDetails(goal, story, core) {
-  return goal.split(' · ').flatMap((part) => {
-    if (part.startsWith('Missão: ')) return QUEST_STEPS[core && questsMissing(story, core)[0]] ?? [];
-    const found = DETAILS.find(([pattern]) => pattern.test(part));
-    return found ? found.slice(1) : [];
+  return goal.split(' · ').flatMap((part, i) => {
+    const lines = stepsFor(part, story, core);
+    const side = i > 0 && lines.length && !part.startsWith('Nobilis em');
+    return side ? ['Outra missão, do velho (refinar o núcleo):', ...lines] : lines;
   });
+}
+
+function stepsFor(part, story, core) {
+  if (part.startsWith('Missão: ')) return QUEST_STEPS[core && questsMissing(story, core)[0]] ?? [];
+  const found = DETAILS.find(([pattern]) => pattern.test(part));
+  return found ? found.slice(1) : [];
 }
