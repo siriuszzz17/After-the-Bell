@@ -75,6 +75,7 @@ Todo o texto do jogo é em português do Brasil.
 - **Ordem dos sinos** (`bellGate` em `logic/saga.js`): o 2º pede o mapa do Seu Tomás (`tomas-map`, Bairro Norte); represa e bairro pedem Energizado (a Essência Branca chega com o 2º sino); o 4º pede o badalo (`guardiao-ruins-down`).
 - **Zonas da fenda** pela rachadura a sudoeste dos Campos (`RIFT_GATE`): Bosque de Vidro (`plazaDefended`), Ruínas Suspensas (`nobilisBack`), Mar de Cinzas (2 sinos), Catedral dos Ecos (`awakened`, Coração Supremo). Arte em `graphics/riftArt.js` e temas em `regionArt.js`.
 - **Bairro Norte** (`data/north.js`) pela trilha no alto da Avenida.
+- Quem é levado do Norte ou das alas usa o id `carry-*` (o capítulo 4 conta só `rescue-*`, os da Floresta). Guardiões têm `retry`: perder mostra "Levante.", como num chefe.
 - **Mural e Diário**: `data/missions.js` + `logic/missions.js` (18 missões, 11 moradores); mural na praça (`missionBoard`), diário na tecla `Q` ou no menu (`JournalScene`). Atalhos: `alas`, `sino`, `norte`, `mural`, `bosque`, `ruinas`, `cinzas`, `catedral`.
 
 ## Saga dos sinos (depois de `nobilisBack`)
@@ -173,7 +174,7 @@ Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para tro
 ## Stack
 
 - Vite 8 + Phaser 3.90 + JavaScript puro (ES Modules). Sem TypeScript por enquanto. Fonte VT323 (`@fontsource/vt323`). Só duas dependências de execução.
-- Testes com Vitest 5 (`npm test`: 40 arquivos, 412 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
+- Testes com Vitest 5 (`npm test`: 62 arquivos, 622 testes). Rodar o jogo: `npm run dev`. Build: `npm run build`.
 - Tela de 640x480 (`Phaser.Scale.FIT`, centralizada), `pixelArt` e `roundPixels` ligados. `src/main.js` troca `add.text` por uma versão que desenha o texto
   em resolução 2x com filtro suave, para não borrar na ampliação. A ordem das cenas em `main.js` importa: o minigame cobre o mapa e a `UIScene` desenha por cima de tudo.
 - `window.game` e `window.audio` só existem com `npm run dev`.
