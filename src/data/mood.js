@@ -15,10 +15,11 @@ const PLACES = {
   dam: { ...INDOOR, tint: 0x04202a, dark: 0.7, fog: 0.24, fogTint: 0x7fc4c4 },
   drowned: { ...INDOOR, tint: 0x101040, dark: 0.74, fog: 0.22, fogTint: 0x8a86d0, particle: 'spore' },
   // as zonas que vieram com a fenda
-  glass: { ...INDOOR, tint: 0x0a2236, dark: 0.5, fog: 0.18, fogTint: 0xb4e4ff, particle: 'mote' },
-  ruins: { ...INDOOR, tint: 0x1a1030, dark: 0.56, fog: 0.22, fogTint: 0xa48ad8, particle: 'spore' },
-  ash: { ...INDOOR, tint: 0x24120c, dark: 0.58, fog: 0.26, fogTint: 0xc0907a, particle: 'ash' },
-  cathedral: { ...INDOOR, tint: 0x140a30, dark: 0.58, fog: 0.16, fogTint: 0xc8b0ff, particle: 'spore' },
+  // véu fino: o chão destes lugares já é escuro de nascença
+  glass: { ...INDOOR, tint: 0x0a2236, dark: 0.42, veil: 0.16, fog: 0.16, fogTint: 0xb4e4ff, particle: 'mote' },
+  ruins: { ...INDOOR, tint: 0x2a1a48, dark: 0.42, veil: 0.14, fog: 0.18, fogTint: 0xa48ad8, particle: 'spore' },
+  ash: { ...INDOOR, tint: 0x3a2014, dark: 0.44, veil: 0.14, fog: 0.2, fogTint: 0xc0907a, particle: 'ash' },
+  cathedral: { ...INDOOR, tint: 0x241448, dark: 0.44, veil: 0.14, fog: 0.14, fogTint: 0xc8b0ff, particle: 'spore' },
 };
 const OUTDOOR = new Set(['street', 'avenue', 'square', 'wilds', 'forest', 'schoolroof', 'north']);
 
