@@ -19,7 +19,7 @@ import { awakenCore } from '../src/systems/CoreSystem.js';
 import { BOSS_ICOR } from '../src/logic/icor.js';
 
 const ART = { ...INDOOR_ART, ...OUTDOOR_ART, ...RIFT_ART, ...WILDS_ART };
-const story = (extra = {}) => ({ ...createStoryState(), riftOpened: true, plazaDefended: true, nobilisBack: true, ...extra });
+const story = (extra = {}) => ({ ...createStoryState(), riftOpened: true, plazaDefended: true, nobilisBack: true, seen: ['beat:claudio'], ...extra });
 const core = (stage) => ({ ...awakenCore(0), stage });
 const ids = Object.keys(GENERATED);
 

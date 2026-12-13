@@ -18,7 +18,7 @@ describe('marcas de expressão', () => {
     expect(faceAt({ text: 'x' }, 1)).toBe('neutro');
   });
   it('toda marca escrita nos dados é um rosto que existe', () => {
-    for (const file of readdirSync('src/data')) {
+    for (const file of readdirSync('src/data', { recursive: true }).filter((f) => f.endsWith('.js'))) {
       for (const [, name] of readFileSync(`src/data/${file}`, 'utf8').matchAll(/(?<!\$)\{([a-z]+)\}/g)) {
         expect(FACES, `${file}: {${name}}`).toContain(name);
       }

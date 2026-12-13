@@ -1,3 +1,4 @@
+import { CAPTIVE_STEPS } from '../data/story/act5.js';
 import { AWAKE_RETURN, BETRAYAL_END, CAPTIVITY, CORRUPTION, ESSENCE_GIVEN, REGIONS } from '../data/saga.js';
 import { bellCount, bellGate, BELLS, restoreBell } from '../logic/saga.js';
 import { BOSS_ICOR, grant } from '../logic/icor.js';
@@ -110,7 +111,7 @@ export const sagaScript = {
   },
 
   captivity() {
-    this.cutscene([...BETRAYAL_END, ...CAPTIVITY], () => this.awakenHero());
+    this.cutscene(BETRAYAL_END, () => this.playSteps(CAPTIVE_STEPS, () => this.cutscene(CAPTIVITY, () => this.awakenHero())));
   },
 
   awakenHero() {

@@ -18,6 +18,8 @@ const FOES = {
   'O Vizinho de Ninguém': { art: 'densa', theme: 'drowned', r: 42, attacks: ['charge', 'ring', 'rain', 'aimed'], rest: 1.2, speed: 130 },
   'O Jardineiro de Vidro': { art: 'sentinela', theme: 'limbo', r: 46, attacks: ['rain', 'aimed', 'sweep', 'charge'], rest: 1.3, speed: 100 },
   'O Guardião do Badalo': { art: 'ancestral', theme: 'bell', r: 48, attacks: ['ring', 'rain', 'slam', 'charge'], rest: 1.15, speed: 115 },
+  'Sombra entre as Macas': { art: 'errante', theme: 'square', r: 36, attacks: ['aimed', 'slam'], rest: 1.4, speed: 90 },
+  'O que os Sinos Chamaram': { art: 'ancestral', theme: 'square', r: 44, attacks: ['ring', 'charge', 'slam'], rest: 1.25, speed: 105 },
   'A Mãe das Cinzas': { art: 'ancestral', theme: 'square', r: 48, attacks: ['rain', 'sweep', 'ring', 'charge', 'aimed'], rest: 1.1, speed: 120 },
   'O Primeiro Sineiro': { art: 'ancestral', theme: 'bell', r: 52, attacks: ['ring', 'rain', 'slam', 'sweep', 'charge'], rest: 1, speed: 125 },
   'Sombra Interior': { art: 'interior', theme: 'limbo', r: 34, attacks: ['charge', 'aimed', 'slam'], rest: 1.2, speed: 170 },

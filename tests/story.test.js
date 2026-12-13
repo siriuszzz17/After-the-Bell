@@ -1,121 +1,72 @@
+// A história nova: cenas bem formadas, lembranças, chamada final e finais.
 import { describe, expect, it } from 'vitest';
-import { createStoryState, objectiveFor } from '../src/logic/StoryState.js';
-import { interact, targetOf, tryStep } from '../src/logic/interaction.js';
-import { createMap } from '../src/logic/map.js';
+import { BEATS } from '../src/data/story/index.js';
+import { CAPTIVE_STEPS } from '../src/data/story/act5.js';
+import { JULIA, RENAN_FALL } from '../src/data/story/act4.js';
+import { DAVI_FALL } from '../src/data/story/act7.js';
+import { MAPS } from '../src/data/maps.js';
+import { ENEMIES } from '../src/data/enemies.js';
+import { foeFor } from '../src/data/foes.js';
+import { INTERACTIONS } from '../src/data/dialogues.js';
+import { SOUND_NAMES } from '../src/audio/recipes.js';
+import { beatDone, beatGoal, markBeat, pendingBeat } from '../src/logic/beats.js';
+import { keepsakes, keepsakeTitle, lostMemories, notebook } from '../src/logic/memories.js';
+import { createStoryState } from '../src/logic/StoryState.js';
+import { bellGate } from '../src/logic/saga.js';
+import { createFrame } from '../src/graphics/cinemaArt.js';
+import { STORY_ART } from '../src/graphics/storyArt.js';
 
-const map = createMap({
-  rows: ['#####', '#...#', '#...#', '#####'],
-  objects: [
-    { type: 'wardrobe', x: 1, y: 1, interact: 'wardrobe' },
-    { type: 'table', x: 3, y: 1, interact: 'table' },
-  ],
-  npcs: [{ id: 'mom', x: 2, y: 1, interact: 'mom' }],
-  doors: [
-    { x: 2, y: 3, targetMap: 'x', targetX: 1, targetY: 1, facingDirection: 'down', requires: ['isDressed'] },
-  ],
-});
+const flat = (steps) => steps.flatMap((s) => (s.steps ? flat(s.steps) : [s]));
+const all = [...BEATS.flatMap((b) => flat(b.steps)), ...flat(CAPTIVE_STEPS)];
+const story = (more) => ({ ...createStoryState(), ...more });
 
-const facing = (x, y, direction) => ({ x, y, facing: direction });
-const fresh = createStoryState();
-const dressed = { ...fresh, isDressed: true };
-const talked = { ...dressed, talkedToMom: true };
-const fed = { ...talked, hasAteBreakfast: true };
-
-describe('targetOf', () => {
-  it('finds what the player is facing', () => {
-    expect(targetOf(map, facing(1, 2, 'up'))?.interact).toBe('wardrobe');
-    expect(targetOf(map, facing(2, 2, 'up'))?.interact).toBe('mom');
-    expect(targetOf(map, facing(1, 2, 'left'))).toBeNull();
+describe('cenas', () => {
+  it('ids únicos, mapas que existem, lutas com corpo', () => {
+    expect(new Set(BEATS.map((b) => b.id)).size).toBe(BEATS.length);
+    for (const b of BEATS) for (const map of [b.map].flat()) expect(MAPS[map], `${b.id}: ${map}`).toBeDefined();
+    for (const s of all.filter((x) => x.fight)) expect(foeFor(ENEMIES[s.fight]).art, s.fight).toBeDefined();
+    for (const id of ['quarter', 'vila']) {
+      for (const o of MAPS[id].objects.filter((x) => x.interact)) expect(INTERACTIONS[o.interact], o.interact).toBeDefined();
+    }
+  });
+  it('quadros pintados têm pintura, legenda curta e som que existe', () => {
+    for (const p of [...JULIA, ...RENAN_FALL, ...DAVI_FALL]) {
+      expect(STORY_ART[p.art], p.art).toBeTypeOf('function');
+      expect(p.text.length, p.text).toBeLessThanOrEqual(120);
+      if (p.sound) expect(SOUND_NAMES).toContain(p.sound);
+    }
+    for (const paint of Object.values(STORY_ART)) {
+      const f = createFrame();
+      paint(f, 2);
+      for (let i = 3; i < f.data.length; i += 4) if (f.data[i] !== 255) throw new Error('buraco');
+    }
+  });
+  it('a cena dispara uma vez só, no lugar certo', () => {
+    let s = story({});
+    const beat = pendingBeat(s, null, 'kitchen');
+    expect(beat.id).toBe('cafe');
+    s = markBeat(s, beat.id);
+    expect(beatDone(s, 'cafe')).toBe(true);
+    expect(pendingBeat(s, null, 'kitchen')).toBeNull();
+  });
+  it('os Vigias vêm antes do primeiro sino e dão o objetivo', () => {
+    const s = story({ nobilisBack: true });
+    expect(bellGate(s, { stage: 'energizado' }, 'hospital')).toMatch(/Vigias/);
+    expect(beatGoal(s, null)).toBe('Os Vigias estão no portão da praça');
+    expect(bellGate(markBeat(s, 'claudio'), { stage: 'energizado' }, 'hospital')).toBeNull();
   });
 });
 
-describe('interact', () => {
-  it('does nothing when facing nothing', () => {
-    expect(interact(map, facing(1, 2, 'left'), fresh)).toBeNull();
+describe('lembranças e caderno', () => {
+  it('cada classe leva uma, e o cativeiro leva as escolhidas', () => {
+    expect(lostMemories(story({}), { stage: 'quebrado' })).toHaveLength(0);
+    expect(lostMemories(story({ given: ['medo'] }), { stage: 'puro' }).map((m) => m.id)).toEqual(['cafe', 'caminho', 'casa-azul', 'rosto', 'medo']);
   });
-
-  it('dresses the player at the wardrobe, once', () => {
-    const first = interact(map, facing(1, 2, 'up'), fresh);
-    expect(first.story.isDressed).toBe(true);
-    const again = interact(map, facing(1, 2, 'up'), first.story);
-    expect(again.story).toEqual(first.story);
-    expect(again.lines).not.toEqual(first.lines);
-  });
-
-  it('records the talk with mom', () => {
-    expect(interact(map, facing(2, 2, 'up'), dressed).story.talkedToMom).toBe(true);
-  });
-
-  it('keeps breakfast for after saying good morning', () => {
-    const early = interact(map, facing(3, 2, 'up'), dressed);
-    expect(early.story.hasAteBreakfast).toBe(false);
-    expect(early.lines.length).toBeGreaterThan(0);
-    expect(interact(map, facing(3, 2, 'up'), talked).story.hasAteBreakfast).toBe(true);
-  });
-
-  it('never mutates the story it receives', () => {
-    interact(map, facing(1, 2, 'up'), fresh);
-    expect(fresh.isDressed).toBe(false);
-  });
-});
-
-describe('tryStep', () => {
-  it('stops at a locked door, turns to it and gives a hint', () => {
-    const result = tryStep(map, facing(2, 2, 'left'), 'down', fresh);
-    expect(result.player).toEqual(facing(2, 2, 'down'));
-    expect(result.moved).toBe(false);
-    expect(result.door).toBeNull();
-    expect(result.lines.length).toBeGreaterThan(0);
-  });
-
-  it('walks into the door once the requirement is met', () => {
-    const result = tryStep(map, facing(2, 2, 'down'), 'down', dressed);
-    expect(result.moved).toBe(true);
-    expect(result.door.targetMap).toBe('x');
-    expect(result.lines).toBeNull();
-  });
-
-  it('is a plain move elsewhere', () => {
-    const result = tryStep(map, facing(2, 2, 'down'), 'left', fresh);
-    expect(result).toMatchObject({ moved: true, door: null, lines: null });
-  });
-});
-
-describe('objectiveFor', () => {
-  it('follows the morning in order', () => {
-    const objectives = [fresh, dressed, talked, fed].map((story) => objectiveFor(story, 'kitchen'));
-    expect(new Set(objectives).size).toBe(4);
-    expect(objectives.every(Boolean)).toBe(true);
-  });
-
-  it('changes with the place once the player is on the way to school', () => {
-    const objectives = ['kitchen', 'street', 'hall', 'classroom'].map((id) => objectiveFor(fed, id));
-    expect(new Set(objectives).size).toBe(4);
-  });
-
-  it('is empty once seated', () => {
-    expect(objectiveFor({ ...fed, isSeated: true }, 'classroom')).toBe('');
-  });
-});
-
-describe('the window desk', () => {
-  const room = createMap({
-    rows: ['...'],
-    objects: [
-      { type: 'school-desk', x: 0, y: 0, interact: 'windowDesk' },
-      { type: 'school-desk', x: 2, y: 0, interact: 'otherDesk' },
-    ],
-  });
-
-  it('seats the player', () => {
-    const result = interact(room, facing(1, 0, 'left'), fed);
-    expect(result.effect).toBe('sit');
-    expect(result.story.isSeated).toBe(true);
-  });
-
-  it('is the only desk that does', () => {
-    const result = interact(room, facing(1, 0, 'right'), fed);
-    expect(result.effect).toBeUndefined();
-    expect(result.story.isSeated).toBe(false);
+  it('o bolso vira "Pessoas" depois da confissão, e o caderno cresce', () => {
+    const s = story({ kills: { 'sombra-fraca': 2 } });
+    expect(keepsakes(s)).toHaveLength(1);
+    expect(keepsakeTitle(s)).toBe('Coisas caídas');
+    expect(keepsakeTitle(markBeat(s, 'bolsos'))).toBe('Pessoas');
+    expect(notebook(markBeat(s, 'jonas-nome'))).toContain('Jonas');
   });
 });

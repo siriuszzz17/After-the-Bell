@@ -6,7 +6,7 @@ import { MAPS } from '../src/data/maps.js';
 import { isWalkable } from '../src/logic/map.js';
 import { createStoryState } from '../src/logic/StoryState.js';
 
-const start = { ...createStoryState(), nobilisBack: true };
+const start = { ...createStoryState(), nobilisBack: true, seen: ['beat:claudio'] };
 
 describe('saga dos sinos', () => {
   it('cada região tem mapa, chefe, memórias e um sino alcançável', () => {

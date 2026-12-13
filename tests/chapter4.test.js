@@ -277,7 +277,7 @@ describe('capítulo 4: Os Dias Contados', () => {
 });
 
 describe('Parte 2: o Salão do Sino e os finais', () => {
-  const after = { ...late, ch4Open: true, ch4Food: true, ch4Med: true, ch4Rescued: true, ch4Done: true, momWoke: true, nobilisBack: true, seen: [] };
+  const after = { ...late, ch4Open: true, ch4Food: true, ch4Med: true, ch4Rescued: true, ch4Done: true, momWoke: true, nobilisBack: true, seen: ['beat:claudio'] };
   const core = (stage) => ({ stage, rawEnergy: 0, items: {}, affinity: 'luz' });
 
   it('esconde o nome de Nobilis e mostra a máscara', () => {

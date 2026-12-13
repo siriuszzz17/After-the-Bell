@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
 import { createFrame, dissolve } from '../graphics/cinemaArt.js';
-import { DRAMA } from '../graphics/dramaArt.js';
+import { DRAMA as BASE } from '../graphics/dramaArt.js';
+import { STORY_ART } from '../graphics/storyArt.js';
 import { calm } from './aftermathFx.js';
 import { createStage } from './cinemaStage.js';
 import { TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
 import { audio } from '../audio/index.js';
 
+const DRAMA = { ...BASE, ...STORY_ART };
 const CROSS = 0.45; // segundos de um quadro dissolvendo no outro
 const ARM = 0.35; // antes disso o toque não avança
 

@@ -25,6 +25,8 @@ import { finalScript } from './finalScript.js';
 import { sagaScript } from './sagaScript.js';
 import { shelterScript } from './shelterScript.js';
 import { worldScript } from './worldScript.js';
+import { beatScript } from './beatScript.js';
+import { pendingBeat } from '../logic/beats.js';
 import { stoneFx } from './stoneFx.js';
 import { residentsFx } from './residentsFx.js';
 import { applyMood } from './moodFx.js';
@@ -116,7 +118,8 @@ export class MapScene extends Phaser.Scene {
     this.cameras.main.fadeIn(waking ? 900 : FADE_MS);
     if (waking) this.wakeUp();
     else this.autosave();
-    if (!reporting) this.checkEvents(); // com um relato na tela, os eventos esperam ele fechar
+    // com um relato na tela, os eventos esperam ele fechar
+    if (!reporting && !this.checkEvents() && !said) this.startBeat();
     if (said) this.say(said);
   }
 
@@ -435,6 +438,11 @@ export class MapScene extends Phaser.Scene {
 
     const result = interact(this.map, this.player, this.story);
     if (!result) return;
+    // uma cena da história toma o lugar da fala de sempre
+    if (pendingBeat(this.story, this.registry.get('core'), this.mapId, result.target.interact)) {
+      this.faceNpc(result.target);
+      return this.startBeat(result.target.interact);
+    }
     const eats = !this.story.hasAteBreakfast && result.story.hasAteBreakfast;
     audio.play(eats ? 'eat' : interactSound(result.target.interact));
     this.faceNpc(result.target);
@@ -596,4 +604,4 @@ export class MapScene extends Phaser.Scene {
   }
 }
 
-Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript, stoneFx, residentsFx, worldScript);
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript, stoneFx, residentsFx, worldScript, beatScript);
