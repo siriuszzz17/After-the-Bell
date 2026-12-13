@@ -1,3 +1,4 @@
+import { speakersOf } from './storyActors.js';
 import { REGROUP, TALKS } from '../data/dialogues.js';
 import { companionsOf, stepParty } from '../logic/followers.js';
 import { completeEvent } from '../logic/StoryState.js';
@@ -135,9 +136,13 @@ export const escapeScript = {
   chat({ id, lines, set, then, gather = [] }) {
     this.setStory(completeEvent(this.story, id));
     const back = this.gatherNpcs(gather);
-    this.time.delayedCall(back ? 1000 : 700, () =>
-      this.say(typeof TALKS[lines] === 'function' ? TALKS[lines](this.story) : TALKS[lines], () => {
+    const talk = typeof TALKS[lines] === 'function' ? TALKS[lines](this.story) : TALKS[lines];
+    // na praça, quem fala e não mora nela também vem a pé
+    const wait = this.mapId === 'square' ? this.stageActors(speakersOf(talk).filter((n) => !gather.includes(n))) : 0;
+    this.time.delayedCall(Math.max(wait + 150, back ? 1000 : 700), () =>
+      this.say(talk, () => {
         back?.();
+        this.dismissActors();
         if (set) this.setStory({ ...this.story, ...set });
         if (then) this[then]();
         else this.resume();

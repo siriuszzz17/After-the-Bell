@@ -94,7 +94,7 @@ function buildForest() {
     { type: 'crate', x: 58, y: 27, interact: 'campCrate' },
   ];
 
-  const spawns = SPAWNS.map(([id, enemy, x, y]) => ({ ...(LOOK[enemy] ?? { type: 'distorted' }), id, enemy, monster: id, x, y, once: true }));
+  const spawns = SPAWNS.map(([id, enemy, x, y]) => ({ ...(LOOK[enemy] ?? { type: 'distorted' }), id, enemy, monster: id, x, y, once: id === 'f6' }));
 
   return createMap({
     outdoor: true,

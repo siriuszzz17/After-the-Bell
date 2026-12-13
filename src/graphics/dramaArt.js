@@ -16,14 +16,14 @@ const once = (key, make) => {
   return cache.get(key);
 };
 // Uma peça do tamanho pedido, pintada na primeira vez.
-const piece = (key, w, h, paint) => once(key, () => {
+export const piece = (key, w, h, paint) => once(key, () => {
   const s = surface(w, h);
   paint(s);
   return s;
 });
 
 // Cola uma peça com a âncora (ax, ay) dela em (x, y). `tone(cor)` recolore; `alpha` mistura.
-function put(f, s, x, y, { scale = 1, ax = 0, ay = 0, flip = false, tone = null, alpha = 1 } = {}) {
+export function put(f, s, x, y, { scale = 1, ax = 0, ay = 0, flip = false, tone = null, alpha = 1 } = {}) {
   const left = x - (flip ? s.w - ax : ax) * scale;
   const top = y - ay * scale;
   for (let py = Math.max(0, Math.floor(top)); py < Math.min(H, top + s.h * scale); py++) {

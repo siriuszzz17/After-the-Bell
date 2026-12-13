@@ -3,6 +3,7 @@ import { CITY_INTERACTIONS } from '../data/chapter4.js';
 import { MAPS } from '../data/maps.js';
 import { VILLAINS } from '../data/villains.js';
 import { covers } from './map.js';
+import { scatter } from './spawns.js';
 import { applySpots } from './spellSpots.js';
 
 // Vilões que já entraram na história e moram neste mapa.
@@ -16,21 +17,24 @@ export function villainObjects(villains, mapId, story) {
 // quando a farm abre (`farmOpen`). Quem já caiu some; a elite nunca volta; os vilões chegam com a história.
 function wildsFor(base, story) {
   const gone = (o) => o.enemy && (!story.farmOpen || story.defeated?.includes(o.id) || (o.once && story.seen.includes(`${o.id}-down`)));
+  const map = scatter('wilds', base, story);
   return {
-    ...base,
+    ...map,
     objects: [
       // os Ecos só se mostram a quem já ouviu o velho
-      ...base.objects.filter((o) => !gone(o) && (o.type !== 'echo-stone' || story.metElder)),
+      ...map.objects.filter((o) => !gone(o) && (o.type !== 'echo-stone' || story.metElder)),
       ...villainObjects(VILLAINS, 'wilds', story).filter((o) => !story.seen.includes(`${o.id}-down`)),
     ],
   };
 }
 
-// A Floresta: sombras derrubadas não voltam, e os sobreviventes já levados à praça saem da mata.
+// A Floresta: a Sentinela não volta (`once`); as outras renascem (logic/spawns.js), e os sobreviventes já levados à praça saem da mata.
 function forestFor(base, story) {
+  const map = scatter('forest', base, story);
+  const gone = (o) => o.enemy && ((o.once && story.seen.includes(`${o.id}-down`)) || story.defeated?.includes(o.id));
   return {
-    ...base,
-    objects: base.objects.filter((o) => !(o.enemy && story.seen.includes(`${o.id}-down`))),
+    ...map,
+    objects: map.objects.filter((o) => !gone(o)),
     npcs: story.ch4Rescued ? [] : base.npcs,
     events: [{ id: 'forest-arrive', type: 'chat', lines: 'FOREST_ARRIVE', when: (s) => s.ch4Med }],
   };
@@ -71,7 +75,8 @@ export function mapFor(mapId, story, affinity = null) {
   if (mapId === 'wilds') return applySpots(mapId, wildsFor(MAPS.wilds, story), story, affinity);
   if (mapId === 'forest') return applySpots(mapId, forestFor(MAPS.forest, story), story, affinity);
   const change = story.riftOpened && AFTERMATH[mapId];
-  const map = taken(withPatrols(change ? change(MAPS[mapId], story) : MAPS[mapId], story), story);
+  const base = scatter(mapId, change ? change(MAPS[mapId], story) : MAPS[mapId], story);
+  const map = taken(withPatrols(base, story), story);
   // Quem não passou da noite não está mais lá.
   const dead = story.survival?.dead;
   return dead?.length ? { ...map, npcs: map.npcs.filter((n) => !dead.includes(n.id)) } : map;

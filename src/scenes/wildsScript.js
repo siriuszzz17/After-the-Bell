@@ -1,3 +1,6 @@
+import { mapFor } from '../logic/world.js';
+import { MAPS } from '../data/maps.js';
+import { isFarm, reborn, RESPAWN_CLEAR, RESPAWN_MS } from '../logic/spawns.js';
 import {
   CORE_UP, DROP_LINES, ELDER_CRYSTAL, ELDER_FIRST, ELDER_LESSONS, ELDER_LOST, ELDER_READY, ELDER_SEND_HOME, elderGoHome, elderIdle,
   elderWaitEcho, elderWaitEnergy, elderWaitQuest, elderWaitItem, ITEM_HINTS, LESSON_CHOICE, LESSON_SWORD, LESSON_SWORD_DONE,
@@ -48,6 +51,40 @@ export const wildsScript = {
     }
     // um aviso só, mesmo que surjam várias no mesmo passo
     if (rose) alert(this, this.sprite);
+  },
+
+  // Sombra de farm derrubada renasce depois de um tempo, em outro canto e fora da vista.
+  startRespawns() {
+    const due = new Map();
+    const base = MAPS[this.mapId];
+    this.time.addEvent({
+      delay: 1000,
+      loop: true,
+      callback: () => {
+        if (this.frozen() || this.chased()) return;
+        const [min, max] = RESPAWN_MS;
+        for (const id of this.story.defeated) {
+          const home = base.objects.find((o) => o.id === id);
+          if (!home || !isFarm(this.mapId, home)) continue;
+          if (!due.has(id)) due.set(id, this.time.now + min + Math.random() * (max - min));
+          if (this.time.now < due.get(id)) continue;
+          const next = reborn(this.story, id);
+          const spot = mapFor(this.mapId, next, this.registry.get('core')?.affinity).objects.find((o) => o.id === id);
+          if (!spot) continue;
+          // caiu perto do herói: sorteia outro canto no próximo segundo
+          if (Math.max(Math.abs(spot.x - this.player.x), Math.abs(spot.y - this.player.y)) < RESPAWN_CLEAR) {
+            this.registry.set('story', { ...this.story, lives: next.lives });
+            continue;
+          }
+          due.delete(id);
+          this.engaged.delete(id);
+          this.spared.delete(id);
+          this.shown.delete(id);
+          this.setStory(next);
+          this.addMonster(spot).setAlpha(0);
+        }
+      },
+    });
   },
 
   // Uma sombra percebeu o jogador? Devolve true se a batalha começou.

@@ -1,4 +1,4 @@
-import { CORE_STAGES, ITEM_NAMES, REFINEMENTS } from '../systems/CoreSystem.js';
+import { CORE_STAGES, ITEM_NAMES, planOf } from '../systems/CoreSystem.js';
 import { SIDE_QUESTS, SIDE_QUESTS_FOR } from '../data/sideQuests.js';
 // As missões de história que o refino exige, além de energia e itens.
 export const ECHOES = ['eco-1', 'eco-2', 'eco-3'];
@@ -41,9 +41,9 @@ export function questsMissing(story, core) {
 // A próxima lição do velho, ou null se o núcleo não está em treino.
 export const nextLesson = (story, core) => (core.stage === 'corrompido' ? (LESSONS.find((id) => !questDone(story, id)) ?? null) : null);
 
-// Tudo o que o próximo refino pede, cumprido ou não, para a mesa do refino. null no Supremo.
+// Tudo o que o próximo refino pede, cumprido ou não, para a mesa do refino. null quando não há próximo refino.
 export function refinementPlan(story, core) {
-  const plan = REFINEMENTS[core.stage];
+  const plan = planOf(core);
   if (!plan) return null;
   const needs = (REQUIRED[core.stage] ?? []).map((id) => ({
     label: ECHOES.includes(id) ? `Eco da Fenda ${ECHOES.indexOf(id) + 1}` : questLabel(story, id),

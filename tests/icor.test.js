@@ -6,7 +6,7 @@ import { awakenCore, REFINEMENTS } from '../src/systems/CoreSystem.js';
 
 const core = (stage, energy = 0) => ({ ...awakenCore(energy), stage });
 
-describe('Ícor sem farm', () => {
+describe('Ícor contado', () => {
   it('lugares mais fundos rendem mais por sombra', () => {
     expect(tierOf('street')).toBe(1);
     expect(tierOf('wilds')).toBeGreaterThan(1);
@@ -28,8 +28,8 @@ describe('Ícor sem farm', () => {
 
   it('cada chefe de sino paga uma parte do refino, não ele todo', () => {
     for (const id of ['enfermeira', 'condutor', 'afogada', 'sineiro']) {
-      expect(BOSS_ICOR[id]).toBeGreaterThanOrEqual(500);
-      expect(BOSS_ICOR[id]).toBeLessThan(REFINEMENTS.neutro.energy / 4 + 1);
+      expect(BOSS_ICOR[id]).toBeGreaterThanOrEqual(150);
+      expect(BOSS_ICOR[id]).toBeLessThan(REFINEMENTS.neutro.energy / 20);
     }
   });
 });

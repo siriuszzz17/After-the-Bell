@@ -140,7 +140,6 @@ const once = (key, make) => {
 };
 
 const SLEEVES = { uniforme: MATERIALS.white, puro: MATERIALS.black };
-const NAIL = { ramp: [0x7a4240, 0xb0705c, 0xd8a090, 0xecbcae, 0xfbded4], rim: 0xfbded4, tex: () => 0 };
 
 // Pele do herói: clara, com sombra rosada.
 const SKIN = { ramp: [0x4a232c, 0x7a4240, 0xb0705c, 0xd59a80, 0xefc0a2, 0xfddfc6], rim: 0xc9a0d8, tex: (x, y, seed) => (vnoise(x / 7, y / 7, seed) - 0.5) * 0.09 };
@@ -178,55 +177,53 @@ function shade(s, shape, steps) {
   }
 }
 
-// Mão em concha, em primeira pessoa (a direita é o espelho): a palma por baixo da esfera, o polegar
-// subindo por fora e os dedos juntos, fechando o berço. Poucas peças grandes, pele lisa.
+// Mãos abertas em concha, em primeira pessoa (a direita é o espelho): palmas para cima, os quatro dedos
+// juntos por baixo da esfera e o polegar aberto por fora.
 const PALM_SKIN = { ...SKIN, tex: () => 0 };
-// do dedo mais ao fundo (indicador) ao mais perto de quem olha (mindinho)
+const WRIST = [80, 226];
+const AXIS = [0.5, -0.866]; // do pulso para as pontas
+// Coordenadas da mão: `u` segue o eixo, `v` vai para o lado do polegar.
+const onHand = (u, v) => [WRIST[0] + AXIS[0] * u + AXIS[1] * v, WRIST[1] + AXIS[1] * u - AXIS[0] * v];
+// do indicador (junto do polegar) ao mindinho: onde nasce, comprimento, abertura e grossura
 const FINGERS = [
-  { pts: [[88, 170], [120, 173], [142, 164], [152, 148]], radii: [10, 8.5, 7, 6] },
-  { pts: [[84, 182], [116, 189], [141, 183], [155, 169]], radii: [10.5, 9, 7.5, 6] },
-  { pts: [[78, 194], [108, 204], [135, 201], [151, 190]], radii: [10.5, 9, 7.5, 6] },
-  { pts: [[72, 204], [97, 217], [121, 218], [139, 210]], radii: [9, 8, 6.5, 5.5] },
+  { v: 21, u: 57, length: 45, spread: 4, r: 8.2 },
+  { v: 7, u: 61, length: 51, spread: 1, r: 8.4 },
+  { v: -7, u: 59, length: 47, spread: -2, r: 8 },
+  { v: -20, u: 53, length: 36, spread: -5, r: 7 },
 ];
-const THUMB = { pts: [[74, 176], [83, 144], [92, 119], [108, 103]], radii: [17, 13, 10.5, 8] };
-const HEEL = [[46, 196], [56, 172], [76, 160], [96, 164], [104, 180], [96, 204], [74, 216], [56, 214]];
+const PALM = [[-6, 21], [24, 31], [54, 31], [64, 18], [67, 5], [65, -10], [58, -28], [30, -28], [-6, -20]];
+const THUMB = [[14, 17], [30, 39], [47, 47], [66, 47]];
 
-// Um antebraço, uma palma e os cinco dedos, cada um com o próprio contorno.
-// LIFT sobe tudo para a legenda não comer os dedos; o braço continua até a borda.
-const LIFT = 16;
 function paintCupped(side, sleeve) {
   const s = surface(W, H);
-  const m = (pts) => pts.map(([x, y]) => [side < 0 ? x : W - x, y - LIFT]);
-  const at = (x, y) => m([[x, y]])[0];
-  form(s, tube(m([[68, 194], [44, 218]]), [20, 21]), PALM_SKIN, { bevel: 16, seed: 4 });
-  const digit = ({ pts, radii }, seed, lift) => {
-    const p = m(pts);
-    form(s, tube(p, radii), PALM_SKIN, { bevel: radii[0], seed, lift });
-    // a dobra de cada junta: um risco curto
-    for (let j = 1; j <= 2; j++) {
-      const [x, y] = p[j];
-      const [px, py] = p[j - 1];
-      const len = Math.hypot(x - px, y - py);
-      const [nx, ny] = [-(y - py) / len, (x - px) / len];
-      const w = radii[j] * 0.45;
-      line(s, [[x - nx * w, y - ny * w], [x + nx * w, y + ny * w]], SKIN.ramp[2], 1, true);
-    }
-  };
-  // a palma e o polegar primeiro; os dedos por cima, do fundo para a frente
-  form(s, poly(m(HEEL)), PALM_SKIN, { bevel: 18, seed: 5, lift: 0.02 });
-  digit(THUMB, 30, 0.06);
-  form(s, ellipse(...at(74, 184), 17, 22, side < 0 ? 0.5 : -0.5), PALM_SKIN, { bevel: 16, seed: 7, lift: 0.05, outline: false, shadow: false });
-  FINGERS.forEach((f, i) => digit(f, 20 + i, 0.07 - i * 0.02));
-  // unha só no polegar: é o único virado para quem olha
-  const [tx, ty] = at(106, 104.5);
-  form(s, ellipse(tx, ty, 6.5, 4, side < 0 ? -0.75 : Math.PI + 0.75), NAIL, { bevel: 3, shadow: false, outline: false });
-  dot(s, tx - 1, ty - 1, NAIL.ramp[4]);
+  const m = (pts) => pts.map(([x, y]) => [side < 0 ? x : W - x, y]);
+  const h = (pts) => m(pts.map(([u, v]) => onHand(u, v)));
+  // risco curto atravessando um dedo
+  const crease = (u, v, half) => line(s, h([[u - 0.8, v - half], [u, v], [u - 0.8, v + half]]), SKIN.ramp[2], 1, true);
+  form(s, tube(m([[84, 220], [50, 262]]), [21, 26]), PALM_SKIN, { bevel: 16, seed: 4 });
+  FINGERS.forEach(({ v, u, length, spread, r }, i) => {
+    const at = (k) => [u + length * k, v + spread * k];
+    form(s, tube(h([at(-0.2), at(0.45), at(0.74), at(1)]), [r, r * 0.93, r * 0.86, r * 0.74]), PALM_SKIN, { bevel: r, seed: 20 + i, lift: 0.04 });
+  });
+  form(s, tube(h(THUMB), [15, 11.5, 9.5, 7.2]), PALM_SKIN, { bevel: 11, seed: 30, lift: 0.04 });
+  // a palma cobre a raiz dos dedos; o contorno dela vira a dobra de onde eles saem
+  form(s, poly(h(PALM)), PALM_SKIN, { bevel: 17, seed: 5, lift: 0.03 });
+  // o monte do polegar e o do mindinho: volume sem contorno
+  shade(s, tube(h([[8, 14], [32, 23]]), [11, 8]), 1);
+  // as linhas da palma
+  for (const pts of [[[52, -25], [46, -6], [50, 14]], [[42, -22], [36, 0], [35, 24]], [[6, -2], [24, 6], [34, 24]]]) {
+    line(s, h(pts), SKIN.ramp[2], 1, true);
+  }
+  for (const { v, u, length, spread, r } of FINGERS) {
+    for (const k of [0.45, 0.74]) crease(u + length * k, v + spread * k, r * 0.55);
+  }
+  crease(47, 47, 6);
 
   // manga e punho da camisa, atravessado no pulso
-  form(s, tube(m([[-30, 296], [16, 244], [42, 222]]), [40, 30, 24]), SLEEVES[sleeve], { bevel: 17, seed: 3 });
-  form(s, tube(m([[28, 200], [66, 238]]), [8, 8]), SLEEVES[sleeve], { bevel: 7, seed: 6, lift: 0.1 });
-  line(s, m([[27, 205], [61, 239]]), SLEEVES[sleeve].ramp[1], 1, true);
-  form(s, ellipse(...at(52, 224), 3, 3), SLEEVES[sleeve], { bevel: 2, seed: 8, lift: 0.2 });
+  form(s, tube(m([[2, 300], [48, 262], [70, 240]]), [40, 31, 26]), SLEEVES[sleeve], { bevel: 17, seed: 3 });
+  form(s, tube(h([[-3, -27], [-3, 27]]), [8, 8]), SLEEVES[sleeve], { bevel: 7, seed: 6, lift: 0.1 });
+  line(s, h([[-7, -26], [-7, 26]]), SLEEVES[sleeve].ramp[1], 1, true);
+  form(s, ellipse(...h([[-3, 14]])[0], 3, 3), SLEEVES[sleeve], { bevel: 2, seed: 8, lift: 0.2 });
   return s;
 }
 

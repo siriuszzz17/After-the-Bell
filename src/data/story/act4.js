@@ -15,8 +15,8 @@ export const JULIA = [
 export const RENAN_FALL = [
   quadro('renan-lamp', 'A enfermaria à noite. Sininhos lá fora. Lanternas entram pela porta.', { sound: 'whispers' }),
   quadro('renan-lamp', 'Uma lanterna para no seu rosto. A sua bate no rosto de quem segura a outra.'),
-  fala('renan-lamp', 'Narração', 'É o seu pai. Onze anos em um segundo.', { sound: 'heartbeat' }),
-  quadro('renan-bell', 'Nesse segundo, Renan avança até a maca de Marta. "Quem não acorda vai pra fora."'),
+  fala('renan-faces', 'Narração', 'É o seu pai. Onze anos em um segundo.', { sound: 'heartbeat' }),
+  quadro('renan-advance', 'Nesse segundo, Renan avança até a maca de Marta. "Quem não acorda vai pra fora."'),
   quadro('renan-bell', 'Você se vira. Um sininho de mão cai e rola até parar na bota de Cláudio.', { sound: 'glassShatter' }),
   fala('renan-bell', 'Renan', 'Pai? Eu fiz certo, né?'),
   fala('renan-bell', 'Cláudio', 'Fez. Fez, sim.'),
@@ -85,6 +85,7 @@ export const ACT4 = [
         narra('Os Vigias vão embora com a lista. No portão, um homem do grupo demora a olhar para você e não diz nada.'),
       )),
       say(
+        narra('Mais tarde, em casa, a sua mãe abre os olhos por um instante.'),
         mae('{preocupado}Biel... a moça do sino falava os nomes da rua toda. A rua toda.'),
         eu('{preocupado}Que moça, mãe?'),
         narra('Ela já dormiu de novo.'),

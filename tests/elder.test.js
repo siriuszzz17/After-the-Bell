@@ -31,18 +31,18 @@ describe('the old man', () => {
     const farm = { homeward: true, farmOpen: true };
     expect(elderStep(story(farm), core('neutro', 10))).toBe('waitQuest');
     expect(elderStep(story({ ...farm, kills: done.kills, seen: done.seen }), core('neutro', 10))).toBe('waitEnergy');
-    const rich = addItem(core('neutro', 3000), 'cristal-ciano');
-    expect(elderStep(story({ ...farm, ...done }), core('neutro', 3000))).toBe('waitItem');
+    const rich = addItem(core('neutro', 5000), 'cristal-ciano');
+    expect(elderStep(story({ ...farm, ...done }), core('neutro', 5000))).toBe('waitItem');
     expect(elderStep(story({ ...farm, ...done, seen: [...done.seen, 'elder-crystal'] }), rich)).toBe('ritual');
   });
 
   it('reacts once to the crystal from the school roof, before anything else', () => {
-    const rich = addItem(core('neutro', 3000), 'cristal-ciano');
+    const rich = addItem(core('neutro', 5000), 'cristal-ciano');
     const done = { kills: { 'sombra-fraca': 99, 'sombra-densa': 99, 'sombra-ancestral': 1 }, seen: ['recado-orlando', 'recado-bia', 'recado-helena'] };
     const farm = { homeward: true, farmOpen: true, kills: done.kills, seen: done.seen };
     expect(elderStep(story(farm), rich)).toBe('crystal');
     expect(elderStep(story({ ...farm, seen: [...done.seen, 'elder-crystal'] }), rich)).toBe('ritual');
-    expect(elderStep(story(farm), core('neutro', 3000))).toBe('waitItem');
+    expect(elderStep(story(farm), core('neutro', 5000))).toBe('waitItem');
   });
 
   it('has nothing left for the last class', () => {

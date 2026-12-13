@@ -21,8 +21,8 @@ describe('cheats de teste', () => {
   it('cumpre as missões do refino da classe atual, para o velho liberar o ritual', () => {
     const story = { ...skipToFarm(createStoryState()), metElder: true };
     const done = finishQuests(story, core('neutro'));
-    expect(elderStep(done, giveEnergy(giveAllItems(core('neutro')), 3000))).toBe('crystal');
-    expect(elderStep({ ...done, seen: [...done.seen, 'elder-crystal'] }, giveEnergy(giveAllItems(core('neutro')), 3000))).toBe('ritual');
+    expect(elderStep(done, giveEnergy(giveAllItems(core('neutro')), 5000))).toBe('crystal');
+    expect(elderStep({ ...done, seen: [...done.seen, 'elder-crystal'] }, giveEnergy(giveAllItems(core('neutro')), 5000))).toBe('ritual');
     expect(finishQuests(createStoryState(), core('quebrado')).seen).toEqual(expect.arrayContaining(['eco-1', 'eco-2', 'eco-3']));
   });
 

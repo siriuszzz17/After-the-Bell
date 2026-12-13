@@ -53,14 +53,14 @@ describe('the core inventory', () => {
   });
 
   it('shows energy and items needed from the neutral core on', () => {
-    const rich = addItem(core('neutro', 4000), 'cristal-ciano');
+    const rich = addItem(core('neutro', 6000), 'cristal-ciano');
     const view = inventoryView(story({ metElder: true, kills: { 'sombra-fraca': 12, 'sombra-densa': 4 }, seen: ['recado-orlando'] }), rich);
     expect(view.free).toBe(false);
     expect(view.requirements).toEqual([
       { label: 'Caçar Sombras Errantes 10/10', done: true },
       { label: 'Caçar Sombras Densas 4/4', done: true },
       { label: 'O recado do Orlando', done: true },
-      { label: 'Ícor 4000/3000', done: true },
+      { label: 'Ícor 6000/5000', done: true },
       { label: 'Cristal Ciano', done: true },
     ]);
     expect(view.items).toEqual([{ id: 'cristal-ciano', name: 'Cristal Ciano', count: 1 }]);

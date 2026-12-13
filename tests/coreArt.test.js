@@ -44,7 +44,7 @@ describe('o que falta para refinar', () => {
   it('mostra Ícor e item do Neutro em diante', () => {
     const core = { ...createCore(), stage: 'neutro', rawEnergy: 100 };
     const labels = refinementPlan(createStoryState(), core).needs.map((n) => n.label).join(' ');
-    expect(labels).toContain('100/3000');
+    expect(labels).toContain('100/5000');
     expect(labels).toContain('Cristal Ciano');
   });
   it('não há próximo depois do Supremo', () => {

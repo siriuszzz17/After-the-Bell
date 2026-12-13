@@ -69,12 +69,13 @@ const STYLE = `
 .tune label span { width: 82px; text-align: left; }
 .tune input { flex: 1; accent-color: #f2c14e; height: 28px; }
 .touch .tune button { margin: 6px 4px 0; padding: 6px 14px; min-height: 36px; }
-.rotate { display: none; position: fixed; inset: 0; z-index: 20; background: #17101a; color: #fff6e0; text-align: center;
+.rotate { display: none; position: fixed; inset: 0; z-index: 60; background: #17101a; color: #fff6e0; text-align: center;
   font: 30px/1.3 'VT323', monospace; align-items: center; justify-content: center; flex-direction: column; gap: 18px; padding: 24px; }
 .rotate .phone { width: 54px; height: 88px; border: 4px solid #c9a24a; border-radius: 10px; animation: turn 2.4s ease-in-out infinite; }
 @keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
 @media (prefers-reduced-motion: reduce) { .rotate .phone { animation: none; transform: rotate(-90deg); } }
-@media (orientation: portrait) { .rotate { display: flex; } .touch { display: none; } }
+.rotate.on { display: flex; }
+.touch.hide { display: none; }
 `;
 
 function place() {
@@ -86,6 +87,37 @@ function place() {
     el.style.opacity = opacity;
     el.style.setProperty('--k', size);
   }
+}
+
+// Celular na vertical: a tela de "gire o celular" cobre tudo, o jogo para de desenhar e volta
+// na horizontal sem recarregar. O tamanho do canvas é refeito depois que a rotação assenta
+// (o navegador manda eventos de tamanho em sequência, e o primeiro costuma estar errado).
+const isPortrait = () => window.innerHeight > window.innerWidth;
+
+function orientationGate(game, rotate) {
+  let asleep = false;
+  const sync = () => {
+    const wait = isPortrait();
+    rotate.classList.toggle('on', wait);
+    root.classList.toggle('hide', wait);
+    if (wait && !asleep) {
+      game.loop.sleep();
+      asleep = true;
+    } else if (!wait && asleep) {
+      game.loop.wake(true);
+      asleep = false;
+    }
+    game.scale.refresh();
+  };
+  const settle = () => {
+    sync();
+    setTimeout(sync, 150);
+    setTimeout(sync, 450);
+  };
+  for (const type of ['resize', 'orientationchange']) window.addEventListener(type, settle);
+  window.visualViewport?.addEventListener('resize', settle);
+  screen.orientation?.addEventListener?.('change', settle);
+  game.events.once('ready', sync);
 }
 
 // Desenha o controle só em aparelhos de toque. Em computador não aparece nada.
@@ -112,6 +144,7 @@ export function mountTouchControls(game) {
   rotate.innerHTML = '<div class="phone"></div><div>Gire o celular para jogar</div>';
   document.body.append(rotate);
   place();
+  orientationGate(game, rotate);
 
   // Primeiro toque: tela cheia e trava na horizontal, onde o navegador deixar.
   const goLandscape = () => {

@@ -28,6 +28,7 @@ import { sagaScript } from './sagaScript.js';
 import { shelterScript } from './shelterScript.js';
 import { worldScript } from './worldScript.js';
 import { beatScript } from './beatScript.js';
+import { storyActors } from './storyActors.js';
 import { pendingBeat } from '../logic/beats.js';
 import { stoneFx } from './stoneFx.js';
 import { residentsFx } from './residentsFx.js';
@@ -57,6 +58,8 @@ export class MapScene extends Phaser.Scene {
 
   create({ mapId, x, y, facing, waking = false, said = null }) {
     this.mapId = mapId;
+    // cada entrada no mapa sorteia de novo onde as sombras estão
+    this.registry.set('story', { ...this.story, roam: Math.floor(Math.random() * 1e9) });
     this.map = mapFor(mapId, this.story, this.registry.get('core')?.affinity);
     this.player = { ...createPlayer(x, y), facing };
     this.ui = this.scene.get('ui');
@@ -89,6 +92,7 @@ export class MapScene extends Phaser.Scene {
     this.hideShadows(); // toda sombra fica escondida até se montar diante do herói
     this.drawPrompt();
     this.setupSkirmish();
+    this.startRespawns();
     this.frameCamera();
     this.followLight = applyMood(this, this.mapId, this.story);
     // Na fuga e depois do reencontro, Zack e Emy seguem o herói (na torre, esperam lá embaixo).
@@ -662,4 +666,4 @@ export class MapScene extends Phaser.Scene {
   }
 }
 
-Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript, stoneFx, residentsFx, worldScript, beatScript);
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript, stoneFx, residentsFx, worldScript, beatScript, storyActors);

@@ -37,6 +37,15 @@ export const CHARACTERS = {
   lia: { hair: '#3a2a22', shirt: '#e6b94a', trim: '#f2e3c6', pants: '#4f7d9a', shoes: '#c65f5f', pony: true, freckles: true },
   caio: { hair: '#2f2a22', shirt: '#d9684a', trim: '#f1f0ea', pants: '#51607a', shoes: '#e9ecef', shaggy: true, freckles: true },
   alvaro: { hair: '#9a9aa4', shirt: '#8a4a3a', trim: '#c9a14a', pants: '#4a4150', shoes: '#2a1c24', skin: '#d6ad88', beard: true, overalls: true },
+  // Os Vigias e quem só aparece quando a história chama
+  vera: { hair: '#4a3a36', shirt: '#2f3a5a', trim: '#c9a14a', pants: '#232838', shoes: '#14101c', skin: '#d9a57e', pony: true, coat: true, eyes: '#2a2420' },
+  renan: { hair: '#2a2018', shirt: '#5a6a3a', trim: '#e2d9b8', pants: '#33302a', shoes: '#1c1410', shaggy: true },
+  claudio: { hair: '#5a5560', shirt: '#4a4436', trim: '#c9a14a', pants: '#2c2a32', shoes: '#1c1410', skin: '#d6ad88', beard: true, coat: true },
+  cida: { hair: '#b8b4bc', shirt: '#8a5a7a', trim: '#f2e3c6', pants: '#4f4a66', shoes: '#33232b', long: true, apron: true, skin: '#e0b894' },
+  jonas: { hair: '#1f1a24', shirt: '#4f7d9a', trim: '#f2e3c6', pants: '#4a4150', shoes: '#2a1c24', skin: '#b98660' },
+  alcides: { hair: '#8d8a94', shirt: '#7a6a52', trim: '#e9ecef', pants: '#3d3a4f', shoes: '#33232b', glasses: true },
+  rute: { hair: '#8a3a2a', shirt: '#6a4a8a', trim: '#f2e3c6', pants: '#33324a', shoes: '#33232b', long: true, headphones: true },
+  menino: { hair: '#17131d', shirt: '#f1f0ea', trim: '#2f4a7d', pants: '#2f4a7d', shoes: '#33232b', shaggy: true, skin: '#cfc4c4' },
   // Nobilis: casaco longo de vinho e ouro, cabelo preto comprido, pele muito pálida. Elegante, e é isso que assusta.
   nobilis: { hair: '#14101c', shirt: '#4a1f3d', trim: '#d4a84a', pants: '#171220', shoes: '#0d0a12', skin: '#e9dcd8', long: true, coat: true, scarf: true, eyes: '#c4a24a', mask: true },
 };

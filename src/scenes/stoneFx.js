@@ -1,4 +1,5 @@
 // A pedra da praça viva: pulsa sozinha, acende quando o herói chega perto e termina de sair do chão. Métodos do MapScene.
+import { speakersOf } from './storyActors.js';
 import { TALKS } from '../data/dialogues.js';
 import { STONE_H, STONE_SHOWN } from '../graphics/stoneArt.js';
 import { STONE_FULL } from '../logic/stone.js';
@@ -54,8 +55,10 @@ export const stoneFx = {
     };
     const talk = () => {
       const back = this.gatherNpcs(gather, spots);
-      this.time.delayedCall(back ? 900 : 200, () => this.say(TALKS[lines], () => {
+      const wait = this.stageActors(speakersOf(TALKS[lines]).filter((n) => !gather.includes(n)));
+      this.time.delayedCall(Math.max(wait + 150, back ? 900 : 200), () => this.say(TALKS[lines], () => {
         back?.();
+        this.dismissActors();
         this.resume();
       }));
     };

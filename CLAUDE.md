@@ -76,9 +76,12 @@ Todo o texto do jogo é em português do Brasil.
 - **Finais** (`logic/endings.js`): chamada de nomes antes da escolha; `manha`, `selar`, `abrir`, `lacos`, `vigia`, e os forçados `velho` e `cozinha`.
 - Quadros das cenas novas em `graphics/storyArt.js`. Atalhos: `vigias`, `marta`, `vazio`, `vila`.
 
+- **Ninguém fala de longe:** quem tem fala numa cena vem a pé até o herói e vai embora no fim (`scenes/storyActors.js`, `logic/stage.js`, `tests/stage.test.js`). Personagem novo com fala precisa de entrada em `CHARACTERS`, `BUSTS` e `BUST_OF`.
+- Quadros do Ato 4 ficam em `graphics/vigiaArt.js` (peças esculpidas; o sininho cai, quica e rola em curva: `bellAt`).
+
 ## Mundo grande (branch `mundo-grande`, aguarda teste)
 
-- **Ícor sem farm** (`logic/icor.js`): `TIER` por mapa (cidade 1 a Catedral 3) multiplica o que cada sombra rende; missões, chefes (`BOSS_ICOR`) e Ecos Perdidos pagam Ícor sem o desconto da eficiência (`grant`). Refino pela classe atual: Corrompido 1200, Neutro 3000, Energizado 6000, Puro 15000.
+- **Ícor sem farm** (`logic/icor.js`): `TIER` por mapa (cidade 1 a Catedral 3) multiplica o que cada sombra rende; missões, chefes (`BOSS_ICOR`) e Ecos Perdidos pagam Ícor sem o desconto da eficiência (`grant`). Refino pela classe atual: Corrompido 2000, Neutro 5000; Puro trancado.
 - **Masmorras** (`logic/dungeon.js` gera por semente, sempre conexo; `data/dungeons.js` monta): cada sino tem três alas (`hospital`, `hospital-2`, `hospital-3`): três fios vermelhos (memórias), o guardião da Ala 2 tranca a descida, o selo da Ala 3 só abre com as três memórias e o chefe fala antes. Passagens: objeto `passage` ligado por `linkPassages` em `data/maps.js`; porta com `need(story)`/`hint` também vale.
 - **Ambientação das áreas fundas** (`graphics/regionDetail.js`: versões do chão, coisas caídas, enfeites de parede, peças grandes e o que boia; `graphics/regionLayers.js` monta o mapa; `MapScene.drawRegion` assa tudo numa textura só; `tests/regionDetail.test.js`). Tema novo precisa de entrada em `DETAIL` e `WASH`.
 - **Sair de uma área funda:** `Esc` → "Voltar aos Campos" ou "Voltar à praça" (`logic/dungeonExit.js`), de qualquer andar.
@@ -300,12 +303,12 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 - **As sombras do tutorial (a da escola e o guardião) não dão energia** (`energy: 0` em `data/aftermath.js`): só despertam o núcleo e caem.
 
 - O núcleo nasce **Quebrado** (primeiro monstro da escola) e só sobe de classe pelo **refino**, feito com o velho.
-- **Só o primeiro refino é grátis** (`REFINEMENTS[...].free`). Fechadas as três lições, o velho manda o herói para casa ainda Corrompido (`sendHome`); o Neutro vem depois da farm (1200 de Ícor e a caçada `cacada-primeira`). Refinos: 1200, 3000 e 15000 (o Puro não se refina: só o cativeiro dá, e com ele o cabelo branco); chefes, missões, Ecos Perdidos e `TIER` pagam pouco de propósito (`tests/ritmo.test.js`).
+- **Só o primeiro refino é grátis** (`REFINEMENTS[...].free`). Fechadas as três lições, o velho manda o herói para casa ainda Corrompido (`sendHome`); o Neutro vem depois da farm (2000 de Ícor e a caçada `cacada-primeira`). Refinos: 2000 (Neutro) e 5000 (Energizado); o ritual consome todo o Ícor (só o grátis preserva). O Puro só vem no cativeiro e o **Supremo está trancado** (`locked` em `REFINEMENTS.puro`) até o fim do jogo, que o autor ainda vai escrever. Nobilis não é o vilão final. Chefes, missões e Ecos Perdidos pagam pouco de propósito (`tests/ritmo.test.js`).
 - **Afinidade:** escolhida uma vez, na lição 1 do Corrompido (`AffinityScene`): `sombras`, `luz`, `chamas`, `gelo`, `relampago`, `vento`.
   Cada uma dá um **poder** na batalha (`data/powers.js`, ação "Poder"; gasta foco, Defender devolve). `CONTROL` por classe
   (`controlOf`) dosa o dano e a duração dos efeitos; `maxFocusOf` sobe com a classe.
 - O núcleo aproveita só uma fração de cada sombra (`EFFICIENCY`: 1, .8, .6, .45, .3, .2): quanto mais refinado, mais difícil.
-- `REFINEMENTS` (pela classe atual): Ícor exigido (0, 1200, 3000, sem refino no Energizado, 15000) e, do Neutro em diante, um item de história
+- `REFINEMENTS` (pela classe atual): Ícor exigido (0, 2000, 5000, sem refino no Energizado; Puro trancado) e, do Neutro em diante, um item de história
   (Cristal Ciano, Essência Branca, Coração Supremo). O **Selo Cinza** (Sombra Ancestral) ficou sem uso por ora.
 - O primeiro refino exige as **três missões dos Ecos** (`src/logic/quests.js`), agora sem guardas; o segundo exige as **três lições** (`LESSONS`).
   `logic/elderFlow.js` (`elderStep`) decide o que o velho faz; `wildsScript.elder` executa.
@@ -401,3 +404,7 @@ Rostos: `neutro`, `sorriso`, `feliz`, `triste`, `choro`, `preocupado`, `medo`, `
 ## Terreno dos Campos
 
 `graphics/wildsArt.js` (trilha, corrupção, casa do velho, pedra, fenda, Eco, Arco do Sino). Os tiles `d` e `c` não têm imagem própria: a grama vai por baixo e `MapScene.drawTerrain` pinta o contorno suave em blocos de 8x8 (`logic/terrain.js`), em todo mapa que usar esses tiles.
+
+## Farm de sombras
+
+`logic/spawns.js` (puro, `tests/spawns.test.js`): sombra comum (patrulhas, Campos, Floresta, alas) nasce num tile sorteado perto da casa dela (`ROAM_RADIUS`), nunca em obstáculo, sob copa/telhado ou perto de porta. Sorteia de novo a cada entrada no mapa (`story.roam`); derrubada, renasce em 30-60 s fora da vista (`wildsScript.startRespawns`, `story.lives`). Quem é `once` (elite, guardião, Sentinela, vilão) não muda nem volta.

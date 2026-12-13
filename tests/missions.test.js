@@ -74,12 +74,13 @@ describe('missões do mural', () => {
 });
 
 describe('o núcleo sobe pelo que se faz', () => {
-  it('missões, chefes, guardiões e Ecos dão Ícor de sobra para o Energizado sem farm', () => {
+  it('missões, chefes, guardiões e Ecos ajudam, mas sozinhos não dão o Energizado', () => {
     const missions = Object.values(MISSIONS).filter((m) => !m.late).reduce((s, m) => s + m.reward.icor, 0);
     const bosses = BOSS_ICOR.enfermeira + BOSS_ICOR.condutor;
     const guardians = ['hospital', 'metro', 'glass', 'ruins'].reduce((s, id) => s + BOSS_ICOR[`guardiao-${id}`], 0);
     const echoes = Object.values(MAPS).flatMap((m) => m.objects).filter((o) => o.interact === 'lostEcho').length * LOST_ECHO_ICOR;
-    // do zero até o Energizado: 2000 + 6000
-    expect(missions + bosses + guardians + echoes).toBeGreaterThanOrEqual(8000 * 0.7);
+    // do zero até o Energizado: 2000 + 5000; o resto vem das sombras
+    expect(missions + bosses + guardians + echoes).toBeLessThan(7000 * 0.6);
+    expect(missions + bosses + guardians + echoes).toBeGreaterThan(7000 * 0.2);
   });
 });

@@ -19,19 +19,28 @@ function disc(f, cx, cy, r, color, alpha = 1) {
 }
 
 // ---------- canalização ----------
-// A mão que alcança: aberta para pegar, fechada em volta do pedaço. O pulso vai para baixo.
+// A mão que alcança, vista pelas costas: aberta para pegar, fechada em volta do pedaço. O pulso vai para baixo.
+const OPEN_HAND = {
+  fingers: [[[20, 37], [17, 24], [15, 14]], [[27, 35], [26, 20], [25, 8]], [[34, 36], [35, 21], [36, 11]], [[40, 39], [43, 28], [45, 20]]],
+  thumb: [[22, 49], [12, 41], [7, 30]],
+};
+// fechada: os dedos dobrados mostram os nós, e o polegar atravessa por cima
+const CLOSED_HAND = {
+  fingers: [[[20, 37], [19, 27], [20, 33]], [[27, 36], [27, 25], [27, 32]], [[34, 36], [34, 26], [34, 33]], [[40, 39], [41, 31], [40, 36]]],
+  thumb: [[20, 50], [15, 40], [26, 36]],
+};
 const reachHand = (closed, sleeve) =>
   once(`reach${closed}${sleeve}`, () => {
     const s = surface(56, 72);
-    const fingers = closed
-      ? [[[20, 30], [18, 20], [23, 18]], [[27, 28], [27, 17], [30, 18]], [[34, 29], [36, 19], [35, 22]], [[40, 32], [43, 24], [40, 26]]]
-      : [[[20, 30], [13, 17], [11, 7]], [[26, 28], [24, 13], [24, 2]], [[33, 28], [35, 14], [37, 4]], [[40, 31], [45, 21], [50, 13]]];
-    const thumb = closed ? [[19, 40], [11, 32], [19, 25]] : [[20, 40], [9, 33], [3, 24]];
-    form(s, tube([[29, 42], [30, 56]], [10, 9]), HAND_SKIN, { bevel: 7, seed: 2 });
-    fingers.forEach((pts, i) => form(s, tube(pts, [4.6, 3.8, 3]), HAND_SKIN, { bevel: 4, seed: 10 + i }));
-    form(s, ellipse(29, 36, 13, 12), HAND_SKIN, { bevel: 9, seed: 3, outline: false });
-    form(s, tube(thumb, [6, 4.4, 3.4]), HAND_SKIN, { bevel: 5, seed: 4 });
-    form(s, tube([[30, 56], [32, 86]], [12, 15]), sleeve === 'puro' ? MATERIALS.black : MATERIALS.white, { bevel: 9, seed: 6 });
+    const { fingers, thumb } = closed ? CLOSED_HAND : OPEN_HAND;
+    const cloth = sleeve === 'puro' ? MATERIALS.black : MATERIALS.white;
+    form(s, tube([[30, 50], [30, 60]], [10, 10]), HAND_SKIN, { bevel: 7, seed: 2 });
+    fingers.forEach((pts, i) => form(s, tube(pts, i === 3 ? [3.8, 3.4, 2.8] : [4.4, 4, 3.3]), HAND_SKIN, { bevel: 4, seed: 10 + i }));
+    if (!closed) form(s, tube(thumb, [6.5, 4.8, 3.5]), HAND_SKIN, { bevel: 5, seed: 4 });
+    form(s, poly([[17, 36], [24, 33], [34, 33], [43, 38], [41, 51], [37, 57], [23, 57], [18, 48]]), HAND_SKIN, { bevel: 8, seed: 3 });
+    if (closed) form(s, tube(thumb, [6, 4.6, 3.6]), HAND_SKIN, { bevel: 5, seed: 4 });
+    form(s, tube([[30, 60], [32, 86]], [11, 14]), cloth, { bevel: 9, seed: 6 });
+    form(s, tube([[20, 60], [40, 60]], [3.5, 3.5]), cloth, { bevel: 3, seed: 7, lift: 0.1 });
     return s;
   });
 

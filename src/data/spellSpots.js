@@ -31,33 +31,33 @@ export const SPOT_KINDS = {
     open: ['O frio sai da sua mão e a água para. O rio vira caminho.'],
   },
   luz: {
-    art: 'spell-dark', icor: 160, supplies: { medicine: 1 },
+    art: 'spell-dark', icor: 50, supplies: { medicine: 1 },
     hint: 'Um breu parado, que o dia não atravessa. Alguma coisa brilha lá dentro.',
     open: ['A luz entra no breu e ele se desmancha.', 'No chão, um frasco e o resto de um Ícor esquecido.'],
   },
   sombras: {
-    art: 'spell-growth', icor: 320,
+    art: 'spell-growth', icor: 110,
     hint: 'Um nódulo de Ícor, pulsando no chão. Uma sombra conseguiria bebê-lo.',
     open: ['A sua sombra se estica, morde o nódulo e puxa até ele murchar.'],
   },
   chamas: {
-    art: 'spell-bramble', icor: 120, supplies: { food: 2 },
+    art: 'spell-bramble', icor: 40, supplies: { food: 2 },
     hint: 'Espinhos secos, trançados em volta de uma mochila. Fogo daria conta.',
     open: ['Os espinhos estalam e viram cinza.', 'Na mochila, latas amassadas e um pouco de Ícor.'],
   },
   relampago: {
-    art: 'spell-locker', icor: 120, supplies: { scrap: 3 },
+    art: 'spell-locker', icor: 40, supplies: { scrap: 3 },
     hint: 'Um armário de metal com tranca elétrica, sem energia nenhuma.',
     open: ['A faísca salta para a tranca. Ela zumbe, acende e solta.', 'Dentro, peças boas e um pouco de Ícor.'],
   },
   vento: {
-    art: 'spell-leaves', icor: 140, supplies: { food: 1, scrap: 1 },
+    art: 'spell-leaves', icor: 50, supplies: { food: 1, scrap: 1 },
     hint: 'Um monte de cinza e folhas cobre alguma coisa. Um vento forte limparia.',
     open: ['O vento leva a cinza embora.', 'Embaixo, uma sacola que alguém não voltou para buscar.'],
   },
 };
 
-export const STASH = { icor: 220, supplies: { food: 2, medicine: 1 }, open: ['A caixa está seca. Guardaram com cuidado, e não voltaram.'] };
+export const STASH = { icor: 70, supplies: { food: 2, medicine: 1 }, open: ['A caixa está seca. Guardaram com cuidado, e não voltaram.'] };
 
 export const SPOT_INTERACTIONS = {
   ...Object.fromEntries(Object.entries(SPOT_KINDS).map(([affinity, kind]) => [

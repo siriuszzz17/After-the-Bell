@@ -30,13 +30,17 @@ export const EFFICIENCY = { quebrado: 1, corrompido: 0.8, neutro: 0.6, energizad
 // Do Corrompido em diante é preciso energia: das sombras (mais nos lugares fundos), das missões, dos chefes e dos Ecos Perdidos.
 export const REFINEMENTS = {
   quebrado: { energy: 0, free: true, items: {} },
-  corrompido: { energy: 1200, items: {} },
-  neutro: { energy: 3000, items: { 'cristal-ciano': 1 } },
+  corrompido: { energy: 2000, items: {} },
+  neutro: { energy: 5000, items: { 'cristal-ciano': 1 } },
   // o Puro não se refina: só vem no cativeiro (scenes/sagaScript.awakenHero), junto com o cabelo branco
-  puro: { energy: 15000, items: { 'coracao-supremo': 1 } },
+  // `locked`: o Supremo é do fim do fim do jogo, que o autor ainda vai escrever
+  puro: { energy: 15000, items: { 'coracao-supremo': 1 }, locked: true },
 };
 
 export const stageIndex = (core) => CORE_STAGES.indexOf(core.stage);
+
+// O refino que vem depois desta classe, ou null se não há (ou ainda está trancado).
+export const planOf = (core) => (REFINEMENTS[core.stage]?.locked ? null : (REFINEMENTS[core.stage] ?? null));
 
 // O refino desta classe não cobra energia nem item?
 export const isFreeRefinement = (core) => Boolean(REFINEMENTS[core.stage]?.free);
@@ -71,7 +75,7 @@ export function addItem(core, item, count = 1) {
 
 // O que ainda falta para o próximo refino. null quando não há mais classes.
 export function missingForRefinement(core) {
-  const plan = REFINEMENTS[core.stage];
+  const plan = planOf(core);
   if (!plan) return null;
   const items = Object.entries(plan.items)
     .filter(([id, count]) => (core.items[id] ?? 0) < count)
@@ -86,13 +90,13 @@ export function canRefine(core) {
 
 export function refineCore(core) {
   if (!canRefine(core)) return core;
-  const plan = REFINEMENTS[core.stage];
+  const plan = planOf(core);
   const items = { ...core.items };
   for (const [id, count] of Object.entries(plan.items)) {
     items[id] -= count;
     if (items[id] <= 0) delete items[id];
   }
-  return { ...core, stage: CORE_STAGES[stageIndex(core) + 1], rawEnergy: core.rawEnergy - plan.energy, items };
+  return { ...core, stage: CORE_STAGES[stageIndex(core) + 1], rawEnergy: plan.free ? core.rawEnergy : 0, items };
 }
 
 export const stageIndexOf = (stage) => CORE_STAGES.indexOf(stage);

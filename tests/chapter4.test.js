@@ -256,10 +256,12 @@ describe('capítulo 4: Os Dias Contados', () => {
     for (const s of SURVIVORS) expect(seen.has(`${s.x},${s.y}`), s.id).toBe(true);
   });
 
-  it('derruba sombras da Floresta para sempre e leva os sobreviventes à praça', () => {
+  it('sombras da Floresta renascem (só a Sentinela não) e leva os sobreviventes à praça', () => {
     const first = forest.objects.find((o) => o.enemy);
-    const down = { ...late, seen: [`${first.id}-down`] };
+    const down = { ...late, defeated: [first.id] };
     expect(mapFor('forest', down).objects.some((o) => o.id === first.id)).toBe(false);
+    const sentinel = { ...late, seen: ['f6-down'] };
+    expect(mapFor('forest', sentinel).objects.some((o) => o.id === 'f6')).toBe(false);
     expect(mapFor('forest', late).objects.some((o) => o.id === first.id)).toBe(true);
     expect(mapFor('forest', { ...late, ch4Rescued: true }).npcs).toEqual([]);
   });

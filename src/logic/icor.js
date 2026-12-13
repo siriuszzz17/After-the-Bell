@@ -17,10 +17,10 @@ export const grant = (core, amount) => absorbEnergy(core, amount);
 
 // O que cada chefe e guardião paga ao cair.
 export const BOSS_ICOR = {
-  enfermeira: 500, condutor: 550, afogada: 600, sineiro: 700, zack: 400,
-  'guardiao-hospital': 250, 'guardiao-metro': 250, 'guardiao-dam': 300, 'guardiao-drowned': 300,
-  'guardiao-glass': 350, 'guardiao-ruins': 400, 'guardiao-ash': 500, 'guardiao-cathedral': 900,
+  enfermeira: 150, condutor: 170, afogada: 190, sineiro: 220, zack: 120,
+  'guardiao-hospital': 80, 'guardiao-metro': 80, 'guardiao-dam': 90, 'guardiao-drowned': 90,
+  'guardiao-glass': 100, 'guardiao-ruins': 120, 'guardiao-ash': 150, 'guardiao-cathedral': 250,
 };
 
 // Cada Eco Perdido espalhado pelo mundo.
-export const LOST_ECHO_ICOR = 60;
+export const LOST_ECHO_ICOR = 20;
