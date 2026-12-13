@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { paintBell } from '../src/graphics/bellArt.js';
-import { CAPE_FRAMES, paintCape } from '../src/graphics/capeArt.js';
+import { HAIR_FRAMES, HERO, paintHero } from '../src/graphics/heroTitleArt.js';
 import { createSaveSlots, describeSave, restore, SAVE_KEY, snapshot, SLOT_COUNT } from '../src/logic/saveGame.js';
 import { createStoryState } from '../src/logic/StoryState.js';
 import { back, confirm, createMenu, latestSlot, mainItems, move, side } from '../src/logic/titleMenu.js';
+import { titleTextures } from '../src/graphics/titleArt.js';
 import { boltPath } from '../src/logic/storm.js';
 
 const memory = () => {
@@ -113,13 +114,43 @@ describe('slot card', () => {
 });
 
 describe('title art', () => {
-  it('loops the cape without repeating a frame early', () => {
-    const [first, half, again] = [0, CAPE_FRAMES / 2, CAPE_FRAMES].map((f) => paintCape(f).px);
+  it('blows the hair in a loop and closes the eye to blink', () => {
+    const [first, half, again] = [0, HAIR_FRAMES / 2, HAIR_FRAMES].map((f) => paintHero(f).px);
     expect(half).not.toEqual(first);
     expect(again).toEqual(first);
+    expect(paintHero(0, true).px).not.toEqual(first);
+  });
+
+  it('keeps the open eye red and the patch plate over the other one', () => {
+    const { px } = paintHero(0);
+    const near = ([cx, cy], color) => {
+      for (let y = cy - 8; y <= cy + 8; y++) for (let x = cx - 12; x <= cx + 12; x++) if (px[y * HERO.w + x] === color) return true;
+      return false;
+    };
+    expect(near(HERO.eye, 0xd83022)).toBe(true);
+    expect(near(HERO.patch, 0x9c352c)).toBe(true);
   });
 
   it('paints the bell at the logo and icon sizes', () => {
     for (const size of [24, 128]) expect(paintBell(size).px.filter((c) => c >= 0).length).toBeGreaterThan(size * size * 0.2);
+  });
+});
+
+describe('title textures', () => {
+  it('paints every texture of the screen without a missing helper', () => {
+    // um canvas de mentira: qualquer método do contexto serve, o que importa é o código rodar até o fim
+    const ctx = new Proxy({}, {
+      get: (_, name) => (name === 'createImageData' ? (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
+        : name === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}),
+      set: () => true,
+    });
+    const keys = new Set();
+    titleTextures({
+      textures: {
+        exists: (key) => keys.has(key),
+        createCanvas: (key) => (keys.add(key), { getContext: () => ctx, refresh() {} }),
+      },
+    });
+    for (const key of ['title-glow', 'title-bolt-5', 'title-hero-7', 'title-hero-shut-7', 'title-rim', 'title-bell']) expect(keys).toContain(key);
   });
 });

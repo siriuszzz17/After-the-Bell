@@ -13,7 +13,7 @@ Todo o texto do jogo é em português do Brasil.
   como "Energia"; trocar para "Ícor" é uma tarefa futura, em `UIScene.js`, `dialogues.js` e `StoryState.js`.)
 - **Núcleo:** órgão de Ícor no peito de quem acorda. Seis classes, da pior para a melhor: `quebrado` (preto com rachaduras),
   `corrompido` (preto), `neutro` (cinza), `energizado` (ciano com raios pretos), `puro` (branco), `supremo` (roxo escuro com
-  energia branca e preta). No **puro**, o protagonista fica de cabelo branco e olhos vermelhos.
+  energia branca e preta). No **puro**, o protagonista fica de cabelo branco; um olho fica vermelho e o outro inteiramente roxo, que ele passa a cobrir com um tapa-olho (chapa vermelha com dois rebites). O cabelo dele é liso e caído, nunca espetado, e sem veias ou brilho roxo (pedido do autor).
 - **Sombras / Distorcidos:** criaturas que saem da fenda. Cada uma rende de 20 a 40 de Ícor.
 - **O velho ("???"):** mora sozinho numa casa perto da fenda. Metade do rosto e um olho estão tomados por veias roxas. Não tem nome:
   a fenda levou. O que sabe vem de memórias que ela lhe passa. Ensina um pouco a cada refino.
@@ -57,7 +57,7 @@ Todo o texto do jogo é em português do Brasil.
     educado e ameaçador): dá **três luas** e exige o portador do núcleo diante do relógio (`ch4Done`, "Fim do Capítulo 4: O Convidado"). Textos em `data/chapter4.js`, cena em `scenes/chapter4Script.js`.
     **Decisões** (`ChoiceScene`, `chapter4Script.choose`, guardadas em `story.choices`): a insulina (dar um frasco à Lia, escondida no Posto, ou levar os quatro), o cartão preto de Nobilis (mostrar à Dra. Helena ou guardar)
     e o Bolinha (prometer ao Caio ou dizer a verdade). Mudam falas na entrega, na chegada de Nobilis e na praça, onde Marta, Caio, Álvaro e Lia passam a morar depois do resgate.
-    **Situações em vez de só buscar:** a caixa do Mercado esconde uma sombra (`crateAmbush`), Marta e Caio são resgatados derrotando a sombra que os cerca (`guardFight`), Zack e Emy seguem o herói e comentam cada lugar.
+    **Situações em vez de só buscar:** a caixa do Mercado esconde uma sombra (`crateAmbush`), Marta e Caio são resgatados derrotando a sombra que os cerca (`guardFight`), Zack e Emy seguem o herói nos lugares de procura e comentam cada um.
     **Nobilis quer o herói forte:** o núcleo é a "chave" da porta do Salão do Sino, e as sombras da mata são "um presente" para o herói crescer. Fala com a mãe (ela acorda por um instante, `mom-wake`, e tem um fio vermelho igual ao da Vó Nina).
     **Noites** (`logic/moons.js`): depois de Nobilis, seis sombras derrubadas = uma noite; em três ele volta (`nobilis-back`), não luta, aponta o Salão do Sino e fecha a "Parte 1: Antes do Sino" (`nobilisBack`).
     Nobilis ainda não luta; o Salão do Sino, o que ele é e o que a fenda faz com quem dorme são do autor.
@@ -207,7 +207,7 @@ Corrompido, retorno, praça, farm e as classes seguintes), nunca dentro do arco,
 **Salvamento manual:** `Esc` abre o menu de pausa (`PauseScene`: Continuar, Salvar jogo, Som, Voltar ao título); `MapScene.saveNow`. Não abre em conversa ou cena.
 O aviso é o **sino rachado** (`UIScene.saved`), que só toca no salvamento automático de arco novo; com "reduzir movimento" fica parado.
 `TitleScene` (Continuar o save mais recente, Novo jogo em um espaço, Carregar jogo com Apagar; sobrescrever e apagar pedem confirmação; regras em `logic/titleMenu.js`, `tests/title.test.js`). Save ilegível aparece como vazio.
-O palco do título é `scenes/titleStage.js` + `graphics/titleArt.js` (céu, cidade, penhasco), `capeArt.js` (capa em laço), `heroTitleArt.js` e `bellArt.js` (o sino, logo e ícone `sym-sino` 24x24); raios em `logic/storm.js`, sem clarão de tela cheia e desligados com "reduzir movimento".
+O palco do título é `scenes/titleStage.js` (breu, chuva em três camadas, rajadas de vento) + `graphics/heroTitleArt.js` (close do herói desperto com tapa-olho: depois do cabelo branco um olho fica todo roxo e ele passa a cobri-lo), `titleArt.js` e `bellArt.js` (o sino, logo e ícone `sym-sino` 24x24); raios em `logic/storm.js`, sem clarão de tela cheia. Com "reduzir movimento" saem os raios e os balanços; chuva, vento e cabelo continuam (pedido do autor).
 Atalhos `?cena=` não gravam save. Mudou o formato do save? Suba `SAVE_VERSION`.
 Não guarda: progresso no meio de batalha, canalização ou cutscene (volta ao último ponto salvo).
 
@@ -223,7 +223,7 @@ Não guarda: progresso no meio de batalha, canalização ou cutscene (volta ao �
 - **Mapas em resolução cheia** (puro, motor de `sculpt.js`): `graphics/indoorArt.js` (pisos, paredes, móveis, escola, torre, `fallenArt`) e `graphics/outdoorArt.js` (chão, casas, escola, árvores, praça, Avenida); cada chave é `[largura, altura, pintura]` em pixels de tela. `graphics/artKit.js` tem `mat(cor, textura)`, `block`, `glass`, `door`. `graphics/worldTextures.js` pinta tudo uma vez; `graphics/upload.js` vira textura. Objeto novo de mapa precisa de entrada ali (o teste cobra).
 
 - Pixel art rica gerada por código em `src/graphics/` (`TextureGenerator.js` e módulos por tema). Sem imagens externas.
-- **Personagens** (`graphics/charArt.js`, puro e testado em `tests/charArt.test.js`): sprite 32x48 e busto 128x160 montados em camadas com contorno e três tons; o espelho usa o mesmo busto. O herói desperto (Puro) tem cabelo branco em mechas, olho negro e vermelho, veias e casaco negro.
+- **Personagens** (`graphics/charArt.js`, puro e testado em `tests/charArt.test.js`): sprite 32x48 e busto 128x160 montados em camadas com contorno e três tons; o espelho usa o mesmo busto. O herói desperto (Puro) tem cabelo branco liso até o queixo, olho vermelho, tapa-olho e casaco negro.
 - **Arco aprovado** (ainda por implementar): `docs/superpowers/specs/2026-12-12-historia-30h-design.md` (~30h, queda traumática do herói, Zack trai, mortes no Refúgio, fome e remédio por noite). Ele substitui a regra 4 abaixo para esta história.
 - Grade de 16 px ampliada 2x (tile de 32x32 px). Móveis com sombra, personagens com direção de olhar.
 - Fonte VT323, empacotada via npm.
@@ -353,7 +353,7 @@ As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite nã
 
 - Mapas novos em `src/data/chapterMaps.js` (`zackhouse`, `emyhouse`, `square`, `clocktower`); texto e interações em `src/data/chapter.js`;
   cenas em `src/scenes/chapterScript.js`. Portas da rua só abrem com `reunited` e `plazaOpen`. Eventos aceitam `when(story)`, `set` e `then`.
-- Zack e Emy seguem o herói de novo depois do reencontro até `farmOpen` (`MapScene.partyFollows`); esperam fora da torre.
+- Zack e Emy só seguem onde a cena pede (`partyFollows` em `logic/followers.js`): a fuga, as visitas do capítulo 2 (casa, rua, casas deles, praça; esperam fora da torre), os lugares de procura do capítulo 4 e o Salão do Sino.
 - **Vida nos personagens** (`scenes/lifeScript.js`): respiração, piscar (frame `-3` de cada textura), NPCs olham para o herói. Detalhes
   (acessórios, sombras, punhos, sola) em `TextureGenerator.character`. Fora de "reduzir movimento".
 - Os vilões continuam por criar: o homem sem rosto do telhado é só um gancho, sem nome nem regras.

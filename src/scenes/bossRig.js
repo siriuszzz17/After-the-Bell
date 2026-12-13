@@ -15,7 +15,7 @@ export function createBossRig(scene, id, depth) {
   const art = BOSS_ART[id] ?? FOE_ART[id];
   const root = scene.add.container(0, 0).setDepth(depth).setScale(PIXEL);
   const parts = [...art.parts].sort((a, b) => a.z - b.z).map((part) => {
-    const image = scene.add.image(0, 0, textureFor(scene, id, part)).setOrigin(part.pivot[0] / part.w, part.pivot[1] / part.h).setScale(BOSS_ART[id] ? 1 / RES : 1);
+    const image = scene.add.image(0, 0, textureFor(scene, id, part)).setOrigin(part.pivot[0] / part.w, part.pivot[1] / part.h).setScale(1 / (part.res ?? RES));
     const glow = scene.add.graphics();
     const node = scene.add.container(part.at[0], part.at[1], [image, glow]);
     root.add(node);

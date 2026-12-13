@@ -1,5 +1,5 @@
 // A arma de cada afinidade: a lâmina que nasce do punho e o elemento que sobe pela pele.
-import { along, arcs, backdrop, blend, blit, clamp01, fist, glow, GRIP, H, hilt, paletteOf, stroke, W } from './cinemaArt.js';
+import { along, arcs, backdrop, blend, blit, clamp01, fist, glow, GRIP, H, hilt, mixInt, paletteOf, stroke, W } from './cinemaArt.js';
 import { hash, vnoise } from './sculpt.js';
 
 export const SWORD_NAMES = { sombras: 'Espada de Sombras', luz: 'Espada de Luz', chamas: 'Espada de Chamas', gelo: 'Espada de Gelo', relampago: 'Espada de Relâmpago', vento: 'Espada de Vento' };
@@ -65,28 +65,24 @@ function skinTint(affinity, creep, t) {
   const palette = paletteOf(affinity);
   const [sx, sy] = along(28, 0);
   const radius = creep * 118;
-  const to = (c, color, k) => {
-    const at = (shift) => ((c >> shift) & 255) + (((color >> shift) & 255) - ((c >> shift) & 255)) * k;
-    return (at(16) << 16) | (at(8) << 8) | at(0);
-  };
   return (x, y, c) => {
     const left = radius - (Math.hypot(x - sx, y - sy) + (vnoise(x / 9, y / 9, 21) - 0.5) * 38);
     if (left <= 0) return c;
-    if (left < 2.5) return to(c, palette[3], 0.5); // a frente que avança
+    if (left < 2.5) return mixInt(c, palette[3], 0.5); // a frente que avança
     const soft = clamp01(left / 40);
     if (affinity === 'gelo') {
-      if (Math.abs(vnoise(x / 6, y / 6, 22) - 0.5) < 0.05) return to(c, palette[3], 0.9);
-      return to(c, palette[vnoise(x / 4, y / 4, 23) > 0.55 ? 2 : 1], 0.3 + 0.4 * soft);
+      if (Math.abs(vnoise(x / 6, y / 6, 22) - 0.5) < 0.05) return mixInt(c, palette[3], 0.9);
+      return mixInt(c, palette[vnoise(x / 4, y / 4, 23) > 0.55 ? 2 : 1], 0.3 + 0.4 * soft);
     }
     if (affinity === 'chamas') {
       // línguas estreitas e altas, subindo
       const n = vnoise(x / 3 + Math.sin(y / 7 + t * 5) * 0.8, y / 9 + t * 4, 24);
-      return n > 0.74 ? to(c, palette[3], 0.85) : n > 0.57 ? to(c, palette[2], 0.65) : to(c, palette[1], 0.32 * soft);
+      return n > 0.74 ? mixInt(c, palette[3], 0.85) : n > 0.57 ? mixInt(c, palette[2], 0.65) : mixInt(c, palette[1], 0.32 * soft);
     }
-    if (affinity === 'luz') return Math.abs(vnoise(x / 11, y / 11, 25) - 0.5) < 0.04 ? to(c, palette[3], 0.95) : to(c, palette[2], 0.22 + 0.2 * soft);
-    if (affinity === 'relampago') return Math.abs(vnoise(x / 8, y / 8, 26 + Math.floor(t * 11)) - 0.5) < 0.04 ? to(c, palette[3], 0.95) : to(c, palette[1], 0.18 * soft);
-    if (affinity === 'vento') return Math.sin((x + y * 1.4) / 6 - t * 11) > 0.8 ? to(c, palette[3], 0.7) : to(c, palette[2], 0.2 * soft);
-    return Math.abs(vnoise(x / 9, y / 9 - t * 0.6, 27) - 0.5) < 0.07 ? to(c, palette[0], 0.95) : to(c, palette[1], 0.2 + 0.3 * soft);
+    if (affinity === 'luz') return Math.abs(vnoise(x / 11, y / 11, 25) - 0.5) < 0.04 ? mixInt(c, palette[3], 0.95) : mixInt(c, palette[2], 0.22 + 0.2 * soft);
+    if (affinity === 'relampago') return Math.abs(vnoise(x / 8, y / 8, 26 + Math.floor(t * 11)) - 0.5) < 0.04 ? mixInt(c, palette[3], 0.95) : mixInt(c, palette[1], 0.18 * soft);
+    if (affinity === 'vento') return Math.sin((x + y * 1.4) / 6 - t * 11) > 0.8 ? mixInt(c, palette[3], 0.7) : mixInt(c, palette[2], 0.2 * soft);
+    return Math.abs(vnoise(x / 9, y / 9 - t * 0.6, 27) - 0.5) < 0.07 ? mixInt(c, palette[0], 0.95) : mixInt(c, palette[1], 0.2 + 0.3 * soft);
   };
 }
 

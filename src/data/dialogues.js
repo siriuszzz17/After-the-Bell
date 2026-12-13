@@ -605,7 +605,7 @@ export const DROP_LINES = (name) => [narra(`Algo cai das cinzas: ${name}.`)];
 export const PORTRAIT_TEXT = {
   normal: ['Cabelo preto.', 'Olhos castanhos.', 'Pele clara.', 'E um sorriso', 'de quem ainda', 'não sabe o que', 'vem por aí.'],
   after: ['Cabelo preto.', 'Olhos castanhos.', 'Pele clara.', 'O sorriso', 'ficou na manhã', 'antes do', 'sinal.'],
-  pure: ['Cabelo branco.', 'Olhos vermelhos.', 'Pele clara.', 'O sorriso fica,', 'mas quem sorri', 'já é outro.'],
+  pure: ['Cabelo branco.', 'Um olho vermelho.', 'Pele clara.', 'O sorriso fica,', 'mas quem sorri', 'já é outro.'],
 };
 
 // Falas que os acontecimentos do mapa chamam pelo nome.
@@ -718,7 +718,13 @@ export const LIMBO_BACK = 'O ar volta de uma vez. O coração aos poucos desacel
 // A Dra. Helena conduz o capítulo 4: o pedido e as entregas são conversa direta com ela.
 {
   const before = INTERACTIONS.helenaTalk;
-  INTERACTIONS.helenaTalk = (story) => helenaStep(story) ?? before(story);
+  // O que avança o capítulo vem primeiro; o lembrete dela ("faltam tantos") cede a vez a um recado da praça.
+  INTERACTIONS.helenaTalk = (story) => {
+    const step = helenaStep(story);
+    if (step?.set) return step;
+    const other = before(story);
+    return other.set ? other : step ?? other;
+  };
 }
 
 Object.assign(INTERACTIONS, SHELTER_INTERACTIONS, STONE_INTERACTIONS, SAGA_INTERACTIONS, DUNGEON_INTERACTIONS, NORTH_INTERACTIONS, MISSION_INTERACTIONS);

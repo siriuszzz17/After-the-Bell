@@ -30,7 +30,6 @@ export function heroParts(pure = false) {
     form(s, tube([[5, 9], [5, 10]], [2.9, 2.9]), c.shirt, { bevel: 2, lift });
     form(s, ellipse(5, 13, 3, 3.2), M.skin, { bevel: 3, lift: 0.15 + lift });
     line(s, [[3.5, 13.5], [6.5, 13.5]], M.skin.ramp[1], 1, true);
-    if (pure) crack(s, 5, 14, -1.4, 10, M.corrupt.ramp[4], 3);
   });
   return {
     thighF: thigh(0), thighB: thigh(-0.2), shinF: shin(0), shinB: shin(-0.2),
@@ -47,12 +46,12 @@ export function heroParts(pure = false) {
       studs(s, [[13, 22.5]], M.gold, 1.2);
       // o brasão da escola no peito
       studs(s, [[6.5, 10]], M.gold, 1.4);
-      if (pure) for (let i = 0; i < 3; i++) crack(s, 12, 11, 1.2 + i * 1.7, 9, M.corrupt.ramp[5], i + 4);
     }),
 
     head: part(30, 30, [13, 24], (s) => {
-      // mechas de trás
-      tufts(s, [[9, 9], [8, 13], [9, 17], [11, 19]], PI * 0.92, 8, c.hair, 4, 2.6);
+      // mechas de trás (desperto: liso, até o queixo)
+      if (pure) form(s, poly([[6, 9], [13, 6], [13, 23], [10.5, 21], [9, 24], [6.5, 20]]), c.hair, { bevel: 3, lift: -0.05 });
+      else tufts(s, [[9, 9], [8, 13], [9, 17], [11, 19]], PI * 0.92, 8, c.hair, 4, 2.6);
       form(s, tube([[13, 19], [13, 24]], [2.8, 2.8]), M.skin, { bevel: 3, lift: 0.05 });
       form(s, poly([[9, 8], [19, 7], [23, 12], [22.5, 18], [19, 22], [14, 22], [10, 18]]), M.skin, { bevel: 6, lift: 0.2 });
       form(s, ellipse(12, 15, 2, 2.6), M.skin, { bevel: 2, lift: 0.08 });
@@ -60,19 +59,26 @@ export function heroParts(pure = false) {
       if (pure) {
         form(s, ellipse(19.5, 14.5, 2.6, 2.2), M.black, { bevel: 1, shadow: false });
         for (const [x, y] of [[19.5, 14], [20.3, 14], [19.5, 14.8], [20.3, 14.8]]) dot(s, x * s.k, y * s.k, 0xff2a3a);
-        crack(s, 20, 16, 1.6, 8, M.corrupt.ramp[4], 8);
       } else {
         form(s, ellipse(19.6, 14.6, 1.5, 2.2), M.black, { bevel: 1, shadow: false, lift: 0.1, outline: false });
         line(s, [[19.2, 13.6], [19.6, 13.6]], 0xffffff, 1);
       }
       line(s, [[17.5, 11.8], [21.8, 11.4]], c.hair.ramp[pure ? 2 : 0], 1, true);
       line(s, [[19.5, 19.2], [21.6, 18.8]], M.skin.ramp[1], 1, true);
+      // tapa-olho: de perfil para a direita é este o olho coberto
+      const patch = () => {
+        line(s, [[9, 12.5], [17, 13], [22.5, 12.5]], 0x2a1018, 2, true);
+        form(s, poly([[17, 12.6], [22.6, 12.6], [22.2, 16.4], [19.6, 17.4], [17, 15.6]]), M.red, { bevel: 2, outline: false, shadow: false });
+        for (let y = 13; y < 16.5; y += 0.5) for (let x = 17.5; x < 22; x += 0.5) dot(s, x * s.k, y * s.k, 0x9c352c);
+        studs(s, [[18.2, 14.2]], M.iron, 0.8);
+      };
       // o cabelo: calota, franja e pontas
       form(s, poly([[6, 14], [6.5, 6], [12, 2], [20, 2.5], [24, 8], [23.5, 11], [19, 8.5], [15, 9], [12, 11], [11, 16], [8, 17]]), c.hair, { bevel: 6, lift: c.hairLift, seed: 9 });
-      for (const [x, y, a, l] of [[18, 5, 1, 8], [15, 6, 1.45, 7], [21.5, 6, 0.85, 7], [11, 5, -2.7, 7], [15, 3, -1.9, 5], [21, 3.5, -0.5, 6], [9, 9, 2.7, 6]]) {
+      for (const [x, y, a, l] of pure ? [[18, 6, 1.4, 8], [21, 6, 1.3, 7], [14, 7, 1.7, 7]] : [[18, 5, 1, 8], [15, 6, 1.45, 7], [21.5, 6, 0.85, 7], [11, 5, -2.7, 7], [15, 3, -1.9, 5], [21, 3.5, -0.5, 6], [9, 9, 2.7, 6]]) {
         form(s, poly([[x - 2.6, y], [x + 2.6, y - 0.5], [x + Math.cos(a) * l, y + Math.sin(a) * l]]), c.hair, { bevel: 2, lift: c.hairLift + hash(x, y) * 0.1, seed: x });
       }
       for (const [from, to] of [[[9, 7], [16, 4]], [[12, 9], [19, 5]]]) line(s, [from, to], c.hair.ramp[pure ? 5 : 4], 1, true);
+      if (pure) patch();
     }),
   };
 }

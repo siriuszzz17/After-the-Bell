@@ -38,11 +38,14 @@ export function stepParty(party, leaderBefore) {
   });
 }
 
-// Quando Zack e Emy andam atrás do herói.
+// Onde a companhia tem papel: nas visitas do capítulo 2 e nas buscas do capítulo 4.
+const VISITS = new Set(['kitchen', 'livingroom', 'street', 'zackhouse', 'emyhouse', 'square', 'clocktower']);
+const SEARCH = new Set(['avenue', 'market', 'clinic', 'forest']);
+
+// Quando Zack e Emy andam atrás do herói: só onde a cena precisa deles.
 export function partyFollows(story, mapId) {
-  if (BELLS.includes(mapId) || GENERATED[mapId]) return false; // a Pedra só leva o herói; alas e zonas da fenda também são dele
-  const escaping = story.seen.includes('regroup') && !story.night && !story.dayTwo;
-  const searching = story.ch4Open && !story.ch4Rescued; // capítulo 4: Zack e Emy ajudam na procura
-  const bell = story.nobilisBack && !story.ending; // Parte 2: Zack e Emy entram no Salão do Sino
-  return Boolean(escaping || bell || (story.reunited && (!story.farmOpen || searching)));
+  if (story.seen.includes('regroup') && !story.night && !story.dayTwo) return true; // a fuga e a volta para casa
+  if (mapId === 'bellhall') return Boolean(story.nobilisBack && !story.ending); // o confronto no Salão
+  if (story.ch4Open && !story.ch4Rescued) return SEARCH.has(mapId);
+  return Boolean(story.reunited && !story.farmOpen && VISITS.has(mapId));
 }

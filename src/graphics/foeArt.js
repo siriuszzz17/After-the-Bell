@@ -27,7 +27,8 @@ function part(id, [x0, y0, x1, y1], pivot, z, draw, extra = {}) {
       vine: (list, seed, thick) => vine(s, pts(list), seed, thick),
     });
   };
-  return { id, w: x1 - x0, h: y1 - y0, at: pivot, pivot: [pivot[0] - x0, pivot[1] - y0], z, paint, ...extra };
+  // res 1: as sombras são desenhadas em tamanho real (os chefes, no dobro)
+  return { id, w: x1 - x0, h: y1 - y0, at: pivot, pivot: [pivot[0] - x0, pivot[1] - y0], z, res: 1, paint, ...extra };
 }
 
 // Olho aceso: halo escuro, íris e um ponto branco.

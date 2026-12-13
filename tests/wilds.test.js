@@ -96,7 +96,7 @@ describe('the open fields', () => {
 
 describe('the early fields', () => {
   it('are free of shadows until the farm opens', () => {
-    const early = mapFor('wilds', story);
+    const early = mapFor('wilds', { ...story, metElder: true });
     expect(early.objects.some((o) => o.enemy)).toBe(false);
     expect(early.objects.filter((o) => o.type === 'echo-stone').length).toBe(3);
     const late = mapFor('wilds', { ...story, farmOpen: true });

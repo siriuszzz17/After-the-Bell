@@ -13,8 +13,10 @@ const smooth = (t) => t * t * (3 - 2 * t);
 export function vnoise(x, y, seed = 0) {
   const [ix, iy] = [Math.floor(x), Math.floor(y)];
   const [fx, fy] = [smooth(x - ix), smooth(y - iy)];
-  const a = hash(ix, iy, seed) + (hash(ix + 1, iy, seed) - hash(ix, iy, seed)) * fx;
-  const b = hash(ix, iy + 1, seed) + (hash(ix + 1, iy + 1, seed) - hash(ix, iy + 1, seed)) * fx;
+  // cada canto uma vez só: o ruído roda milhões de vezes
+  const [a0, b0] = [hash(ix, iy, seed), hash(ix, iy + 1, seed)];
+  const a = a0 + (hash(ix + 1, iy, seed) - a0) * fx;
+  const b = b0 + (hash(ix + 1, iy + 1, seed) - b0) * fx;
   return a + (b - a) * fy;
 }
 

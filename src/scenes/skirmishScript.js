@@ -9,7 +9,7 @@ import { DIRECTIONS } from '../logic/player.js';
 import { addFoe, createSkirmish, stepSkirmish, WINDUP } from '../logic/skirmish.js';
 import { mapFor } from '../logic/world.js';
 import { audio } from '../audio/index.js';
-import { alert, burst, calm } from './aftermathFx.js';
+import { burst, calm } from './aftermathFx.js';
 import { createSpellFx } from './spellFx.js';
 import { feet, TILE } from './grid.js';
 import { createHotbar } from './hotbar.js';
@@ -85,8 +85,8 @@ export const skirmishScript = {
     this.skirmish = addFoe(this.skirmish, { id: spot.id, enemy, x: spot.x, y: spot.y, born: this.unborn(spot.monster) / 1000 });
     this.bouts.set(spot.id, { spot, enemy });
     if (monster && !this.unborn(spot.monster)) monster.sprite.setAlpha(1);
+    // o aviso já tocou quando ela surgiu (wildsScript.revealNear)
     audio.play('battleStart');
-    alert(this, this.sprite);
   },
 
   // Luta pedida pela história: a sombra brota perto do herói e só sai dali derrubada ou derrubando.
@@ -301,7 +301,7 @@ export const skirmishScript = {
     const { spot } = this.bouts.get(id);
     this.bouts.delete(id);
     this.engaged.delete(id);
-    this.map = mapFor(this.mapId, this.story);
+    this.map = mapFor(this.mapId, this.story, this.registry.get('core')?.affinity);
     this.liftSpots();
     const sprite = this.monsters.get(spot.monster)?.sprite;
     if (sprite) this.tweens.add({ targets: sprite, x: (spot.x + 0.5) * TILE, y: (spot.y + 1) * TILE, duration: 900, onUpdate: () => sprite.setDepth(sprite.y) });
