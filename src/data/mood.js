@@ -14,13 +14,20 @@ const PLACES = {
   metro: { ...INDOOR, tint: 0x120c14, dark: 0.82, fog: 0.12, fogTint: 0x9a8070, particle: 'ash' },
   dam: { ...INDOOR, tint: 0x04202a, dark: 0.7, fog: 0.24, fogTint: 0x7fc4c4 },
   drowned: { ...INDOOR, tint: 0x101040, dark: 0.74, fog: 0.22, fogTint: 0x8a86d0, particle: 'spore' },
+  // as zonas que vieram com a fenda
+  glass: { ...INDOOR, tint: 0x0a2236, dark: 0.62, fog: 0.2, fogTint: 0xb4e4ff, particle: 'mote' },
+  ruins: { ...INDOOR, tint: 0x140a2a, dark: 0.74, fog: 0.26, fogTint: 0xa48ad8, particle: 'spore' },
+  ash: { ...INDOOR, tint: 0x1e0c08, dark: 0.76, fog: 0.3, fogTint: 0xc0907a, particle: 'ash' },
+  cathedral: { ...INDOOR, tint: 0x0c0624, dark: 0.8, fog: 0.18, fogTint: 0xc8b0ff, particle: 'spore' },
 };
 const OUTDOOR = new Set(['street', 'avenue', 'square', 'wilds', 'forest', 'schoolroof']);
 
 export function moodFor(mapId, story) {
   // Antes da fenda o cotidiano é claro: o contraste é o ponto.
   if (!story.riftOpened) return { tint: 0xffe9b0, dark: 0, fog: 0, fogTint: 0xffffff, particle: 'mote', fringe: false, veil: 0.05 };
-  const base = { ...(OUTDOOR.has(mapId) ? RUIN : INDOOR), veil: OUTDOOR.has(mapId) ? 0.42 : 0.3, ...PLACES[mapId] };
+  // as alas (`hospital-2`) e as partes de uma zona (`glass-2`) têm o clima do lugar
+  const place = PLACES[mapId] ?? PLACES[mapId.split('-')[0]];
+  const base = { ...(OUTDOOR.has(mapId) ? RUIN : INDOOR), veil: OUTDOOR.has(mapId) ? 0.42 : 0.3, ...place };
   return story.night ? { ...base, tint: 0x0a1138, dark: Math.min(0.85, base.dark + 0.12), veil: 0.3 } : base;
 }
 

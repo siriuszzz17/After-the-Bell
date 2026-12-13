@@ -24,6 +24,7 @@ import { chapter4Script } from './chapter4Script.js';
 import { finalScript } from './finalScript.js';
 import { sagaScript } from './sagaScript.js';
 import { shelterScript } from './shelterScript.js';
+import { worldScript } from './worldScript.js';
 import { stoneFx } from './stoneFx.js';
 import { residentsFx } from './residentsFx.js';
 import { applyMood } from './moodFx.js';
@@ -72,6 +73,7 @@ export class MapScene extends Phaser.Scene {
     else if (this.map.outdoor) this.drawStreet();
     else this.drawRoom();
     this.drawDoors();
+    this.objectImages = new Map(); // objetos com id, para sumirem da tela (worldScript.vanish)
     this.drawObjects();
     if (this.story.riftOpened) sleepWisps(this, this.map.objects, TILE);
     this.npcs = new Map(this.map.npcs.map((npc) => [npc.id, this.drawNpc(npc)]));
@@ -93,6 +95,7 @@ export class MapScene extends Phaser.Scene {
     this.drawSupplies();
     const reporting = this.tellNight();
     this.tellArrival();
+    this.announcePlace();
 
     this.keys = this.input.keyboard.addKeys({
       up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT',
@@ -386,6 +389,7 @@ export class MapScene extends Phaser.Scene {
       // Decoração plana fica sempre sob os personagens.
       image.setDepth(object.solid === false ? 1 : bottom);
       if (object.id === 'bell-stone') this.lightStone(object, image);
+      if (object.id) this.objectImages.set(object.id, image);
     }
   }
 
@@ -591,4 +595,4 @@ export class MapScene extends Phaser.Scene {
   }
 }
 
-Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript, stoneFx, residentsFx);
+Object.assign(MapScene.prototype, escapeScript, homeScript, wildsScript, chapterScript, chapter4Script, finalScript, lifeScript, shelterScript, sagaScript, skirmishScript, stoneFx, residentsFx, worldScript);

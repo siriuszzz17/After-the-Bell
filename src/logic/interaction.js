@@ -13,7 +13,7 @@ export function targetOf(map, player) {
 export function interact(map, player, story) {
   const target = targetOf(map, player);
   if (!target) return null;
-  const { lines, set, effect } = INTERACTIONS[target.interact](story);
+  const { lines, set, effect } = INTERACTIONS[target.interact](story, target);
   return { target, lines, effect, story: { ...story, ...set } };
 }
 

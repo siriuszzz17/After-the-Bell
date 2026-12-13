@@ -58,6 +58,14 @@ export const REGIONS = {
 export const REGION_MAPS = Object.fromEntries(Object.keys(REGIONS).map((id) => [id, regionMap(id)]));
 for (const [id, region] of Object.entries(REGIONS)) region.entry = { ...REGION_MAPS[id].entry, id };
 
+// Depois do segundo sino: o velho lembra de uma coisa e manda pela Emy o que guardava.
+export const ESSENCE_GIVEN = [
+  emy('{preocupado}O velho mandou isto. Veio andando dos Campos até aqui, sozinho, só para me entregar.'),
+  narra('Um frasco de vidro grosso. Dentro, uma luz branca que não esquenta.'),
+  emy('{serio}Ele disse: "Essência Branca. Agora ele lembra o bastante para merecer." {triste}E foi embora sem esperar resposta.'),
+  eu('{serio}Com isso o núcleo sobe. {preocupado}A Represa e o Bairro Afogado pedem mais do que eu tenho agora.'),
+];
+
 export const BETRAYAL_CALL = [
   narra('A praça está escura. A barricada está aberta por dentro, sem uma tábua quebrada.'),
   narra('Dona Cida está caída ao lado do portão. A panela do Orlando, virada no chão.'),
@@ -146,10 +154,26 @@ export const NOBILIS_TRUE = [
   narra('O Salão inteiro respira junto com ele.'),
 ];
 
+// O chefe fala antes de levantar: ninguém luta com um sino sem saber o que está acordando.
+const BOSS_INTRO = {
+  hospital: [narra('Os fios das macas se juntam no alto da capela. Alguma coisa desce por eles, de cabeça para baixo, com passos demais.'), narra('Uma touca de enfermeira, sem rosto embaixo. Ela leva o dedo onde devia ter uma boca.'), eu('{medo}Ela cuida deles. {serio}Do jeito dela.')],
+  metro: [narra('O trem parado acende os faróis. Na cabine, um vulto enorme de quepe aperta o apito.'), narra('"Próxima estação", diz uma voz que não sai de garganta nenhuma. "Ninguém desce."'), eu('{serio}Eu desço.')],
+  dam: [narra('A água em volta do sino sobe sem onda. Cabelo, muito cabelo, e debaixo dele uma boca que não fecha.'), eu('{preocupado}Ela está chamando os rostos. {serio}Eles vão afundar com ela se eu deixar.')],
+  drowned: [narra('A corda do sino para de balançar. Alguém segura a outra ponta: armadura de sino, elmo de badalo, uma espada do tamanho de uma porta.'), narra('Ele bate a lâmina no chão três vezes, como quem conta os que vieram antes.'), eu('{serio}Eu sou o quarto. {raiva}E o último.')],
+};
+
 export const SAGA_INTERACTIONS = Object.fromEntries(Object.entries(REGIONS).flatMap(([id, r]) => [
   [`exit-${id}`, () => ({ lines: [narra('A saída. O caminho de volta para a praça.')], effect: 'leaveRegion' })],
-  ...r.memories.map((lines, i) => [`memory-${id}-${i}`, () => ({ lines })]),
-  [`bell-${id}`, (story) => (story.bells?.includes(id)
-    ? { lines: [narra('O sino respira devagar. Este já está acordado.')] }
-    : { lines: [narra('Um sino rachado, coberto de fios. Quando você chega perto, alguma coisa acorda debaixo dele.')], effect: 'bellBoss' })],
+  // cada memória lembrada fica marcada: o selo diante do sino só abre com as três
+  ...r.memories.map((lines, i) => [`memory-${id}-${i}`, (story) => (story.seen.includes(`memory-${id}-${i}`)
+    ? { lines: [narra('O fio já foi puxado. A memória ficou com você.')] }
+    : { lines, set: { seen: [...story.seen, `memory-${id}-${i}`] } })]),
+  [`bell-${id}`, (story) => {
+    if (story.bells?.includes(id)) return { lines: [narra('O sino respira devagar. Este já está acordado.')] };
+    const missing = [0, 1, 2].filter((i) => !story.seen.includes(`memory-${id}-${i}`)).length;
+    if (missing) {
+      return { lines: [narra('O círculo no chão acende quando você pisa nele e empurra você de volta.'), narra(`O selo pede o que este lugar lembra. Faltam ${missing} ${missing === 1 ? 'memória' : 'memórias'}: procure os fios vermelhos.`)] };
+    }
+    return { lines: [narra('O círculo no chão apaga. O selo deixa você passar.'), ...BOSS_INTRO[id]], effect: 'bellBoss' };
+  }],
 ]));

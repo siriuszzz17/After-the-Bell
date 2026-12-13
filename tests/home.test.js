@@ -173,7 +173,7 @@ describe('every after-the-rift map speaks only lines that exist', () => {
         const map = mapFor(id, story);
         for (const thing of [...map.objects, ...map.npcs].filter((t) => t.interact)) {
           expect(Object.keys(INTERACTIONS), `${id}:${thing.interact}`).toContain(thing.interact);
-          expect(INTERACTIONS[thing.interact](story).lines.length).toBeGreaterThan(0);
+          expect(INTERACTIONS[thing.interact](story, thing).lines.length).toBeGreaterThan(0);
         }
       }
     }

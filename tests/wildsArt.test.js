@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { terrainField, touches } from '../src/logic/terrain.js';
 import { paintTerrain } from '../src/graphics/wildsArt.js';
 import { OUTDOOR_ART } from '../src/graphics/outdoorArt.js';
+import { RIFT_ART } from '../src/graphics/riftArt.js';
 import { surface } from '../src/graphics/sculpt.js';
 import { wilds } from '../src/data/wilds.js';
 
@@ -43,7 +44,7 @@ describe('os Campos em resolução cheia', () => {
   it('todo objeto parado tem pintura própria, e o arco fica com o vão sobre as portas', () => {
     for (const o of wilds.objects) {
       if (o.monster || o.type === 'path') continue;
-      expect(OUTDOOR_ART[o.type], o.type).toBeDefined();
+      expect(OUTDOOR_ART[o.type] ?? RIFT_ART[o.type], o.type).toBeDefined();
     }
     const arch = wilds.objects.find((o) => o.type === 'bell-arch');
     const doors = wilds.doors.filter((d) => d.targetMap === 'bellhall').map((d) => d.x);

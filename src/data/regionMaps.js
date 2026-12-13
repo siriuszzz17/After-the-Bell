@@ -91,8 +91,14 @@ export function regionMap(id) {
     rows,
     objects: [
       { type: 'school-sign', x: exit[0], y: exit[1], w: 2, interact: `exit-${id}` },
-      ...memories.map(([x, y], i) => ({ type: 'crate', x, y, interact: `memory-${id}-${i}` })),
-      { type: 'tower-bell', x: bell[0], y: bell[1], w: 2, h: 2, interact: `bell-${id}` },
+      // a primeira memória fica na entrada; as outras duas estão nas alas de baixo (data/dungeons.js)
+      { type: 'memory-knot', x: memories[0][0], y: memories[0][1], interact: `memory-${id}-0` },
+      ...memories.slice(1).map(([x, y], i) => ({ type: 'crate', x, y, id: `loot-${id}-${i}`, interact: 'loot', kind: i ? 'medicine' : 'food' })),
+      // onde ficava o sino: a descida para a Ala 2
+      {
+        type: 'passage', id: `pass-${id}-next`, x: bell[0], y: bell[1], interact: 'passage',
+        toMap: `${id}-2`, toPass: `pass-${id}-2-back`, say: 'Uma passagem desce para o fundo. O sino toca lá embaixo, abafado.',
+      },
       ...scenery,
       ...enemies.map(([x, y], i) => ({
         type: 'distorted', id: `${id}-${i}`, enemy: kinds[i], monster: `${id}-${i}`, x, y, patrol: true, needs: 'nobilisBack',

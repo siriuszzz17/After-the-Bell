@@ -29,6 +29,10 @@ const entries = (id) => {
   const fromDoors = [...Object.values(MAPS).flatMap((m) => m.doors), ...late.doors]
     .filter((d) => d.targetMap === id)
     .map((d) => [d.targetX, d.targetY]);
+  // Masmorras e zonas da fenda: entra-se pelas passagens (data/dungeons.js).
+  const fromPassages = Object.values(MAPS).flatMap((m) => m.objects)
+    .filter((o) => o.interact === 'passage' && o.to.mapId === id).map((o) => [o.to.x, o.to.y]);
+  if (fromPassages.length) return [...fromPassages, ...fromDoors];
   // As regiões dos sinos se alcançam pela pedra da praça, não por porta (scenes/sagaScript.js).
   if (REGIONS[id]) return [[REGIONS[id].entry.x, REGIONS[id].entry.y]];
   return START.mapId === id ? [[START.x, START.y], ...fromDoors] : fromDoors;

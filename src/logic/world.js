@@ -41,12 +41,18 @@ function withPatrols(map, story) {
   return { ...map, objects: map.objects.filter((o) => !gone(o)) };
 }
 
+// O que já foi: guardiões derrubados (`once`), gente levada à praça e Ecos Perdidos pegos (`goneIf`).
+function taken(map, story) {
+  const gone = (o) => (o.goneIf && story.seen.includes(o.goneIf)) || (o.once && o.enemy && story.seen.includes(`${o.id}-down`));
+  return map.objects.some(gone) ? { ...map, objects: map.objects.filter((o) => !gone(o)) } : map;
+}
+
 // O mapa como ele está agora, de acordo com a história.
 export function mapFor(mapId, story) {
   if (mapId === 'wilds') return applySpots(mapId, wildsFor(MAPS.wilds, story), story);
   if (mapId === 'forest') return applySpots(mapId, forestFor(MAPS.forest, story), story);
   const change = story.riftOpened && AFTERMATH[mapId];
-  const map = withPatrols(change ? change(MAPS[mapId], story) : MAPS[mapId], story);
+  const map = taken(withPatrols(change ? change(MAPS[mapId], story) : MAPS[mapId], story), story);
   // Quem não passou da noite não está mais lá.
   const dead = story.survival?.dead;
   return dead?.length ? { ...map, npcs: map.npcs.filter((n) => !dead.includes(n.id)) } : map;

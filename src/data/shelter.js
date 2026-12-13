@@ -29,6 +29,8 @@ const spot = ({ id, kind }) => (story) => {
 
 export const SHELTER_INTERACTIONS = {
   ...Object.fromEntries(SPOTS.map((s) => [s.id, spot(s)])),
+  // caixas e entulho das masmorras e zonas: o objeto diz o que tem (`kind`)
+  loot: (story, target) => spot(target)(story),
 };
 
 export function shelterStatus(story) {

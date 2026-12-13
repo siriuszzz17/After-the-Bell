@@ -5,10 +5,11 @@ import { partyFollows } from '../src/logic/followers.js';
 import { BELLS } from '../src/logic/saga.js';
 import { INDOOR_ART } from '../src/graphics/indoorArt.js';
 import { OUTDOOR_ART } from '../src/graphics/outdoorArt.js';
+import { RIFT_ART } from '../src/graphics/riftArt.js';
 import { REGION_ART, regionTile } from '../src/graphics/regionArt.js';
 import { createStoryState } from '../src/logic/StoryState.js';
 
-const ART = { ...INDOOR_ART, ...OUTDOOR_ART };
+const ART = { ...INDOOR_ART, ...OUTDOOR_ART, ...RIFT_ART };
 
 describe('regiões dos sinos', () => {
   it('cada uma tem a própria planta', () => {

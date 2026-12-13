@@ -52,6 +52,20 @@ ENEMIES['nobilis-2'] = {
   frames: frames('foe-nobilis-cracked'), scale: 1.5, energy: [0, 0],
 };
 
+// Os guardiões das masmorras e das zonas da fenda: lutam na arena, caem uma vez e pagam Ícor (logic/icor.js).
+const narra = (text) => ({ text });
+const guardian = (id, name, hp, atk, intro, extra = {}) => {
+  ENEMIES[`guardiao-${id}`] = { name, kind: 'shadow', hp, atk, canFlee: false, traits: ['carga'], frames: frames('foe-ancestral'), scale: 1.8, energy: [20, 40], intro, ...extra };
+};
+guardian('hospital', 'O Maqueiro', 100, 12, [narra('Uma maca vem rolando pelo corredor sozinha. Em cima dela, alguma coisa se senta.'), narra('Tem braços de quem carregou gente a vida inteira. Agora carrega só a sombra.')]);
+guardian('metro', 'O Bilheteiro', 110, 12, [narra('A catraca gira. Atrás do vidro da bilheteria, uma carapaça se mexe e bate três vezes no balcão.'), narra('"Passagem", ela pede, com a voz de todos que passaram por aqui.')], { traits: ['carapaca'] });
+guardian('dam', 'O Comporteiro', 120, 13, [narra('A comporta range. Quem a guarda é feito de ferrugem e de água parada.'), narra('Ele não quer que nada passe. Nem a água, nem você.')]);
+guardian('drowned', 'O Vizinho de Ninguém', 130, 13, [narra('Alguém abre a porta de uma casa e acena para você, como quem reconhece um velho conhecido.'), narra('Não tem rosto. Tem a sua voz, chamando você para entrar.')]);
+guardian('glass', 'O Jardineiro de Vidro', 110, 12, [narra('Uma das árvores se levanta. As raízes são dedos, e os galhos ainda tilintam.'), narra('Ela poda tudo que cresce errado. Hoje, você cresceu errado.')]);
+guardian('ruins', 'O Guardião do Badalo', 160, 15, [narra('No fim da torre caída, uma sombra antiga abraça um badalo de bronze do tamanho de uma criança.'), narra('Ela não ataca para matar. Ataca para não soltar.')], { drops: [{ item: 'badalo', chance: 1 }] });
+guardian('ash', 'A Mãe das Cinzas', 190, 16, [narra('A cinza sobe e toma forma de mulher, com os braços cheios de coisas queimadas.'), narra('"Essas são minhas", ela diz. "Tudo que esqueceram é meu."')]);
+guardian('cathedral', 'O Primeiro Sineiro', 260, 18, [narra('Diante do molde, um homem de bronze rachado ergue um martelo de fundição.'), narra('Tocou até as mãos sangrarem. Depois tocou mais. Depois virou isto.'), narra('Ele não sabe que acabou. Ninguém contou.')], { traits: ['carapaca', 'carga'], drops: [{ item: 'coracao-supremo', chance: 1 }] });
+
 // A sombra que vive dentro do protagonista, no refino: cresce a cada classe.
 export function innerShadow(stage) {
   const level = CORE_STAGES.indexOf(stage);

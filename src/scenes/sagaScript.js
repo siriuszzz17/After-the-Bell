@@ -1,5 +1,7 @@
-import { AWAKE_RETURN, BETRAYAL_END, CAPTIVITY, CORRUPTION, REGIONS } from '../data/saga.js';
-import { BELLS, restoreBell } from '../logic/saga.js';
+import { AWAKE_RETURN, BETRAYAL_END, CAPTIVITY, CORRUPTION, ESSENCE_GIVEN, REGIONS } from '../data/saga.js';
+import { bellCount, bellGate, BELLS, restoreBell } from '../logic/saga.js';
+import { BOSS_ICOR, grant } from '../logic/icor.js';
+import { addItem } from '../systems/CoreSystem.js';
 import { createSurvival } from '../logic/survival.js';
 import { heroLook } from '../logic/appearance.js';
 import { audio } from '../audio/index.js';
@@ -25,15 +27,23 @@ export const sagaScript = {
     this.scene.pause();
   },
 
+  // Os sinos que faltam; os que ainda não abrem mostram por quê (logic/saga.js, bellGate).
   openBells() {
     this.scripted = true;
+    const core = this.registry.get('core');
+    const left = BELLS.filter((id) => !this.story.bells?.includes(id));
     this.scene.launch('choice', {
       prompt: 'Qual sino?',
       options: [
-        ...BELLS.filter((id) => !this.story.bells?.includes(id)).map((id) => ({ label: REGIONS[id].name, value: id })),
+        ...left.map((id) => ({ label: bellGate(this.story, core, id) ? `${REGIONS[id].name} (fechado)` : REGIONS[id].name, value: id })),
         { label: 'Ficar na praça', value: 'stay' },
       ],
-      onPick: (id) => (id === 'stay' ? this.resume() : this.travel(id)),
+      onPick: (id) => {
+        if (id === 'stay') return this.resume();
+        const why = bellGate(this.story, core, id);
+        if (why) return this.say([{ text: why }], () => this.resume());
+        return this.travel(id);
+      },
     });
   },
 
@@ -60,13 +70,21 @@ export const sagaScript = {
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart(SQUARE));
   },
 
+  // O sino fica na Ala 3 (`hospital-3`): a região é o começo do nome do mapa.
   bellBoss() {
-    const region = REGIONS[this.mapId];
+    const id = this.mapId.split('-')[0];
+    const region = REGIONS[id];
     this.bossFight(region.boss, () => {
-      this.setStory(restoreBell(this.story, this.mapId));
+      this.setStory(restoreBell(this.story, id));
+      let core = grant(this.registry.get('core'), BOSS_ICOR[region.boss] ?? 0);
+      // o segundo sino devolve ao velho uma lembrança, e ele manda a Essência Branca pela Emy
+      const second = bellCount(this.story) === 2;
+      if (second) core = addItem(core, 'essencia-branca');
+      this.registry.set('core', core);
       audio.play('schoolBell');
+      this.ui.toast(`+${BOSS_ICOR[region.boss] ?? 0} de Ícor`);
       // o que Zack e Emy têm a dizer fica para a praça
-      this.registry.set('nightReport', region.back);
+      this.registry.set('nightReport', second ? [...region.back, ...ESSENCE_GIVEN] : region.back);
       this.say(region.restored, () => this.leaveRegion());
     });
   },

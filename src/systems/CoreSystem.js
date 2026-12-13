@@ -18,6 +18,7 @@ export const ITEM_NAMES = {
   'cristal-ciano': 'Cristal Ciano',
   'essencia-branca': 'Essência Branca',
   'coracao-supremo': 'Coração Supremo',
+  badalo: 'Badalo Antigo',
 };
 
 // Quanto de cada sombra o núcleo consegue aproveitar: cai a cada classe.

@@ -1,4 +1,8 @@
 import { createMap } from '../logic/map.js';
+import { ZONE_OPEN } from './dungeons.js';
+
+// A fenda no chão, a sudoeste: leva ao Bosque de Vidro e, dali, às outras zonas que vieram com a fenda.
+export const RIFT_GATE = { x: 4, y: 20 };
 
 // Os Campos da Fenda: um mapa aberto, gerado por semente para sair igual a cada execução.
 // Do leste (entrada, perto da cidade) para o oeste (a fenda), cada zona é mais perigosa.
@@ -87,6 +91,7 @@ function buildWilds() {
   for (let x = 4; x <= 12; x++) for (let y = 3; y <= 8; y++) keep.add(`${x},${y}`);
   for (let x = 0; x < 12; x++) for (let y = 0; y < 4; y++) keep.add(`${x},${y}`); // a fenda
   for (let x = 0; x <= 4; x++) for (let y = 3; y <= 11; y++) keep.add(`${x},${y}`); // a entrada do Salão do Sino
+  reserve(RIFT_GATE.x, RIFT_GATE.y + 1, 2); // a passagem para as zonas da fenda
 
   const signs = [
     { type: 'school-sign', x: 59, y: 28, w: 2, interact: 'wildSign' },
@@ -133,6 +138,11 @@ function buildWilds() {
       { type: 'house-elder', x: 6, y: 4, w: 5, h: 4 },
       // A entrada do Salão do Sino, sob a fenda: abre depois que Nobilis volta (Parte 2).
       { type: 'bell-arch', x: 1, y: 3, w: 4, h: 2 },
+      {
+        type: 'passage', id: 'pass-wilds-glass', ...RIFT_GATE, interact: 'passage', toMap: 'glass', toPass: 'pass-glass-back',
+        say: 'Uma rachadura no chão, larga como uma porta. Lá embaixo, alguma coisa brilha como vidro.',
+        need: ZONE_OPEN.glass, hint: [{ text: 'Um vento frio sai da rachadura. Ainda não. A praça precisa de você de pé primeiro.' }],
+      },
       ...signs,
       ...ECHO_STONES,
       ...objects,

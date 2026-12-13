@@ -6,7 +6,8 @@ import {
 import { enemyById, innerShadow } from '../data/enemies.js';
 import { isPure } from '../logic/appearance.js';
 import { rewardFor } from '../logic/battle.js';
-import { tierOf } from '../logic/icor.js';
+import { BOSS_ICOR, tierOf } from '../logic/icor.js';
+import { FALL_BACK } from '../data/dungeons.js';
 import { foeFor } from '../data/foes.js';
 import { nearbyEnemy, revealedEnemies } from '../logic/encounter.js';
 import { isBasic } from '../logic/skirmish.js';
@@ -18,7 +19,7 @@ import {
 } from '../systems/CoreSystem.js';
 import { AFFINITY_LABELS as AFFINITY_NAMES } from '../data/powers.js';
 import { alert, burst } from './aftermathFx.js';
-import { WILDS_ENTRY } from '../data/wilds.js';
+import { RIFT_GATE, WILDS_ENTRY } from '../data/wilds.js';
 import { FOREST_ENTRY } from '../data/forest.js';
 import { audio } from '../audio/index.js';
 import { loseBag } from '../logic/survival.js';
@@ -95,7 +96,10 @@ export const wildsScript = {
   // `quiet`: luta no mapa, sem caixa de conversa no meio.
   winAgainst(spot, enemy, quiet = false) {
     const core = this.registry.get('core');
-    const reward = rewardFor(enemy, core, Math.random, tierOf(this.mapId));
+    const rolled = rewardFor(enemy, core, Math.random, tierOf(this.mapId));
+    // guardiões pagam Ícor inteiro além do que a sombra rende (logic/icor.js)
+    const bonus = BOSS_ICOR[spot.enemy] ?? 0;
+    const reward = { ...rolled, energy: rolled.energy + bonus };
     let next = absorbEnergy(core, reward.energy);
     for (const item of reward.items) next = addItem(next, item);
     this.registry.set('core', next);
@@ -127,9 +131,11 @@ export const wildsScript = {
     this.say(LOST_BATTLE, () => {
       this.cameras.main.fadeOut(400);
       this.cameras.main.once('camerafadeoutcomplete', () => {
-        const city = ['street', 'avenue', 'market', 'clinic'].includes(this.mapId);
+        const home = FALL_BACK(this.mapId);
+        const city = home === 'square' || ['street', 'avenue', 'market', 'clinic', 'north'].includes(this.mapId);
         const back = city ? { mapId: 'square', x: 14, y: 7, facing: 'down' }
-          : this.mapId === 'forest' ? { mapId: 'forest', ...FOREST_ENTRY, facing: 'right' } : { mapId: 'wilds', x: WILDS_ENTRY.x, y: WILDS_ENTRY.y, facing: 'left' };
+          : home === 'wilds' ? { mapId: 'wilds', x: RIFT_GATE.x, y: RIFT_GATE.y + 1, facing: 'down' }
+            : this.mapId === 'forest' ? { mapId: 'forest', ...FOREST_ENTRY, facing: 'right' } : { mapId: 'wilds', x: WILDS_ENTRY.x, y: WILDS_ENTRY.y, facing: 'left' };
         // quem cai na expedição perde o que carregava
         if (this.story.survival) this.setStory({ ...this.story, survival: loseBag(this.story.survival) });
         this.scene.restart(back);

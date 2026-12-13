@@ -1,4 +1,5 @@
 import { REGION_MAPS } from './saga.js';
+import { DUNGEON_MAPS, linkPassages } from './dungeons.js';
 import { createMap } from '../logic/map.js';
 import { clocktower, emyhouse, GATE, schoolroof, square, zackhouse } from './chapterMaps.js';
 import { avenue, bellhall, clinic, market } from './cityMaps.js';
@@ -12,6 +13,7 @@ export const START = { mapId: 'bedroom', x: 3, y: 3, facing: 'down' };
 // Objetos: posição e tamanho em tiles; solid: false não bloqueia o caminho.
 export const MAPS = {
   ...REGION_MAPS,
+  ...DUNGEON_MAPS,
   bedroom: createMap({
     floor: 'wood',
     wall: 'wallpaper-blue',
@@ -249,3 +251,6 @@ export const MAPS = {
     doors: [{ x: 2, y: 10, targetMap: 'hall', targetX: 15, targetY: 2, facingDirection: 'down' }],
   }),
 };
+
+// As passagens das masmorras e das zonas da fenda: cada uma sabe aonde leva.
+linkPassages(MAPS);

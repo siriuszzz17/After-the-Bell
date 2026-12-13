@@ -313,7 +313,10 @@ export const SOUND_NAMES = Object.keys(SOUNDS);
 
 const TILE_MAPS = ['kitchen', 'hall', 'clocktower', 'market', 'clinic'];
 
-export function stepFor(mapId) {
+export function stepFor(fullId) {
+  const mapId = fullId.split('-')[0];
+  if (mapId === 'glass') return 'stepTile';
+  if (['ruins', 'ash', 'cathedral'].includes(mapId)) return 'stepStone';
   if (mapId === 'wilds' || mapId === 'forest') return 'stepGrass';
   if (mapId === 'street' || mapId === 'avenue' || mapId === 'bellhall' || mapId === 'square' || mapId === 'schoolroof' || mapId === 'metro' || mapId === 'dam' || mapId === 'drowned') return 'stepStone';
   if (mapId === 'hospital') return 'stepTile';
