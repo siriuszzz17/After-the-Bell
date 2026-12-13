@@ -591,13 +591,18 @@ const crystal = [32, 32, (s) => {
 }];
 
 // ---------- mercado e posto por dentro ----------
-const shelfFood = [64, 64, (s) => {
+const shelfFood = (full) => [64, 64, (s) => {
   shadow(s, 2);
   block(s, 1, 3, 62, 56, DARKWOOD, { bevel: 4 });
   for (let row = 0; row < 3; row++) {
     const y = 7 + row * 17;
     fill(s, 4, y, 56, 15, 0x3a2218);
-    for (let i = 0; i < 7; i++) {
+    // saqueada: só a sombra do fundo, poeira e uma lata tombada
+    if (!full) {
+      line(s, [[8 + row * 13, y + 13], [20 + row * 13, y + 13]], 0x6a5040, 1);
+      if (row === 1) block(s, 40, y + 10, 9, 5, mat(0x7a8090, TEX.metal), { bevel: 2 });
+    }
+    for (let i = 0; full && i < 7; i++) {
       const h = 9 + ((i + row) % 3) * 2;
       const c = BOOKS[(i + row * 2) % BOOKS.length];
       if ((i + row) % 3 === 0) {
@@ -610,11 +615,12 @@ const shelfFood = [64, 64, (s) => {
   }
 }];
 
-const medCabinet = [32, 64, (s) => {
+const medCabinet = (full) => [32, 64, (s) => {
   shadow(s, 2);
   block(s, 2, 3, 28, 56, WHITE, { bevel: 5 });
   glass(s, 7, 9, 18, 22, STEEL, 0xbfe0f0, 0x46607e, [1, 2]);
-  for (const [x, y, c] of [[9, 13, 0xc8383e], [15, 14, 0xf2c14e], [20, 12, 0x4f7cb8], [10, 24, 0xe9ecef], [18, 23, 0xd98c4a]]) block(s, x, y, 4, 7, mat(c), { bevel: 2 });
+  if (!full) for (const y of [20, 30]) line(s, [[8, y], [24, y]], 0x8a94a4, 1);
+  if (full) for (const [x, y, c] of [[9, 13, 0xc8383e], [15, 14, 0xf2c14e], [20, 12, 0x4f7cb8], [10, 24, 0xe9ecef], [18, 23, 0xd98c4a]]) block(s, x, y, 4, 7, mat(c), { bevel: 2 });
   form(s, poly([[13, 36], [19, 36], [19, 41], [24, 41], [24, 47], [19, 47], [19, 52], [13, 52], [13, 47], [8, 47], [8, 41], [13, 41]]), mat(0xc8383e), { bevel: 3 });
 }];
 
@@ -627,14 +633,16 @@ const crate = [32, 32, (s) => {
   for (const [x, y] of [[5, 8], [26, 8], [5, 26], [26, 26]]) dot(s, x, y, 0xc8c8d0);
 }];
 
-const cart = [64, 52, (s) => {
+const cart = (full) => [64, 52, (s) => {
   ground(s, 34, 47, 28, 4);
   form(s, tube([[4, 12], [54, 12], [50, 32], [12, 32], [4, 12]], [1.6, 1.6]), STEEL, { bevel: 2 });
   for (let x = 12; x < 50; x += 7) line(s, [[x, 13], [x + 1, 31]], 0x8a94a4, 1);
   line(s, [[7, 21], [52, 21]], 0x8a94a4);
   form(s, tube([[54, 12], [59, 4], [63, 4]], [2, 2]), STEEL, { bevel: 2 });
-  form(s, ellipse(24, 20, 10, 9), mat(0xd98c4a, TEX.cloth), { bevel: 8 });
-  line(s, [[18, 14], [30, 13]], 0x8a5a2a, 2);
+  if (full) {
+    form(s, ellipse(24, 20, 10, 9), mat(0xd98c4a, TEX.cloth), { bevel: 8 });
+    line(s, [[18, 14], [30, 13]], 0x8a5a2a, 2);
+  }
   form(s, tube([[14, 32], [12, 42]], [1.6, 1.6]), STEEL, { bevel: 2 });
   form(s, tube([[48, 32], [50, 42]], [1.6, 1.6]), STEEL, { bevel: 2 });
   for (const x of [12, 50]) form(s, ellipse(x, 44, 5, 5), IRON, { bevel: 4 });
@@ -719,10 +727,16 @@ export const INDOOR_ART = {
   'tower-bell': towerBell,
   'bell-scorch': bellScorch,
   'crystal-cyan': crystal,
-  'shelf-food': shelfFood,
-  'med-cabinet': medCabinet,
+  'shelf-food': shelfFood(true),
+
+  'shelf-food-empty': shelfFood(false),
+  'med-cabinet': medCabinet(true),
+
+  'med-cabinet-empty': medCabinet(false),
   crate,
-  cart,
+  'cart': cart(true),
+
+  'cart-empty': cart(false),
 };
 
 // Quem desmaiou: o corpo deitado de lado, a cabeça à esquerda (64x32). As cores vêm da roupa de cada um.

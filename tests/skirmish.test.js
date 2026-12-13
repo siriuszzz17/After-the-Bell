@@ -53,14 +53,14 @@ describe('luta no próprio mapa', () => {
     expect(state.hero.hp).toBeLessThan(state.hero.maxHp);
   });
 
-  it('o golpe só acerta quem está perto e na frente; a carapaça engole metade', () => {
+  it('o golpe procura quem está perto, para qualquer lado; a carapaça engole metade', () => {
     const hit = (enemy, x, face = 'right') => {
       const { events } = run(start(enemy, x), DT, { attack: true }, { ...hero, face });
       return events.find((e) => e.type === 'hit')?.damage ?? 0;
     };
     expect(hit('sombra-fraca', 6)).toBeGreaterThan(0);
     expect(hit('sombra-fraca', 9)).toBe(0);
-    expect(hit('sombra-fraca', 6.2, 'left')).toBe(0);
+    expect(hit('sombra-fraca', 6.2, 'left')).toBeGreaterThan(0);
     expect(hit('sombra-carapaca', 6)).toBe(Math.round(hit('sombra-fraca', 6) / 2));
   });
 

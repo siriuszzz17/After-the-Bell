@@ -8,6 +8,8 @@ const PI = Math.PI;
 // a pele fria da tela de título
 const PALE_SKIN = { ramp: [0x46595c, 0x6c8283, 0x93a9aa, 0xcbdedf, 0xdcecec, 0xeef8f6], rim: 0xeef8f6, tex: () => 0 };
 
+const SEAMLESS = { outline: false, shadow: false };
+
 function looks(pure) {
   return {
     coat: pure ? M.wine : M.navy, coatLift: pure ? -0.14 : 0.3, skin: pure ? PALE_SKIN : M.skin, shirt: pure ? M.red : M.white, pants: pure ? M.black : M.iron,
@@ -18,20 +20,20 @@ function looks(pure) {
 export function heroParts(pure = false) {
   const c = looks(pure);
   const thigh = (lift) => part(12, 17, [6, 3], (s) => {
-    form(s, tube([[6, 3], [6, 14]], [4.2, 3.2]), c.pants, { bevel: 4, lift: 0.04 + lift, seed: 2 });
+    form(s, tube([[6, 3], [6, 14]], [4.2, 3.2]), c.pants, { bevel: 4, lift: 0.04 + lift, seed: 2, ...SEAMLESS });
   });
   const shin = (lift) => part(16, 18, [6, 3], (s) => {
-    form(s, tube([[6, 3], [6, 12]], [3.2, 2.6]), c.pants, { bevel: 3, lift: 0.04 + lift, seed: 3 });
-    form(s, poly([[2.6, 10], [9, 10], [10, 13], [15, 14.5], [15, 17], [2.6, 17]]), c.shoe, { bevel: 3, lift: 0.12 + lift });
+    form(s, tube([[6, 3], [6, 12]], [3.2, 2.6]), c.pants, { bevel: 3, lift: 0.04 + lift, seed: 3, ...SEAMLESS });
+    form(s, poly([[2.6, 10], [9, 10], [10, 13], [15, 14.5], [15, 17], [2.6, 17]]), c.shoe, { bevel: 3, lift: 0.12 + lift, ...SEAMLESS });
     line(s, [[3, 16.5], [14.5, 16.5]], 0xd8d4ee, 1, true);
   });
   const upper = (lift) => part(11, 15, [5.5, 3], (s) => {
-    form(s, tube([[5.5, 3.5], [5.5, 12]], [4, 3]), c.coat, { bevel: 4, lift: c.coatLift + lift, seed: 5 });
+    form(s, tube([[5.5, 3.5], [5.5, 12]], [4, 3]), c.coat, { bevel: 4, lift: c.coatLift + lift, seed: 5, ...SEAMLESS });
   });
   const fore = (lift) => part(10, 17, [5, 2.5], (s) => {
-    form(s, tube([[5, 2.5], [5, 9]], [3, 2.5]), c.coat, { bevel: 3, lift: c.coatLift + lift, seed: 6 });
-    form(s, tube([[5, 9], [5, 10]], [2.9, 2.9]), c.shirt, { bevel: 2, lift });
-    form(s, ellipse(5, 13, 3, 3.2), c.skin, { bevel: 3, lift: 0.15 + lift });
+    form(s, tube([[5, 2.5], [5, 9]], [3, 2.5]), c.coat, { bevel: 3, lift: c.coatLift + lift, seed: 6, ...SEAMLESS });
+    form(s, tube([[5, 9], [5, 10]], [2.6, 2.6]), c.shirt, { bevel: 2, lift, ...SEAMLESS });
+    form(s, ellipse(5, 13, 3, 3.2), c.skin, { bevel: 3, lift: 0.15 + lift, ...SEAMLESS });
     line(s, [[3.5, 13.5], [6.5, 13.5]], c.skin.ramp[1], 1, true);
   });
   return {

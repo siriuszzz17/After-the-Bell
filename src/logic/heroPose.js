@@ -75,7 +75,19 @@ function legsAndArms({ moving, air, vy, stride, time }) {
     };
   }
   const breath = Math.sin(time * 2.2);
-  return { ...p, bob: breath * 0.9, head: breath * 0.025, armF: [0.35 + breath * 0.04, 0.7], armB: [-0.3 - breath * 0.04, 0.4], sword: 0.95 + Math.sin(time * 2.2 - 0.9) * 0.05 };
+  return { ...p, legF: [0.22, -0.2 - breath * 0.07], legB: [-0.26, -0.14 - breath * 0.07], head: breath * 0.025, armF: [0.35 + breath * 0.04, 0.7], armB: [-0.3 - breath * 0.04, 0.4], sword: 0.95 + Math.sin(time * 2.2 - 0.9) * 0.05 };
+}
+
+const LEG = { thigh: 11.5, shin: 14 };
+const footAt = ([a, b]) => Math.cos(a) * LEG.thigh + Math.cos(a + b) * LEG.shin;
+// altura do quadril com o pé mais baixo no chão: o corpo desce com o joelho em vez de flutuar
+export const hipHeight = (p) => Math.max(footAt(p.legF), footAt(p.legB));
+
+// mola um pouco solta: chega, passa e volta
+export function spring(x, v, goal, dt, k = 320, damping = 22) {
+  const step = Math.min(dt, 1 / 30);
+  const speed = v + ((goal - x) * k - v * damping) * step;
+  return [x + speed * step, speed];
 }
 
 // s: { moving, air, vy, dash, attack: {combo, dir, t} | null, cast, hurt, flip, land, time, stride }

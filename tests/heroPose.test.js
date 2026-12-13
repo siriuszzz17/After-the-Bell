@@ -6,7 +6,7 @@ const numbers = (p) => Object.values(p).flat();
 
 describe('pose do herói', () => {
   it('parado respira, correndo alterna as pernas', () => {
-    expect(heroPose({ ...base, time: 0 }).bob).not.toBe(heroPose({ ...base, time: 0.8 }).bob);
+    expect(heroPose({ ...base, time: 0 }).legF).not.toEqual(heroPose({ ...base, time: 0.8 }).legF);
     const a = heroPose({ ...base, moving: true, stride: Math.PI / 2 });
     expect(Math.sign(a.legF[0])).toBe(-Math.sign(a.legB[0]));
   });

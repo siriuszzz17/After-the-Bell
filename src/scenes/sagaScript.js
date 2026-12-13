@@ -6,6 +6,7 @@ import { addItem } from '../systems/CoreSystem.js';
 import { createSurvival } from '../logic/survival.js';
 import { heroLook } from '../logic/appearance.js';
 import { audio } from '../audio/index.js';
+import { TILE } from './grid.js';
 
 const SQUARE = { mapId: 'square', x: 14, y: 7, facing: 'down' };
 
@@ -72,7 +73,34 @@ export const sagaScript = {
   },
 
   // O sino fica na Ala 3 (`hospital-3`): a região é o começo do nome do mapa.
-  bellBoss() {
+  // O sino toca, o círculo acende e puxa o herói para dentro; só então a luta abre.
+  bellBoss(target) {
+    this.scripted = true;
+    const part = (type) => this.map.objects.find((o) => o.type === type && o.interact === target.interact);
+    const at = part('seal-mark');
+    const [image, ring] = [this.lootImages.get(part('tower-bell')), this.lootImages.get(at)];
+    const [x, y] = [(at.x + 1) * TILE, at.y * TILE + 34];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    audio.play('schoolBell');
+    if (!still) {
+      this.tweens.add({ targets: image, x: image.x + 3, duration: 70, yoyo: true, repeat: 7 });
+      this.tweens.add({ targets: ring, alpha: 0.5, duration: 180, yoyo: true, repeat: 3 });
+    }
+    const [sx, sy] = [this.sprite.scaleX, this.sprite.scaleY];
+    this.tweens.chain({
+      targets: this.sprite,
+      tweens: [
+        { x, y, duration: 650, ease: 'Sine.easeInOut', onUpdate: () => this.placeDepth() },
+        { scaleX: still ? sx : 0.05, scaleY: still ? sy : 0.05, angle: still ? 0 : 540, alpha: 0, duration: 650, ease: 'Cubic.easeIn' },
+      ],
+      onComplete: () => {
+        this.sprite.setScale(sx, sy).setAngle(0).setAlpha(1);
+        this.ringFight();
+      },
+    });
+  },
+
+  ringFight() {
     const id = this.mapId.split('-')[0];
     const region = REGIONS[id];
     this.bossFight(region.boss, () => {

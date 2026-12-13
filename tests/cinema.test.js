@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createFrame, PALETTES } from '../src/graphics/cinemaArt.js';
 import { ballIntro, ballOutro, forgeShots, paintShots, shotAt } from '../src/graphics/shots.js';
+import { paintGather, paintSneak, paintSpray } from '../src/graphics/gameArt.js';
+import { createGather } from '../src/logic/gather.js';
+import { createSneak, createSpray } from '../src/logic/tricks.js';
 import { BUSTS } from '../src/graphics/bustArt.js';
 import { AFFINITIES } from '../src/systems/CoreSystem.js';
 
@@ -29,6 +32,14 @@ describe('cutscenes de Ícor', () => {
   it('a canalização tem abertura e desfecho opacos, também sem afinidade', () => {
     for (const shots of [ballIntro(art(null)), ballOutro(art(null))]) {
       expect(paint(shots, 0.5).every((v, i) => i % 4 !== 3 || v === 255)).toBe(true);
+    }
+  });
+
+  it('os três minijogos pintam quadros opacos', () => {
+    for (const [create, draw] of [[createGather, paintGather], [createSpray, paintSpray], [createSneak, paintSneak]]) {
+      const frame = createFrame();
+      draw(frame, create(), art(null));
+      expect(frame.data.every((v, i) => i % 4 !== 3 || v === 255)).toBe(true);
     }
   });
 

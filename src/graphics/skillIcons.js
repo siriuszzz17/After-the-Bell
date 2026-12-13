@@ -35,6 +35,12 @@ const drop = (s, x, y, r, m, tail, dir) => {
   orb(s, x, y, r, m, { shadow: false });
   orb(s, x - 0.8, y - 0.8, r * 0.42, m, { lift: 0.6, shadow: false, outline: false });
 };
+// quatro lanças em escada, voando para o alto à direita
+const lances = (s, [mat, light]) => many(4, (i) => {
+  const [x, y] = [2 + i * 5, 17 + i * 4];
+  line(s, [[x, y], [x + 8, y - 8]], light, 1);
+  poly_(s, [[x + 6, y - 11], [x + 15, y - 15], [x + 11, y - 6], [x + 8, y - 8]], [mat], { bevel: 2, lift: 0.45, shadow: false });
+});
 const bolt = (s, pts, m, w = 2.6) => {
   body(s, tube(pts, [w, 0.6]), m, { bevel: w, lift: 0.3 });
   shine(s, pts, [0, WHITE]);
@@ -61,10 +67,7 @@ const sword = (s, x0, y0, x1, y1, m, w = 2.8) => {
 
 export const ICONS = {
   // ---------- sombras ----------
-  garra: (s) => many(3, (i) => {
-    body(s, tube([[6 + i * 7, 3], [14 + i * 6, 14], [9 + i * 7, 29]], [0.5, 3.2, 0.4]), SHADE, { bevel: 3 });
-    shine(s, [[7 + i * 7, 5], [13 + i * 6, 14]], SHADE);
-  }),
+  garra: (s) => lances(s, SHADE),
   espinhos: (s) => {
     ground(s, SHADE);
     spike(s, 8, 27, 3.4, 15, SHADE, -3);
@@ -102,10 +105,7 @@ export const ICONS = {
   },
 
   // ---------- luz ----------
-  lamina: (s) => {
-    crescent(s, 6, 17, 22, -1.05, 1.05, LIGHT, 8);
-    crescent(s, 2, 17, 15, -0.8, 0.8, LIGHT, 4);
-  },
+  lamina: (s) => lances(s, LIGHT),
   santuario: (s) => {
     ring(s, 16, 8, 8, LIGHT, 1.8);
     body(s, poly([[13, 12], [19, 12], [19, 17], [25, 17], [25, 23], [19, 23], [19, 30], [13, 30], [13, 23], [7, 23], [7, 17], [13, 17]]), LIGHT, { bevel: 3, lift: 0.3 });
@@ -146,10 +146,7 @@ export const ICONS = {
   },
 
   // ---------- chamas ----------
-  brasa: (s) => {
-    drop(s, 20, 20, 8, FIRE, 24, -PI * 0.75);
-    drop(s, 8, 24, 3, FIRE, 9, -PI * 0.75);
-  },
+  brasa: (s) => lances(s, FIRE),
   pilar: (s) => {
     ground(s, FIRE);
     poly_(s, [[9, 27], [6, 17], [11, 20], [9, 8], [15, 13], [17, 1], [20, 13], [25, 6], [23, 20], [27, 17], [23, 27]], FIRE, { bevel: 6 });
@@ -189,13 +186,7 @@ export const ICONS = {
   },
 
   // ---------- gelo ----------
-  estilhaco: (s) => {
-    for (const a of [-0.6, 0, 0.6]) {
-      const [x, y] = at(4, 16, a, 16);
-      poly_(s, [at(x, y, a, -9), at(x, y, a + PI / 2, 3.4), at(x, y, a, 12), at(x, y, a - PI / 2, 3.4)], ICE, { bevel: 3 });
-      shine(s, [at(x, y, a, -6), at(x, y, a, 9)], ICE);
-    }
-  },
+  estilhaco: (s) => lances(s, ICE),
   glaciar: (s) => {
     ground(s, ICE);
     for (const [x, h, w] of [[8, 14, 3.6], [23, 18, 3.8], [15, 25, 4.8]]) {
@@ -239,10 +230,7 @@ export const ICONS = {
   },
 
   // ---------- relâmpago ----------
-  faisca: (s) => {
-    bolt(s, [[20, 2], [12, 13], [19, 15], [9, 30]], BOLT, 3.2);
-    for (const [x, y] of [[25, 9], [7, 12], [23, 23]]) rays(s, x, y, 0.8, 4, 4, BOLT, 1);
-  },
+  faisca: (s) => lances(s, BOLT),
   passo: (s) => {
     bolt(s, [[2, 24], [13, 17], [11, 12], [23, 10]], BOLT, 2.8);
     poly_(s, [[19, 3], [31, 8], [22, 17]], BOLT, { bevel: 4 });
@@ -278,10 +266,7 @@ export const ICONS = {
   },
 
   // ---------- vento ----------
-  navalha: (s) => {
-    crescent(s, 14, 13, 13, -PI * 0.75, PI * 0.3, WIND, 7);
-    crescent(s, 18, 19, 12, PI * 0.25, PI * 1.3, WIND, 6);
-  },
+  navalha: (s) => lances(s, WIND),
   rajada: (s) => {
     for (const [y, x, w] of [[8, 4, 16], [15, 1, 22], [22, 6, 14]]) body(s, tube([[x, y], [x + w * 0.6, y - 2], [x + w, y]], [0.4, 2, 1]), WIND, { bevel: 2 });
     sword(s, 10, 27, 30, 5, WIND);

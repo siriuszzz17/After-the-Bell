@@ -1,4 +1,4 @@
-import { ATTACK_TIME, blendPose, comboAfter, heroPose } from '../logic/heroPose.js';
+import { ATTACK_TIME, blendPose, comboAfter, heroPose, hipHeight, spring } from '../logic/heroPose.js';
 import { heroParts, reachOf, swordOf, swordPart } from '../graphics/heroArt.js';
 import { surface } from '../graphics/sculpt.js';
 import { upload } from '../graphics/upload.js';
@@ -30,10 +30,21 @@ export function createHeroRig(scene, { affinity = null, pure = false, depth }) {
   };
   const behind = scene.add.graphics().setDepth(depth - 0.2); // rastro, sombra no chão e vultos
   const cloth = scene.add.graphics().setDepth(depth - 0.1);
-  // ordem de trás para a frente
-  const order = ['upperB', 'foreB', 'thighB', 'shinB', 'thighF', 'shinF', 'torso', 'head', 'sword', 'upperF', 'foreF'];
-  const bones = Object.fromEntries(order.map((name) => [name, image(name)]));
-  const root = scene.add.container(0, 0, order.map((name) => bones[name])).setDepth(depth);
+  // ordem de trás para a frente; cada membro é contornado por fora, então as juntas dele não têm costura
+  const groups = [['upperB', 'foreB'], ['thighB', 'shinB'], ['thighF', 'shinF'], ['torso'], ['head'], ['sword'], ['upperF', 'foreF']];
+  const bones = {};
+  const outlines = [];
+  const layers = groups.flatMap((names) => {
+    const images = names.map((name) => (bones[name] = image(name)));
+    if (names.length === 1) return images;
+    const edges = [[1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([dx, dy]) => names.map((name) => {
+      const edge = image(name).setTintFill(0x07040c);
+      outlines.push({ edge, of: bones[name], dx, dy });
+      return edge;
+    }));
+    return [...edges, ...images];
+  });
+  const root = scene.add.container(0, 0, layers).setDepth(depth);
   const front = scene.add.graphics().setDepth(depth + 0.1);
 
   let pose = heroPose({ moving: false, air: false, vy: 0, dash: 0, attack: null, cast: 0, hurt: 0, flip: 0, land: 0, time: 0, stride: 0 });
@@ -44,6 +55,7 @@ export function createHeroRig(scene, { affinity = null, pure = false, depth }) {
   let [cast, hurt, flip, land] = [0, 0, 0, 0];
   let wasAir = false;
   let fall = 0;
+  const loose = { lean: [pose.lean, 0], head: [pose.head, 0], armB0: [pose.armB[0], 0], armB1: [pose.armB[1], 0] };
   const trail = [];
   const ghosts = [];
   const motes = [];
@@ -87,9 +99,14 @@ export function createHeroRig(scene, { affinity = null, pure = false, depth }) {
       const spin = goal.spin;
       pose = blendPose(pose, goal, 1 - Math.exp(-rate * dt));
       pose.spin = spin;
+      // inércia: o que não segura a espada balança e assenta depois do resto
+      const want = { lean: goal.lean, head: goal.head, armB0: goal.armB[0], armB1: goal.armB[1] };
+      for (const key in loose) loose[key] = spring(...loose[key], want[key], dt);
+      [pose.lean, pose.head, pose.armB] = [loose.lean[0], loose.head[0], [loose.armB0[0], loose.armB1[0]]];
 
       const face = hero.face;
-      const [hipX, hipY] = [pose.push, -25.5 - pose.bob];
+      // no chão o pé manda na altura do quadril; no ar, a pose
+      const [hipX, hipY] = [pose.push, air || pose.spin ? -25.5 - pose.bob : -hipHeight(pose)];
       const lean = pose.lean;
       const [chestX, chestY] = [hipX + Math.sin(lean) * 15, hipY - Math.cos(lean) * 15];
       const shoulder = [chestX - 0.5, chestY + 1];
@@ -108,6 +125,7 @@ export function createHeroRig(scene, { affinity = null, pure = false, depth }) {
       limb('upperB', 'foreB', [shoulder[0] - 3, shoulder[1]], pose.armB, [UP.upper, UP.fore]);
       const hand = limb('upperF', 'foreF', [shoulder[0] + 2, shoulder[1]], pose.armF, [UP.upper, UP.fore]);
       bone(bones.sword, hand[0], hand[1], pose.sword);
+      for (const { edge, of, dx, dy } of outlines) edge.setPosition(of.x + dx, of.y + dy).setRotation(of.rotation);
 
       // o corpo inteiro: vira de lado, estica, dá cambalhota
       const [sx, sy] = [(1 - pose.stretch * 0.6) * SIZE, (1 + pose.stretch) * SIZE];

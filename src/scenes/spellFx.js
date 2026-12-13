@@ -5,7 +5,7 @@ import { upload } from '../graphics/upload.js';
 import { burstShow, BURST, castShow, castTime, shotShow } from '../logic/spellShow.js';
 
 const GLOW = 'spell-glow';
-const ORIGIN = { bolt: [0.7, 0.5] };
+const ORIGIN = { bolt: [0.7, 0.5], lance: [0.8, 0.5] };
 const FOLLOW = new Set(['nova', 'ward']); // acompanham quem soltou
 const MAX = 320;
 

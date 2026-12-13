@@ -1,3 +1,5 @@
+import { labelOf } from '../controls.js';
+import { wantsTouch } from '../touch.js';
 import Phaser from 'phaser';
 import { createArena, PLATFORMS, step } from '../logic/arena.js';
 import { BOSSES } from '../data/bosses.js';
@@ -18,7 +20,8 @@ import { FONT } from './UIScene.js';
 import { audio } from '../audio/index.js';
 
 const STEP = 1 / 60;
-const HINT = 'A/D andar · W ou Espaço pular (2x) · J ou E golpear · K ou Shift esquivar · 1-7 técnicas';
+const HINT = () => (wantsTouch() ? 'Botões: andar, Pulo (2x), Golpe, Esquiva · toque nas técnicas'
+  : `${labelOf('left')}/${labelOf('right')} andar · ${labelOf('up')} ou ${labelOf('jump')} pular (2x) · ${labelOf('attack')} golpear · ${labelOf('dash')} esquivar · 1-7 técnicas`);
 const PAUSE_HINT = ' · Esc pausa';
 const SOUND = { swing: 'wave', jump: 'poof', dash: 'poof', hit: 'hitFoe', hurt: 'hitHero', cast: 'charge', shock: 'thud', phase: 'shadowRise', tell: 'alert', block: 'guard' };
 const ALLY_SHOT = { affinity: 'luz', color: 0x8fd0ff, light: 0xffffff };
@@ -74,7 +77,7 @@ export class ArenaScene extends Phaser.Scene {
     this.bossGhost = null;
     this.hotbar = createHotbar(this, { skills: this.logic.skills, onSkill: (n) => { this.pressed.skill = n; }, depth: 12 });
     const flee = foe?.canFlee ? ' · F fugir' : '';
-    const hint = this.add.text(320, 64, (this.logic.skills.length ? HINT : HINT.replace(' · 1-7 técnicas', '')) + flee + PAUSE_HINT, { fontFamily: FONT, fontSize: '16px', color: TEXT.dim, stroke: '#0b0612', strokeThickness: 3 }).setOrigin(0.5).setDepth(11);
+    const hint = this.add.text(320, 64, (this.logic.skills.length ? HINT() : HINT().replace(/ · (1-7|toque nas) técnicas/, '')) + flee + PAUSE_HINT, { fontFamily: FONT, fontSize: '16px', color: TEXT.dim, stroke: '#0b0612', strokeThickness: 3 }).setOrigin(0.5).setDepth(11);
     this.time.delayedCall(6000, () => this.tweens.add({ targets: hint, alpha: 0, duration: 800 }));
 
     this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,A,D,W,S,J,E');
@@ -83,6 +86,8 @@ export class ArenaScene extends Phaser.Scene {
       if (event.repeat) return;
       const code = event.keyCode;
       if ([K.W, K.UP, K.SPACE].includes(code)) this.pressed.jump = true;
+      // um toque curto no botão pode soltar antes do próximo quadro
+      if (code === K.J || code === K.E) this.pressed.click = true;
       if ([K.K, K.SHIFT, K.I].includes(code)) this.pressed.dash = true;
       // R: a suprema, sempre a sétima
       const skill = code === K.R ? 6 : [K.ONE, K.TWO, K.THREE, K.FOUR, K.FIVE, K.SIX, K.SEVEN].indexOf(code);
@@ -97,7 +102,8 @@ export class ArenaScene extends Phaser.Scene {
     };
     this.events.on('resume', release);
     this.events.once('shutdown', () => this.events.off('resume', release));
-    this.input.on('pointerdown', (_, over) => { if (!over.length) this.pressed.click = true; });
+    // no celular só o botão Golpe ataca; no computador o clique também
+    this.input.on('pointerdown', (_, over) => { if (!over.length && !wantsTouch()) this.pressed.click = true; });
     if (window.matchMedia('(pointer: coarse)').matches) this.touchButtons();
     audio.play('battleStart');
     this.intro = false;
@@ -155,8 +161,6 @@ export class ArenaScene extends Phaser.Scene {
       this.add.text(x, y, label, { fontFamily: FONT, fontSize: '18px', color: TEXT.cream }).setOrigin(0.5).setDepth(21);
       c.on('pointerdown', fn);
     };
-    button(590, 370, 'Pulo', () => { this.pressed.jump = true; });
-    button(530, 385, 'Esq', () => { this.pressed.dash = true; });
     if (this.foe?.canFlee) button(46, 385, 'Fugir', () => this.flee());
   }
 
@@ -338,7 +342,7 @@ export class ArenaScene extends Phaser.Scene {
         }
       }
     }
-    const flying = shots.filter((s) => !s.foe && !s.hidden).map((s) => ({ ...s, skill: s.skill ?? ALLY_SHOT }));
+    const flying = shots.filter((s) => !s.foe && !s.hidden && !(s.delay > 0)).map((s) => ({ ...s, skill: s.skill ?? ALLY_SHOT }));
     this.spells.frame(dt, { x: h.x, y: h.y - 22 }, flying, time);
     for (const s of this.sparks) {
       s.life -= dt;

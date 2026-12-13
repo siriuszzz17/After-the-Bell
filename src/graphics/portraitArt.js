@@ -9,8 +9,6 @@ const H = 112;
 const LOOKS = {
   portrait: { bust: BUSTS.hero, face: 'sorriso' },
   'portrait-after': { bust: BUSTS.hero, face: 'triste' },
-  // O reflexo do limbo: o desperto com cicatrizes, dentro de um cristal escuro em vez de um espelho.
-  'portrait-reflex': { bust: { ...BUSTS['hero-pure'], skin: '#d9c4bd', scars: true }, reflex: true },
 };
 
 // Moldura de madeira e vidro do espelho.
@@ -31,23 +29,9 @@ function mirrorFrame(r) {
   for (let i = 0; i < 12; i++) r(16 + i, 14 + i * 2, 1, 1, '#eef8fb');
 }
 
-// O reflexo do limbo vive dentro de um cristal escuro: facetas de violeta quase preto, sem moldura de madeira.
-function crystalFrame(r) {
-  r(0, 0, W, H, INK);
-  for (let y = 2; y < H - 2; y++) {
-    const t = (y - 2) / (H - 4);
-    r(2, y, W - 4, 1, t < 0.4 ? '#2a1a45' : t < 0.75 ? '#1f1236' : '#170c2a');
-  }
-  // facetas: faixas inclinadas mais claras e mais escuras
-  for (let i = 0; i < 34; i++) r(8 + i * 2, 4 + i * 3, 3, 1, '#4a2f78');
-  for (let i = 0; i < 22; i++) r(W - 14 - i * 2, 6 + i * 4, 2, 1, '#38225e');
-  for (const [x, y, w, h] of [[3, 3, W - 6, 1], [3, 3, 1, H - 6], [W - 4, 3, 1, H - 6], [3, H - 4, W - 6, 1]]) r(x, y, w, h, '#7550b8');
-  for (let i = 0; i < 10; i++) r(5 + i, 5 + i, 1, 1, '#a98be0');
-}
-
 function portrait(scene, key, look) {
   if (scene.textures.exists(key)) return;
-  canvas(scene, key, W, H, (r) => (look.reflex ? crystalFrame(r) : mirrorFrame(r)));
+  canvas(scene, key, W, H, mirrorFrame);
   // o busto entra por cima, encostado na base da moldura, pixel a pixel
   const bust = drawBust(look.bust, look.face);
   const texture = scene.textures.get(key);

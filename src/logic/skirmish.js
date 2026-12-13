@@ -2,7 +2,7 @@
 // Posições em tiles (o centro do tile x é o próprio x). O herói continua andando pela grade: aqui só
 // chegam onde ele está e para onde olha.
 import { foeFor } from '../data/foes.js';
-import { PULSES, skillsFor } from '../data/skills.js';
+import { BARRAGE, HOMING, LANCE_SPEED, PULSES, skillsFor, steer } from '../data/skills.js';
 import { CORE_STAGES } from '../systems/CoreSystem.js';
 import { DIRECTIONS } from './player.js';
 
@@ -105,6 +105,27 @@ function strike(foe, damage, events, kind, tick = false) {
   if (foe.hp === 0) events.push({ type: 'down', id: foe.id, x: foe.x, y: foe.y });
 }
 
+// A sombra mais perto que ainda pode apanhar.
+const mark = (state, at) => {
+  const foe = nearest(state.foes.filter((f) => !(f.born > 0)), at);
+  return foe && dist(foe, at) <= LEASH ? foe : null;
+};
+
+// Cada lança procura o alvo na hora em que sai: se a primeira derrubar, as outras vão na próxima.
+const LANES = [-0.3, 0.3, -0.6, 0.6];
+function launch(state, s, hero) {
+  const dir = DIRECTIONS[hero.face];
+  const target = mark(state, hero);
+  const across = LANES[s.lane];
+  s.x = hero.x - dir.dy * across;
+  s.y = hero.y + dir.dx * across;
+  const speed = 12 * (LANCE_SPEED[s.skill.affinity] ?? 1);
+  const aim = (target ? Math.atan2(target.y - s.y, target.x - s.x) : Math.atan2(dir.dy, dir.dx)) + (s.homing && target ? across : 0);
+  s.vx = Math.cos(aim) * speed;
+  s.vy = Math.sin(aim) * speed;
+  s.delay = 0;
+}
+
 function cast(state, index, hero, events, walkable) {
   const me = state.hero;
   const skill = state.skills[index];
@@ -117,10 +138,11 @@ function cast(state, index, hero, events, walkable) {
   const damage = me.power * skill.mult;
   events.push({ type: 'cast', skill, x: hero.x, y: hero.y, tx: aim.x, ty: aim.y });
   const around = (at, radius, amount) => state.foes.forEach((f) => dist(f, at) <= radius && strike(f, amount, events, skill.id));
-  if (skill.kind === 'shot') {
-    const a = Math.atan2(aim.y - hero.y, aim.x - hero.x);
-    for (const spread of [-0.2, 0, 0.2]) {
-      state.shots.push({ x: hero.x, y: hero.y, vx: Math.cos(a + spread) * 11, vy: Math.sin(a + spread) * 11, life: 0.8, dmg: damage / 2.2, skill });
+  if (skill.kind === 'lance') {
+    for (let i = 0; i < BARRAGE.count; i++) {
+      const shot = { x: hero.x, y: hero.y, vx: 0, vy: 0, life: 0.9, dmg: damage * BARRAGE.share, skill, lane: i, delay: i * BARRAGE.every, homing: HOMING.has(skill.affinity) };
+      if (i === 0) launch(state, shot, hero);
+      state.shots.push(shot);
     }
   } else if (skill.kind === 'nova') around(hero, 3.2, damage);
   else if (skill.kind === 'beam') around(aim, 1.2, damage);
@@ -182,8 +204,12 @@ export function stepSkirmish(previous, input, dt, walkable) {
 
   if (input.attack && me.swingCool <= 0) {
     me.swingCool = SWING;
-    const { dx, dy } = DIRECTIONS[hero.face];
-    events.push({ type: 'swing', x: hero.x, y: hero.y, face: hero.face });
+    // o golpe procura a sombra mais próxima ao alcance, para qualquer lado
+    const near = state.foes.filter((f) => f.hp > 0 && dist(f, hero) <= REACH).sort((a, b) => dist(a, hero) - dist(b, hero))[0];
+    const [ox, oy] = near ? [near.x - hero.x, near.y - hero.y] : [0, 0];
+    const face = !ox && !oy ? hero.face : Math.abs(ox) >= Math.abs(oy) ? (ox < 0 ? 'left' : 'right') : oy < 0 ? 'up' : 'down';
+    const { dx, dy } = DIRECTIONS[face];
+    events.push({ type: 'swing', x: hero.x, y: hero.y, face });
     for (const f of state.foes) {
       const along = (f.x - hero.x) * dx + (f.y - hero.y) * dy;
       // quem está colado apanha de qualquer lado
@@ -196,6 +222,15 @@ export function stepSkirmish(previous, input, dt, walkable) {
   if (input.skill !== null && input.skill !== undefined) cast(state, input.skill, hero, events, walkable);
 
   for (const s of state.shots) {
+    if (s.delay > 0) {
+      s.delay -= dt;
+      if (s.delay <= 0) launch(state, s, hero);
+      continue;
+    }
+    if (s.homing) {
+      const foe = mark(state, s);
+      if (foe) steer(s, foe, 16 * dt);
+    }
     s.x += s.vx * dt;
     s.y += s.vy * dt;
     s.life -= dt;

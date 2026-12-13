@@ -1,7 +1,7 @@
 // Sprites das técnicas (dados puros, motor de sculpt.js). Cada afinidade pinta o próprio jogo de peças uma vez;
 // depois o combate só move imagens prontas, sem redesenhar formas a cada quadro.
 // Peças: bolt (projétil, aponta para +x), bit (fragmento), spike (sobe do chão), floor (piso), blade (meia-lua),
-// orb (núcleo), column (pedaço de feixe, empilha), ring (anel com os motivos), sigil (selo no chão), extra (o que só ela tem).
+// orb (núcleo), lance (lança), column (pedaço de feixe, empilha), ring (anel com os motivos), sigil (selo no chão), extra (o que só ela tem).
 import { dot, ellipse, form, hash, line, poly, surface, tube, vnoise } from './sculpt.js';
 
 const TAU = Math.PI * 2;
@@ -424,8 +424,28 @@ const KITS = {
   }),
 };
 
+// Lança: ponta em folha, colarinho, haste que afina e duas farpas. Aponta para +x.
+const LANCE = { sombras: [SHADE, VOID], luz: [RADIANT, RADIANT], chamas: [CORE, EMBER], gelo: [ICE, DEEP], relampago: [VOLT, VOLT], vento: [AIR, AIR] };
+function lance(affinity) {
+  const [head, shaft] = LANCE[affinity];
+  return paint(72, 20, (s) => {
+    T(s, [[1, 10], [26, 10], [50, 10]], [0.6, 2, 2.4], shaft);
+    P(s, [[44, 10], [38, 3], [53, 8]], shaft);
+    P(s, [[44, 10], [38, 17], [53, 12]], shaft);
+    P(s, [[46, 10], [55, 3], [71, 10]], head, { seed: 5 });
+    P(s, [[46, 10], [71, 10], [55, 17]], shaft, { seed: 7 });
+    E(s, 48, 10, 3, 4, head);
+    line(s, [[6, 10], [44, 10]], head.ramp[4]);
+    line(s, [[50, 9], [69, 10]], 0xffffff);
+    if (affinity === 'chamas') for (const [x, side] of [[40, -1], [30, 1], [20, -1]]) P(s, [[x, 10], [x - 4, 10 + side * 8], [x - 16, 10 + side * 5], [x - 7, 10 + side * 2]], EMBER, { outline: false });
+    if (affinity === 'relampago') line(s, jag([], 4, 10, 54, 10, 7, 5, 3), 0xfffbd0);
+    if (affinity === 'vento') for (const y of [5, 15]) line(s, [[10, y], [26, y - 1], [40, y]], 0xeafff6);
+    if (affinity === 'sombras') for (const x of [14, 26, 36]) line(s, [[x, 8], [x - 8, 3]], 0x9a62d0);
+  });
+}
+
 const cache = new Map();
 export function spellSprites(affinity) {
-  if (!cache.has(affinity)) cache.set(affinity, KITS[affinity]());
+  if (!cache.has(affinity)) cache.set(affinity, { ...KITS[affinity](), lance: [lance(affinity)] });
   return cache.get(affinity);
 }

@@ -178,68 +178,55 @@ function shade(s, shape, steps) {
   }
 }
 
-// A mão esquerda vista pelas costas (a direita é o espelho): do mindinho ao indicador, cada dedo
-// com base, duas juntas e ponta. Os vãos entre eles são de verdade, o fundo aparece.
+// Mão em concha, em primeira pessoa (a direita é o espelho): a palma por baixo da esfera, o polegar
+// subindo por fora e os dedos juntos, fechando o berço. Poucas peças grandes, pele lisa.
+const PALM_SKIN = { ...SKIN, tex: () => 0 };
+// do dedo mais ao fundo (indicador) ao mais perto de quem olha (mindinho)
 const FINGERS = [
-  { pts: [[46, 142], [33, 114], [33, 92], [41, 75]], radii: [10, 7.5, 6.5, 5.5] },
-  { pts: [[59, 128], [53, 94], [57, 68], [70, 50]], radii: [11, 8.5, 7.5, 6] },
-  { pts: [[77, 122], [77, 83], [86, 56], [103, 41]], radii: [11.5, 9, 8, 6.5] },
-  { pts: [[94, 128], [101, 93], [111, 72], [127, 60]], radii: [11, 8.5, 7.5, 6] },
+  { pts: [[88, 170], [120, 173], [142, 164], [152, 148]], radii: [10, 8.5, 7, 6] },
+  { pts: [[84, 182], [116, 189], [141, 183], [155, 169]], radii: [10.5, 9, 7.5, 6] },
+  { pts: [[78, 194], [108, 204], [135, 201], [151, 190]], radii: [10.5, 9, 7.5, 6] },
+  { pts: [[72, 204], [97, 217], [121, 218], [139, 210]], radii: [9, 8, 6.5, 5.5] },
 ];
-const THUMB = { pts: [[80, 180], [108, 164], [127, 166], [145, 156]], radii: [17, 11, 9, 6.5] };
-const BACK = [[42, 138], [58, 122], [77, 115], [96, 122], [101, 140], [103, 154], [116, 162], [106, 180], [90, 196], [84, 206], [52, 190], [40, 164]];
+const THUMB = { pts: [[74, 176], [83, 144], [92, 119], [108, 103]], radii: [17, 13, 10.5, 8] };
+const HEEL = [[46, 196], [56, 172], [76, 160], [96, 164], [104, 180], [96, 204], [74, 216], [56, 214]];
 
-// Uma mão em concha, com o antebraço saindo do canto. `side` -1 esquerda, 1 direita.
+// Um antebraço, uma palma e os cinco dedos, cada um com o próprio contorno.
+// LIFT sobe tudo para a legenda não comer os dedos; o braço continua até a borda.
+const LIFT = 16;
 function paintCupped(side, sleeve) {
   const s = surface(W, H);
-  const m = (pts) => pts.map(([x, y]) => [side < 0 ? x : W - x, y]);
-  const oval = (x, y, rx, ry, angle = 0) => ellipse(m([[x, y]])[0][0], y, rx, ry, side < 0 ? angle : Math.PI - angle);
-  const digits = [...FINGERS, THUMB].map(({ pts, radii }) => ({ pts: m(pts), radii }));
-  const shape = union([poly(m(BACK)), tube(m([[68, 186], [50, 204]]), [19, 20]), ...digits.map(({ pts, radii }) => tube(pts, radii))]);
-  // a luz vem do alto à esquerda nas duas: o volume não espelha, só a forma
-  form(s, shape, SKIN, { bevel: 9, seed: 5, lift: 0.04 });
-
-  // nós dos dedos: só a covinha entre um e outro e um risco de luz em cima de cada
-  FINGERS.forEach(({ pts: [[x, y]] }, i) => {
-    shade(s, oval(x - 1, y + 1, 4.5, 2, -0.15), 1);
-    if (i < 3) {
-      const [nx, ny] = FINGERS[i + 1].pts[0];
-      shade(s, tube(m([[(x + nx) / 2, (y + ny) / 2 + 2], [(x + nx) / 2 + 1, (y + ny) / 2 + 12]]), [1.6, 0.4]), -1);
+  const m = (pts) => pts.map(([x, y]) => [side < 0 ? x : W - x, y - LIFT]);
+  const at = (x, y) => m([[x, y]])[0];
+  form(s, tube(m([[68, 194], [44, 218]]), [20, 21]), PALM_SKIN, { bevel: 16, seed: 4 });
+  const digit = ({ pts, radii }, seed, lift) => {
+    const p = m(pts);
+    form(s, tube(p, radii), PALM_SKIN, { bevel: radii[0], seed, lift });
+    // a dobra de cada junta: um risco curto
+    for (let j = 1; j <= 2; j++) {
+      const [x, y] = p[j];
+      const [px, py] = p[j - 1];
+      const len = Math.hypot(x - px, y - py);
+      const [nx, ny] = [-(y - py) / len, (x - px) / len];
+      const w = radii[j] * 0.45;
+      line(s, [[x - nx * w, y - ny * w], [x + nx * w, y + ny * w]], SKIN.ramp[2], 1, true);
     }
-  });
-  // a dobra da pele entre o polegar e o indicador, e o músculo da base do polegar
-  shade(s, tube(m([[99, 137], [97, 155], [87, 170]]), [1, 2.6, 0.8]), -1);
-  shade(s, oval(93, 176, 10, 4, -0.55), 1);
-
-  digits.forEach(({ pts, radii }, i) => {
-    const thumb = i === FINGERS.length;
-    // dobras das juntas: dois riscos curtos, não uma volta inteira no dedo
-    for (let j = thumb ? 2 : 1; j <= 2; j++) {
-      const [x, y] = pts[j];
-      const [px, py] = pts[j - 1];
-      const [ux, uy] = [(x - px) / Math.hypot(x - px, y - py), (y - py) / Math.hypot(x - px, y - py)];
-      const w = radii[j] * 0.5;
-      for (const [off, k] of [[0, 1], [2.5, 0.6]]) {
-        const [cx, cy] = [x + ux * off, y + uy * off];
-        line(s, [[cx + uy * w * k, cy - ux * w * k], [cx - ux, cy - uy], [cx - uy * w * k, cy + ux * w * k]], SKIN.ramp[2], 1, true);
-      }
-    }
-    // unha deitada na última falange
-    const [a, b] = pts.slice(-2);
-    const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    const r = radii[radii.length - 1];
-    const [nx, ny] = [b[0] - Math.cos(angle) * r * 0.35, b[1] - Math.sin(angle) * r * 0.35];
-    form(s, ellipse(nx, ny, r * 1.15, r * 0.66, angle), NAIL, { bevel: 3, shadow: false, outline: false });
-    dot(s, nx - 1, ny - 1, NAIL.ramp[4]);
-    dot(s, nx, ny - 2, NAIL.ramp[4]);
-  });
+  };
+  // a palma e o polegar primeiro; os dedos por cima, do fundo para a frente
+  form(s, poly(m(HEEL)), PALM_SKIN, { bevel: 18, seed: 5, lift: 0.02 });
+  digit(THUMB, 30, 0.06);
+  form(s, ellipse(...at(74, 184), 17, 22, side < 0 ? 0.5 : -0.5), PALM_SKIN, { bevel: 16, seed: 7, lift: 0.05, outline: false, shadow: false });
+  FINGERS.forEach((f, i) => digit(f, 20 + i, 0.07 - i * 0.02));
+  // unha só no polegar: é o único virado para quem olha
+  const [tx, ty] = at(106, 104.5);
+  form(s, ellipse(tx, ty, 6.5, 4, side < 0 ? -0.75 : Math.PI + 0.75), NAIL, { bevel: 3, shadow: false, outline: false });
+  dot(s, tx - 1, ty - 1, NAIL.ramp[4]);
 
   // manga e punho da camisa, atravessado no pulso
-  form(s, tube(m([[-20, 274], [24, 232], [55, 204]]), [38, 29, 23]), SLEEVES[sleeve], { bevel: 17, seed: 3 });
-  form(s, poly(m([[39, 180], [48, 178], [86, 214], [84, 222], [72, 232], [65, 230], [29, 194], [30, 189]])), SLEEVES[sleeve], { bevel: 7, seed: 6, lift: 0.08 });
-  line(s, m([[35, 186], [76, 226]]), SLEEVES[sleeve].ramp[1], 1, true);
-  const [[bx, by]] = m([[72, 212]]);
-  form(s, ellipse(bx, by, 3, 3), SLEEVES[sleeve], { bevel: 2, seed: 8, lift: 0.2 });
+  form(s, tube(m([[-30, 296], [16, 244], [42, 222]]), [40, 30, 24]), SLEEVES[sleeve], { bevel: 17, seed: 3 });
+  form(s, tube(m([[28, 200], [66, 238]]), [8, 8]), SLEEVES[sleeve], { bevel: 7, seed: 6, lift: 0.1 });
+  line(s, m([[27, 205], [61, 239]]), SLEEVES[sleeve].ramp[1], 1, true);
+  form(s, ellipse(...at(52, 224), 3, 3), SLEEVES[sleeve], { bevel: 2, seed: 8, lift: 0.2 });
   return s;
 }
 
@@ -348,7 +335,7 @@ export function orb(f, cx, cy, radius, palette, t, formed, calm = false) {
 }
 
 // Ícor fugindo pelos vãos dos dedos: jatos que saem, caem e somem.
-const GAPS = [[115, 57, -0.5, -1], [205, 57, 0.5, -1], [87, 50, -0.7, -1], [233, 50, 0.7, -1], [52, 80, -1, -0.3], [268, 80, 1, -0.3], [160, 180, 0, 1], [106, 142, -0.9, 0.4], [214, 142, 0.9, 0.4]];
+const GAPS = [[160, 180, 0, 1], [150, 160, -0.3, 1], [170, 160, 0.3, 1], [110, 76, -0.6, -1], [210, 76, 0.6, -1], [96, 124, -1, -0.3], [224, 124, 1, -0.3], [160, 48, 0, -1], [160, 172, 0.1, 1]];
 export function leaks(f, cx, cy, amount, palette, t, calm = false) {
   if (amount <= 0.02) return;
   const jets = calm ? 4 : GAPS.length;
@@ -398,7 +385,7 @@ export function handsShot(f, { t, progress, leak, strain = 0, rise = 1, stretch 
   const breathe = Math.sin(t * 2.2) * 1.5;
   const drop = (1 - easeOut(rise)) * 130;
   const squeeze = (1 - progress) * 8; // as mãos se fecham conforme a bola ganha corpo
-  const [cx, cy] = [160 + sx, 112 + sy + drop * 0.4];
+  const [cx, cy] = [160 + sx, 100 + sy + drop * 0.4];
   const size = (9 + 37 * easeInOut(progress) + Math.sin(t * 7) * 1.2 * (1 - progress)) * clamp01(rise * 1.3);
   glow(f, cx, cy, 90, palette[1], 0.3 * rise);
   const tint = lit(cx, cy, 130 + progress * 40, palette[2], (0.22 + progress * 0.35) * rise);

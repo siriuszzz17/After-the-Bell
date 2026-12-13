@@ -5,6 +5,7 @@ import { dungeonExit } from '../logic/dungeonExit.js';
 import { pauseItems } from '../logic/pauseMenu.js';
 import { describeSave } from '../logic/saveGame.js';
 import { audio } from '../audio/index.js';
+import { openControls } from '../controls.js';
 import { PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
 
@@ -39,9 +40,9 @@ export class PauseScene extends Phaser.Scene {
 
     this.exit = this.fight ? null : dungeonExit(from.mapId);
     // com uma linha a mais, o menu aperta um pouco
-    this.step = Math.min(ROW.step, 200 / (this.items.length - 1));
+    this.step = Math.min(ROW.step, 214 / (this.items.length - 1));
     this.texts = this.items.map((_, i) =>
-      this.add.text(BOX.x + 62, ROW.y + i * this.step - 14, '', { fontFamily: FONT, fontSize: '30px', color: TEXT.cream }));
+      this.add.text(BOX.x + 62, ROW.y + i * this.step - 14, '', { fontFamily: FONT, fontSize: this.items.length > 7 ? '26px' : '30px', color: TEXT.cream }));
     this.pointer = this.add.triangle(BOX.x + 38, ROW.y, 0, 0, 12, 7, 0, 14, PAL.gold).setOrigin(0);
     this.note = this.add.text(320, BOX.y + BOX.h - 28, '', { fontFamily: FONT, fontSize: '21px', color: TEXT.mint }).setOrigin(0.5);
     this.add.text(320, 468, 'Setas escolhem · E confirma · Esc volta ao jogo', { fontFamily: FONT, fontSize: '18px', color: TEXT.dim }).setOrigin(0.5);
@@ -86,6 +87,7 @@ export class PauseScene extends Phaser.Scene {
     const { id } = this.items[this.choice];
     if (id === 'resume') return this.resume();
     if (id === 'sound') return audio.toggleMute();
+    if (id === 'controls') return this.controls();
     if (id === 'inventory') return this.inventory(false);
     if (id === 'journal') return this.journal();
     if (id === 'cheats') return this.cheats();
@@ -108,6 +110,13 @@ export class PauseScene extends Phaser.Scene {
         if (direct) this.resume();
       },
     });
+  }
+
+  // A tela de controles é HTML por cima do jogo; o menu espera parado.
+  controls() {
+    audio.play('menuSelect');
+    this.scene.pause();
+    openControls({ onClose: () => this.scene.resume() });
   }
 
   journal() {

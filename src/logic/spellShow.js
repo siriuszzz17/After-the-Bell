@@ -1,7 +1,7 @@
 // A coreografia de cada técnica (puro): para um instante t, a lista de peças e onde elas ficam.
 // Quem desenha é scenes/spellFx.js; as peças são pintadas em graphics/spellSprites.js.
 // Peça: { k, v, x, y, a, s, sx, sy, al, base (apoia embaixo), layer ('under' no chão, 'sort' entre os corpos), tint }
-import { SKILLS } from '../data/skills.js';
+import { BARRAGE, SKILLS } from '../data/skills.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -223,6 +223,8 @@ const muzzle = (c, t) => [
   ...bits(c, t, c.from.x, c.from.y, 8 + c.index, { speed: 100, life: 0.35 }),
 ];
 
+const volley = (t, c) => Array.from({ length: BARRAGE.count }, (_, i) => (t >= i * BARRAGE.every ? muzzle({ ...c, seed: c.seed + i }, t - i * BARRAGE.every) : [])).flat();
+
 // A suprema: selo no chão inteiro, um astro no alto, ondas, a chuva e a subida próprias da afinidade.
 function ult({ fall, v = 0, point = false, slant = 0, grow = true, whirl = false, fallScale = 1.1 }) {
   return (t, c, dur) => {
@@ -242,7 +244,7 @@ function ult({ fall, v = 0, point = false, slant = 0, grow = true, whirl = false
 
 const RECIPES = {
   // sombras
-  garra: [0.35, (t, c) => muzzle(c, t)],
+  garra: [0.7, volley],
   espinhos: [1.6, (t, c, d) => [...floor(c, t, d, 170 * c.unit), ...spikes(c, t, d, { spread: 140, n: 9, tall: 0.95, wave: 0.25 })]],
   eclipse: [0.95, (t, c, d) => [...orbAt(c, t, d, c.from.x, c.from.y - 46 * c.unit, 1.5), ...nova(c, t, d, { r: 110, n: 12, piece: 'blade', twist: 3, scale: 0.7 }), ...bits(c, t - 0.25, c.from.x, c.from.y, 16, { speed: 190, life: 0.6, gravity: 0, up: 0 })]],
   devorar: [0.75, (t, c, d) => [...dash(c, t, { n: 8, piece: 'orb', cuts: 2, scale: 0.55 }), ...(t > 0.3 ? orbAt(c, t - 0.3, d - 0.3, c.to.x + (c.from.x - c.to.x) * ease((t - 0.3) / 0.4), c.to.y + (c.from.y - c.to.y) * ease((t - 0.3) / 0.4), 0.6) : [])]],
@@ -257,7 +259,7 @@ const RECIPES = {
   noite: [2.8, ult({ fall: 'extra', v: 1, fallScale: 1.7 })],
 
   // luz
-  lamina: [0.35, (t, c) => muzzle(c, t)],
+  lamina: [0.7, volley],
   santuario: [1.4, (t, c, d) => [...sigil(c, t, d, 120 * c.unit, c.from.x, c.from.y + 22 * c.unit), ...orbit(c, t, d, { n: 6, piece: 'blade', r: 36, speed: 3, scale: 0.45 }), ...column(c, t, 0.6, { x: c.from.x, wide: 1.1, height: 140 })]],
   lancas: [1.3, (t, c, d) => [...floor(c, t, d, 200 * c.unit), ...rain(c, t, { n: 7, width: 170, piece: 'extra', step: 0.09 })]],
   prisma: [0.95, (t, c, d) => [...nova(c, t, d, { r: 120, n: 10, piece: 'bolt', scale: 1 }), ...(t > 0.18 ? nova(c, t - 0.18, d - 0.18, { r: 80, n: 7, piece: 'blade', scale: 0.6 }) : []), ...orbAt(c, t, d, c.from.x, c.from.y - 30 * c.unit, 0.9)]],
@@ -266,7 +268,7 @@ const RECIPES = {
   alvorada: [2.8, ult({ fall: 'extra', grow: true })],
 
   // chamas
-  brasa: [0.35, (t, c) => muzzle(c, t)],
+  brasa: [0.7, volley],
   pilar: [1.2, (t, c, d) => [...floor(c, t, d, 120 * c.unit), glow(c, c.to.x, c.ground - 20 * c.unit, 80 * c.unit, 0.4 * out(t, d)), ...column(c, t, d, { wide: 1.5, height: 200, from: 'ground' }), ...spikes(c, t, d, { spread: 90, n: 5, tall: 1.1, flicker: true }), ...bits(c, (t * 1.6) % 0.55, c.to.x, c.ground - 60 * c.unit, 10, { speed: 90, up: 260, gravity: 40 })]],
   roda: [0.95, (t, c, d) => [...nova(c, t, d, { r: 120, n: 16, piece: 'bolt', twist: 5, scale: 0.75 }), ...bits(c, t - 0.1, c.from.x, c.from.y, 18, { speed: 170, up: 160 })]],
   cometa: [0.75, (t, c) => [...dash(c, t, { n: 8, piece: 'extra', cuts: 2, scale: 0.8 }), ...(t > 0.18 ? nova(c, t - 0.18, 0.55, { r: 66, n: 10, piece: 'bit', center: c.to, scale: 1.4 }) : [])]],
@@ -279,7 +281,7 @@ const RECIPES = {
   }],
 
   // gelo
-  estilhaco: [0.35, (t, c) => muzzle(c, t)],
+  estilhaco: [0.7, volley],
   glaciar: [1.8, (t, c, d) => [...floor(c, t, d, 220 * c.unit), ...spikes(c, t, d, { spread: 180, n: 13, tall: 1.05, delay: 0.14, rise: 0.14, wave: 0.45 })]],
   geada: [1.1, (t, c, d) => {
     const feet = { ...c, ground: c.from.y + 20 * c.unit };
@@ -294,7 +296,7 @@ const RECIPES = {
   eradogelo: [2.8, ult({ fall: 'bolt', point: true, fallScale: 1.5 })],
 
   // relâmpago
-  faisca: [0.35, (t, c) => muzzle(c, t)],
+  faisca: [0.7, volley],
   passo: [0.65, (t, c) => [...(t < 0.3 ? chain(c, t, 0.3) : []), ...dash(c, t, { n: 6, piece: 'orb', cuts: 3, scale: 0.5 })]],
   esfera: [0.95, (t, c, d) => [...orbAt(c, t, d, c.from.x, c.from.y, 1.9), ...nova(c, t, d, { r: 120, n: 10, piece: 'bolt', twist: 1.5 })]],
   corrente: [0.9, (t, c, d) => [...chain(c, t, d), ...orbAt(c, t, d, c.from.x, c.from.y, 0.5), ...(t > 0.1 ? orbAt(c, t - 0.1, d - 0.1, c.to.x, c.to.y, 1.1) : []), ...bits(c, t - 0.12, c.to.x, c.to.y, 18, { speed: 190 })]],
@@ -316,7 +318,7 @@ const RECIPES = {
   })]],
 
   // vento
-  navalha: [0.35, (t, c) => muzzle(c, t)],
+  navalha: [0.7, volley],
   rajada: [0.65, (t, c) => dash(c, t, { n: 9, piece: 'bolt', cuts: 3, scale: 0.8 })],
   ciclone: [1.3, (t, c, d) => [...vortex(c, t, d, { x: c.from.x, height: 90, r: 96, n: 28, speed: 11 }), ...orbit(c, t, d, { n: 8, r: 92, piece: 'blade', speed: 9, scale: 0.55 })]],
   manto: [1.5, (t, c, d) => [...sigil(c, t, d, 100 * c.unit, c.from.x, c.from.y + 22 * c.unit), ...orbit(c, t, d, { n: 12, piece: 'bit', r: 40, speed: 6, scale: 1.5 }), ...orbit(c, t, d, { n: 4, piece: 'blade', r: 28, speed: -5, scale: 0.4 })]],
@@ -338,8 +340,22 @@ export function castShow(skill, t, { from, to, ground, unit = 1 }) {
   return items.length > 160 ? items.slice(0, 160) : items;
 }
 
+// A lança em voo: a haste, um vulto atrás e poucos fragmentos.
+function lanceShow(skill, shot, time, unit) {
+  const a = Math.atan2(shot.vy, shot.vx);
+  const at = (back, side = 0) => ({ x: shot.x - Math.cos(a) * back * unit - Math.sin(a) * side * unit, y: shot.y - Math.sin(a) * back * unit + Math.cos(a) * side * unit });
+  const items = [{ k: 'glow', ...at(0), s: (20 * unit) / 32, al: 0.3, tint: skill.color }];
+  for (let i = 0; i < 3; i++) {
+    const drift = (time * 4 + i / 3) % 1;
+    items.push({ k: 'bit', v: i, ...at(30 + drift * 34, Math.sin(i * 2.4 + time * 9) * 6 * drift), a: time * 12 + i, s: unit * (0.7 - drift * 0.4), al: 1 - drift });
+  }
+  items.push({ k: 'lance', ...at(20), a, s: unit, al: 0.3 }, { k: 'lance', ...at(0), a, s: unit });
+  return items;
+}
+
 // Um projétil em voo: a cabeça, os companheiros em leque e os fragmentos que ficam para trás.
 export function shotShow(skill, shot, time, unit = 1) {
+  if (skill.kind === 'lance') return lanceShow(skill, shot, time, unit);
   const a = Math.atan2(shot.vy, shot.vx);
   const [ux, uy] = [Math.cos(a), Math.sin(a)];
   const at = (back, side) => ({ x: shot.x - ux * back * unit - uy * side * unit, y: shot.y - uy * back * unit + ux * side * unit });

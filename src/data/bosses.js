@@ -15,9 +15,9 @@ export const BOSSES = {
   zack: boss('Zack', 2, 259, 312, 800, 10, 190,
     ['rasante', 'rasgo', 'salto', 'espinhos'], ['uivo', 'salto', 'espinhos', 'rasante', 'rasgo'], 'square'),
   nobilis1: boss('Nobilis', 4, 272, 322, 1300, 13, 140,
-    ['penas', 'bengala', 'reverencia', 'corvos'], ['luas', 'corvos', 'bengala', 'reverencia', 'penas'], 'bell'),
+    ['penas', 'bengala', 'reverencia', 'corvos'], ['luas', 'corvos', 'bengala', 'reverencia', 'penas'], 'bellhall'),
   nobilis2: boss('Nobilis, sem a máscara', 5, 280, 330, 1600, 15, 160,
-    ['maos', 'olhares', 'galhada'], ['vazio', 'costelas', 'maos', 'olhares', 'galhada'], 'bell'),
+    ['maos', 'olhares', 'galhada'], ['vazio', 'costelas', 'maos', 'olhares', 'galhada'], 'bellhall'),
   reflexo: boss('O Reflexo', 5, 225, 290, 1500, 14, 210,
     ['investida', 'asas', 'queda'], ['ecos', 'cacos', 'investida', 'asas', 'queda'], 'limbo'),
 };

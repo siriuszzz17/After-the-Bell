@@ -8,8 +8,9 @@ export function pauseItems({ fight = false, cheats = false, muted = false, exit 
     { id: 'journal', label: 'Diário' },
     ...(cheats ? [{ id: 'cheats', label: 'Cheats (teste)' }] : []),
     { id: 'save', label: 'Salvar jogo' },
+    { id: 'controls', label: 'Controles' },
     { id: 'sound', label: muted ? 'Som: desligado' : 'Som: ligado' },
     { id: 'title', label: 'Voltar ao título' },
   ];
-  return fight ? items.filter((i) => ['resume', 'sound', 'title'].includes(i.id)) : items;
+  return fight ? items.filter((i) => ['resume', 'controls', 'sound', 'title'].includes(i.id)) : items;
 }

@@ -30,7 +30,7 @@ Todo o texto do jogo é em português do Brasil.
 4. **Escola:** corredor, sala de aula e a carteira junto à janela.
 5. **Clímax:** transição para uma cena ilustrada em primeira pessoa; pela janela, a fenda se abre.
 6. **Sala pós-fenda:** véu roxo, colegas caídos; só o protagonista, Zack e Emy de pé.
-7. **Fuga:** Zack e Emy seguem o jogador; Distorcidos surgem no corredor e um maior fecha a saída. **Sem magia:** o herói cega a coisa com o extintor (minijogo de tempo, `trick` no evento); ao tocá-lo no peito, ela recua.
+7. **Fuga:** Zack e Emy seguem o jogador; Distorcidos surgem no corredor e um maior fecha a saída. **Sem magia:** o herói cega a coisa com o extintor (minijogo próprio, `trick.game` no evento); ao tocá-lo no peito, ela recua.
 8. **O que acordou:** o herói não sabe o que é e não manda nisso. A palavra "núcleo" **não é dita antes do velho** (`tests/beginning.test.js`). O `core` é criado calado.
 9. **A volta:** rua pós-fenda até em casa, com pessoas caídas, um vigia e um guardião na porta, distraído pelo alarme de um carro.
 10. **Casa:** a mãe desmaiada na cozinha, levada ao sofá da sala.
@@ -109,7 +109,7 @@ Direção do autor: chefes **enormes, muito detalhados e bem diferentes** (criat
 - `graphics/bossArt.js` (puro): os oito, em partes (`at`, `pivot`, `z`, `motion`, `role`: weapon/head/jaw, `glows`, `phase2`). Enfermeira-aranha, urso maquinista, moça-peixe abissal, Zack meio lobo, cavaleiro do sino, Nobilis meio corvo, o que há sob a máscara, o Reflexo.
 - `scenes/bossRig.js`: pinta as texturas uma vez e anima as partes (respira, prepara o golpe, desaba ao morrer). `HEARTS` põe o coração pintado em cima do alvo.
 - `data/bosses.js`: `power` 1 a 5 (tamanho e raio do alvo `r`), `home` e `low` (altura do núcleo).
-- `graphics/arenaBackdrop.js`: cenário de pedra por tema, chão (desenhado por cima do chefe) e lajes.
+- `graphics/arenaBackdrop.js`: um cenário por lugar de luta (`SCENES`: fundo, chão e plataforma próprios; floresta na Sentinela, praça no Zack, Salão no Nobilis...). Lugar novo de luta ganha cena nova, apontada pelo `theme` em `foes.js` ou `bosses.js` (`tests/arenaBackdrop.test.js`); chão sempre desenhado por cima do chefe.
 
 ### Golpes dos chefes
 
@@ -126,7 +126,7 @@ O herói da arena é um boneco de partes: `logic/heroPose.js` (poses puras: corr
 
 ## Técnicas
 
-`data/skills.js`: seis por afinidade mais uma suprema (42). Liberam uma ou duas a cada núcleo (2 no Corrompido, 2 no Neutro, 1 no Energizado, 1 no Puro; a suprema no Supremo). Teclas 1-6 e R ou 7. Tipos: `shot`, `nova`, `beam`, `rain`, `dash`, `ward`, `field` e `ult` (os dois últimos ferem em pulsos, `PULSES`; pulso não conta golpe para o limbo).
+`data/skills.js`: seis por afinidade mais uma suprema (42). Liberam uma ou duas a cada núcleo (2 no Corrompido, 2 no Neutro, 1 no Energizado, 1 no Puro; a suprema no Supremo). Teclas 1-6 e R ou 7. A primeira de cada afinidade é uma barragem (`lance`, `BARRAGE`: 4 lanças, uma a cada 0,12 s, cada uma com dano próprio; `HOMING`: sombras, chamas e gelo perseguem, as outras vão retas). Tipos: `lance`, `nova`, `beam`, `rain`, `dash`, `ward`, `field` e `ult` (os dois últimos ferem em pulsos, `PULSES`; pulso não conta golpe para o limbo).
 
 **Desenho das técnicas:** nada é redesenhado por quadro (o `Graphics` travava). `graphics/spellSprites.js` pinta uma vez as peças de cada afinidade (motor de `sculpt.js`), `logic/spellShow.js` é a coreografia pura de cada técnica (`tests/spells.test.js`) e `scenes/spellFx.js` move um estoque de imagens. Técnica nova: entrada em `skills.js` e receita em `RECIPES`.
 
@@ -191,6 +191,7 @@ Acrescente `&nucleo=quebrado|corrompido|neutro|energizado|puro|supremo` para tro
 
 ## Controles
 
+- Teclas e botões são escolhidos pelo jogador (pausa → Controles; `logic/controls.js`, `controls.js`, guardado em `after-the-bell:controls`). As cenas escutam sempre as teclas padrão: a tecla escolhida é traduzida antes do Phaser. No toque há botão próprio de Golpe, editor de posição, tamanho e opacidade, e os avisos ("aperte E") viram o nome do botão ou da tecla (`adaptHint`). O golpe procura o chefe ou a sombra mais próxima.
 - Teclado: setas ou WASD andam; `E` ou Espaço interagem e avançam texto; `Esc` abre o menu de pausa; `I` abre o inventário; `U` (ou toque no objetivo) mostra o passo a passo da missão (`logic/missionDetails.js`; objetivo novo precisa de entrada ali); `M` liga e desliga o som.
 - Toque (`src/touch.js`): botões na tela (direcional, ação, menu, bolsa) que **mandam as mesmas teclas** do teclado, então nenhuma cena sabe se é toque ou teclado.
   Só aparecem em tela de toque (`pointer: coarse`). Em retrato mostra um aviso para girar o aparelho; no primeiro toque pede tela cheia e trava na horizontal onde o navegador deixar.
@@ -335,7 +336,7 @@ O refino é uma **missão secundária constante**: antes de Ícor e item, o velh
 ## Limbo (15º golpe)
 
 `logic/limbo.js`: `addStrike` conta cada golpe (cada acerto na `ArenaScene`). No 15º, somando todas as lutas, o herói cai de joelhos
-(batidas do coração, escuro nas bordas, tremor), a tela escurece e abre a `LimboScene`: cristais sombrios, um cristal enorme e o **reflexo** (`portrait-reflex` em `portraitArt.js`:
+(batidas do coração, escuro nas bordas, tremor), a tela escurece e abre a `LimboScene`: caverna de cristais, um cristal enorme e o **reflexo** num espelho embaçado (o busto desperto, nítido só no rosto; arte pura em `graphics/limboArt.js`, `tests/limboArt.test.js`:
 cabelo branco, olhos vermelhos, cicatrizes, roupa em farrapos, boca séria) que o manda tomar cuidado. Falas em `LIMBO_LINES` (`dialogues.js`). Uma vez só (`seen: 'limbo'`);
 depois a luta continua. `estimateStrikes`: save sem contador vale 15 do Corrompido em diante (vê a cena no próximo golpe), 4 se só passou o tutorial.
 O reflexo é o próprio herói; não é um vilão e não revela nada da trama (isso é do autor).
@@ -373,7 +374,7 @@ As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite nã
 - `src/main.js`: cria o jogo, texto nítido, desbloqueio do som, tecla `M`. `src/touch.js`: controles de toque.
 - `src/data/`: `maps.js`, `wilds.js`, `chapterMaps.js` (mapas); `dialogues.js`, `chapter.js` (textos e interações); `aftermath.js` (variações pós-fenda);
   `enemies.js`, `powers.js`, `coreLook.js`, `villains.js` (gancho vazio).
-- `src/logic/` e `src/systems/` (sem Phaser): `StoryState`, `map`, `player`, `interaction`, `dialogue`, `battle`, `channeling`, `crack` (geometria da rachadura),
+- `src/logic/` e `src/systems/` (sem Phaser): `StoryState`, `map`, `player`, `interaction`, `dialogue`, `battle`, `gather`, `tricks`, `crack` (geometria da rachadura),
   `encounter` (raio de percepção das sombras), `followers` (Zack e Emy seguindo), `world` (`mapFor`, `wildsFor`, vilões), `quests`, `elderFlow`, `inventory`,
   `appearance`, `arcs`, `saveGame`; `systems/CoreSystem.js`.
 - `src/audio/`: `recipes.js`, `AudioEngine.js`, `index.js` (sem Phaser).
@@ -388,7 +389,7 @@ As derrubadas voltam quando se sai da cidade para os Campos de novo; a elite nã
 
 ## Canalização e cutscenes de Ícor
 
-`logic/channeling.js` (puro, testado): segurar `E` empurra o Ícor, soltar alivia; a pressão tem inércia, a faixa se move, há trancos com aviso e excesso estoura. Três fases; fase vencida não se perde. `ChannelingScene` faz abertura, jogo e desfecho (mãos, vazamento, esfera). Com `trick` é o mesmo jogo **sem magia**: só o rosto e a firmeza.
+`ChannelingScene` é uma casca só (abertura, jogo, desfecho) com três minijogos (lógica pura em `logic/gather.js` e `logic/tricks.js`, desenho em `graphics/gameArt.js`, `tests/gather.test.js` e `tests/tricks.test.js`). **Canalizar:** pedaços de Ícor saltam do núcleo; a mão pega (segurar `E`/toque) e joga de volta (soltar); fase 2 há pedaços instáveis que queimam, fase 3 o núcleo só aceita pela abertura que gira; fase vencida não se perde. **Sem magia:** `trick.game` `spray` (extintor: mirar nos olhos, o jato acaba e recarrega) e `sneak` (carro: andar só quando o guardião não olha).
 `ForgeScene` é a lição da espada (`licao-espada`): a esfera vira a arma da afinidade e o elemento sobe pela mão. A espada é narrativa: não muda o combate.
 Os quadros são pintados em 320x240 por código puro: `graphics/cinemaArt.js` (mãos, rosto, esfera), `elementArt.js` (lâmina e pele por afinidade) e `shots.js` (planos e legendas); `scenes/cinemaStage.js` leva o quadro à tela a 30 fps. Atalho de teste: `?cena=espada`.
 

@@ -201,7 +201,7 @@ export const schoolroof = createMap({
   rows: roofRows(),
   objects: [
     ...[0, 2, 4, 6, 8, 10, 12].map((x) => ({ type: 'fence', x, y: 0, w: 2 })),
-    { type: 'tower-bell', x: 2, y: 1, w: 2, h: 2, interact: 'roofBell' },
+    { type: 'tower-bell', x: 6, y: 2, w: 2, h: 2, interact: 'roofBell' },
     { type: 'gear', x: 9, y: 1, w: 2, h: 2, interact: 'roofVent' },
     { type: 'bell-scorch', x: 6, y: 4, w: 2, h: 2, solid: false, interact: 'roofScorch' },
     { type: 'crystal-cyan', x: 6, y: 5, interact: 'roofCrystal' },

@@ -2,15 +2,15 @@ import Phaser from 'phaser';
 import { LIMBO_LINES } from '../data/dialogues.js';
 import { audio } from '../audio/index.js';
 import { calm } from './aftermathFx.js';
+import { paintCavern, paintCrystal, paintReflection, paintShard } from '../graphics/limboArt.js';
+import { upload } from '../graphics/upload.js';
 import { PAL, panel, TEXT } from './uiKit.js';
 import { FONT } from './UIScene.js';
 
 const CX = 320;
 const BOX = { x: 40, y: 342, w: 560, h: 128 }; // cabem 3 linhas de fala
-const rand = (seed) => {
-  let state = seed;
-  return () => ((state = (state * 1664525 + 1013904223) >>> 0) / 2 ** 32);
-};
+// Lascas que boiam em volta do cristal: [x, y, forma].
+const SHARDS = [[150, 150, 1], [492, 120, 2], [132, 262, 3], [512, 250, 4], [206, 74, 5], [440, 58, 6]];
 
 // O limbo: um lugar escuro, cristais sombrios e, no meio, um cristal enorme que reflete o protagonista
 // como ele poderia ser. Sem clarão: a luz vem só de um halo violeta, baixo, que pulsa devagar.
@@ -26,7 +26,8 @@ export class LimboScene extends Phaser.Scene {
     this.ready = false;
     this.reduced = calm();
     this.cameras.main.fadeIn(900, 3, 2, 8);
-    this.add.rectangle(0, 0, 640, 480, 0x050309).setOrigin(0);
+    this.paintTextures();
+    this.add.image(0, 0, 'limbo-cavern').setOrigin(0);
     this.halo();
     this.shards();
     this.centerpiece();
@@ -48,52 +49,38 @@ export class LimboScene extends Phaser.Scene {
     });
   }
 
+  // Pintadas uma vez por código e guardadas; a cena só move as imagens.
+  paintTextures() {
+    const paint = (key, make) => this.textures.exists(key) || upload(this, key, make());
+    paint('limbo-cavern', paintCavern);
+    paint('limbo-crystal', paintCrystal);
+    paint('limbo-reflex', paintReflection);
+    for (const [, , n] of SHARDS) paint(`limbo-shard-${n}`, () => paintShard(n));
+  }
+
   // Um brilho violeta bem baixo atrás do cristal, em círculos de pouca opacidade (sem modo de mistura).
   halo() {
     const g = this.add.graphics().setDepth(1);
-    for (let i = 9; i >= 1; i -= 1) g.fillStyle(0x3a1f66, 0.05).fillEllipse(CX, 200, 120 + i * 46, 150 + i * 52);
-    if (!this.reduced) this.tweens.add({ targets: g, alpha: 0.65, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    for (let i = 7; i >= 1; i -= 1) g.fillStyle(0x3a1f66, 0.035).fillEllipse(CX, 190, 200 + i * 40, 240 + i * 36);
+    if (!this.reduced) this.tweens.add({ targets: g, alpha: 0.55, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
-  // Cristais sombrios espalhados, longe do centro. Surgem um a um, no escuro.
+  // Lascas soltas. Surgem uma a uma, no escuro, e boiam devagar.
   shards() {
-    const next = rand(7);
-    const count = 22;
-    for (let i = 0; i < count; i += 1) {
-      const side = i % 2 ? 1 : -1;
-      const x = CX + side * (150 + next() * 160);
-      const base = 120 + next() * 250;
-      const h = 40 + next() * 90;
-      const w = 12 + next() * 22;
-      const g = this.add.graphics().setDepth(2).setAlpha(0);
-      g.fillStyle(0x140a26, 1).fillTriangle(x - w, base, x + w * 0.4, base, x - w * 0.2, base - h);
-      g.fillStyle(0x2a1750, 1).fillTriangle(x + w * 0.4, base, x + w, base - h * 0.15, x - w * 0.2, base - h);
-      g.fillStyle(0x6a43b0, 0.7).fillTriangle(x - w * 0.2, base - h, x - w * 0.05, base - h * 0.55, x - w * 0.55, base - h * 0.5);
-      this.tweens.add({ targets: g, alpha: 0.55 + next() * 0.4, duration: 900, delay: this.reduced ? 0 : 500 + i * 110 });
-    }
+    SHARDS.forEach(([x, y, n], i) => {
+      const shard = this.add.image(x, y, `limbo-shard-${n}`).setDepth(3).setAlpha(0);
+      this.tweens.add({ targets: shard, alpha: 1, duration: 900, delay: this.reduced ? 0 : 500 + i * 220 });
+      if (!this.reduced) this.tweens.add({ targets: shard, y: y - 8 - (i % 3) * 3, duration: 2200 + i * 260, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    });
   }
 
-  // O cristal grande, com o reflexo dentro.
+  // O cristal grande é um espelho embaçado, com o reflexo dentro.
   centerpiece() {
-    const top = 36;
-    const bottom = 340;
-    const crystal = this.add.graphics().setDepth(4);
-    const pts = [[CX, top], [CX + 108, top + 70], [CX + 100, bottom - 40], [CX, bottom], [CX - 100, bottom - 40], [CX - 108, top + 70]];
-    const poly = (color, alpha, set) => crystal.fillStyle(color, alpha).fillPoints(set.map(([x, y]) => new Phaser.Geom.Point(x, y)), true);
-    poly(0x0e061c, 1, pts);
-    this.reflection = this.add.image(CX, 196, 'portrait-reflex').setDepth(5).setAlpha(0).setScale(1.04).setTint(0xd8caf0);
-    // facetas por cima do reflexo: o vidro do cristal
-    const glass = this.add.graphics().setDepth(7);
-    glass.fillStyle(0x7a55c0, 0.14).fillTriangle(CX, top, CX + 108, top + 70, CX + 40, 150);
-    glass.fillStyle(0x2a1750, 0.35).fillTriangle(CX - 108, top + 70, CX - 100, bottom - 40, CX - 40, 200);
-    glass.fillStyle(0x1a0e34, 0.4).fillTriangle(CX + 100, bottom - 40, CX, bottom, CX + 50, 230);
-    glass.lineStyle(3, 0x8a63d0, 0.9).strokePoints(pts.map(([x, y]) => new Phaser.Geom.Point(x, y)), true);
-    glass.lineStyle(1, 0xc9b3f0, 0.5).lineBetween(CX, top, CX - 40, 150).lineBetween(CX, top, CX + 44, 160).lineBetween(CX - 108, top + 70, CX - 40, 150);
-    this.crystal = [crystal, glass];
-    for (const part of this.crystal) part.setAlpha(0);
-    this.tweens.add({ targets: this.crystal, alpha: 1, duration: this.reduced ? 100 : 1400, delay: this.reduced ? 0 : 2000, ease: 'Sine.easeOut' });
-    this.tweens.add({ targets: this.reflection, alpha: 0.95, duration: this.reduced ? 100 : 1200, delay: this.reduced ? 0 : 3000 });
-    if (!this.reduced) this.tweens.add({ targets: this.reflection, y: 192, duration: 2400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const crystal = this.add.image(CX, 178, 'limbo-crystal').setDepth(4).setAlpha(0);
+    const reflection = this.add.image(CX, 178, 'limbo-reflex').setDepth(5).setAlpha(0);
+    this.tweens.add({ targets: crystal, alpha: 1, duration: this.reduced ? 100 : 1400, delay: this.reduced ? 0 : 2000, ease: 'Sine.easeOut' });
+    this.tweens.add({ targets: reflection, alpha: 1, duration: this.reduced ? 100 : 1200, delay: this.reduced ? 0 : 3000 });
+    if (!this.reduced) this.tweens.add({ targets: reflection, y: 175, duration: 2400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   advance() {

@@ -7,9 +7,9 @@ const open = { ...story, riftOpened: true, ch4Open: true };
 const has = (id, s, interact, affinity) => mapFor(id, s, affinity).objects.some((o) => o.interact === interact);
 
 describe('o que o mapa mostra', () => {
-  it('o que já foi saqueado some', () => {
+  it('só o que está solto some com o saque; móvel fica', () => {
     expect(has('avenue', open, 'avenueCart')).toBe(true);
-    expect(has('avenue', { ...open, seen: ['food-cart'] }, 'avenueCart')).toBe(false);
+    expect(has('avenue', { ...open, seen: ['food-cart'] }, 'avenueCart')).toBe(true);
     expect(has('market', { ...open, seen: ['food-crate'] }, 'marketCrate')).toBe(false);
     expect(has('market', { ...open, seen: ['food-crate'] }, 'marketShelf1')).toBe(true);
   });

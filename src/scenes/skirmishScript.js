@@ -1,3 +1,4 @@
+import { wantsTouch } from '../touch.js';
 // A luta contra sombras básicas acontece no próprio mapa: elas vêm atrás do herói, que golpeia e
 // solta técnicas sem trocar de tela. A regra mora em logic/skirmish.js. São métodos do MapScene.
 import { LIMBO_BACK, LIMBO_BEAT } from '../data/dialogues.js';
@@ -43,7 +44,7 @@ export const skirmishScript = {
     // R: a suprema, sempre a sétima
     this.input.keyboard.on('keydown-R', (e) => !e.repeat && this.queueSpell(SKILL_KEYS.length - 1));
     this.input.keyboard.on('keydown-J', (e) => !e.repeat && this.queueStrike());
-    this.input.on('pointerdown', (_, over) => !over.length && this.queueStrike());
+    this.input.on('pointerdown', (_, over) => !over.length && !wantsTouch() && this.queueStrike());
   },
 
   chased() {
@@ -144,7 +145,7 @@ export const skirmishScript = {
     }
     const cheats = this.registry.get('cheats') ?? {};
     const dt = Math.min(0.05, delta / 1000) * Math.min(2, cheats.speed ?? 1);
-    if (this.strikeQueued && !this.moving) this.faceFoe();
+    if (this.strikeQueued) this.faceFoe();
     const input = { hero: this.heroSpot(), attack: this.strikeQueued, skill: this.spellQueued };
     this.strikeQueued = false;
     this.spellQueued = null;
@@ -168,7 +169,7 @@ export const skirmishScript = {
     if (!s.foes.length && !s.shots.length && !s.fields.length && !this.spells.busy && s.hero.focus >= s.hero.maxFocus && s.hero.cool.every((c) => c <= 0)) this.endSkirmish();
   },
 
-  // Parado, o herói se vira para a sombra mais próxima antes de golpear.
+  // Ao golpear, o herói se vira para a sombra mais próxima.
   faceFoe() {
     const hero = this.heroSpot();
     const gap = (f) => Math.hypot(f.x - hero.x, f.y - hero.y);
@@ -377,7 +378,7 @@ export const skirmishScript = {
     const [hx, hy] = [this.sprite.x, this.sprite.y - 18];
     if (hero.ward > 0) g.lineStyle(3, 0xffe9a8, 0.6 + Math.sin(now * 8) * 0.2).strokeEllipse(hx, hy, 40, 52);
     this.drawBlade(g, hx, hy, dt);
-    const flying = shots.map((s) => {
+    const flying = shots.filter((s) => !(s.delay > 0)).map((s) => {
       const [x, y] = center(s);
       return { x, y, vx: s.vx, vy: s.vy, skill: s.skill };
     });

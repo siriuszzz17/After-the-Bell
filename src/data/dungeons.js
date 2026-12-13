@@ -24,12 +24,16 @@ function innerCells(rows) {
   return cells;
 }
 
+// Abre um retângulo de chão (só tira parede e água: nunca corta caminho).
+const openBlock = (rows, x0, y0, w, h) => rows.map((row, y) => (y < y0 || y >= y0 + h ? row
+  : [...row].map((t, x) => (x >= x0 && x < x0 + w && !open(t) ? '.' : t)).join('')));
+
 // Lugar para um objeto (`wide`: dois tiles deitados), longe de tudo que já foi posto.
-function placer(rows, seed) {
+function placer(rows, seed, reserved = []) {
   const random = rng(seed);
   const inner = innerCells(rows);
   const isInner = new Set(inner.map(([x, y]) => `${x},${y}`));
-  const taken = [];
+  const taken = [...reserved];
   return (room, wide = false) => {
     const fits = ([x, y]) => {
       const cells = wide ? [[x, y], [x + 1, y]] : [[x, y]];
@@ -66,9 +70,12 @@ const DECOR = {
 
 // Um mapa gerado. `goal`: o que fica na última sala ('passage' para a frente, 'bell' o sino, 'guardian' só o guardião).
 function build(id, z) {
-  const { rows, rooms } = carve({ width: z.size[0], height: z.size[1], seed: z.seed, rooms: z.rooms, pools: z.pools ?? 0, axis: z.axis ?? 'x', min: z.min ?? 5, max: z.max ?? 10 });
-  const place = placer(rows, z.seed + 17);
+  let { rows, rooms } = carve({ width: z.size[0], height: z.size[1], seed: z.seed, rooms: z.rooms, pools: z.pools ?? 0, axis: z.axis ?? 'x', min: z.min ?? 5, max: z.max ?? 10 });
   const [first, last] = [rooms[0], rooms[rooms.length - 1]];
+  // o altar: sino em cima, círculo colado embaixo, com chão livre em volta
+  const altar = z.bell && { x: last.cx - 1, y: Math.max(2, Math.min(rows.length - 7, last.cy - 2)) };
+  if (altar) rows = openBlock(rows, altar.x - 1, altar.y - 1, 4, 6);
+  const place = placer(rows, z.seed + 17, altar ? [altar.x, altar.x + 1].flatMap((x) => [0, 1, 2, 3].map((dy) => [x, altar.y + dy])) : []);
   const middle = rooms.slice(1, -1);
   const objects = [];
   const put = (type, room, extra = {}, wide = false) => {
@@ -86,8 +93,8 @@ function build(id, z) {
     });
   }
   if (z.bell) {
-    put('tower-bell', last, { interact: `bell-${z.bell}` });
-    put('seal-mark', last, { solid: false });
+    const at = { x: altar.x, w: 2, h: 2, interact: `bell-${z.bell}` };
+    objects.push({ type: 'tower-bell', ...at, y: altar.y }, { type: 'seal-mark', ...at, y: altar.y + 2, solid: false });
   }
   if (z.guardian) put('distorted', z.bell || z.next ? last : middle[0] ?? last, { id: z.guardian, enemy: z.guardian, monster: z.guardian, once: true });
   // memórias e Ecos Perdidos nas salas do meio, longe da entrada

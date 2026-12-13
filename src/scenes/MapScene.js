@@ -1,3 +1,5 @@
+import { labelOf } from '../controls.js';
+import { wantsTouch } from '../touch.js';
 import Phaser from 'phaser';
 import { INTRO, LESSON } from '../data/dialogues.js';
 import { heroLook } from '../logic/appearance.js';
@@ -11,7 +13,7 @@ import { interact, targetOf, tryStep } from '../logic/interaction.js';
 import { WALL } from '../logic/map.js';
 import { createPlayer, DIRECTIONS } from '../logic/player.js';
 import { passThrough } from '../logic/StoryState.js';
-import { looted, mapFor } from '../logic/world.js';
+import { looted, lootedType, mapFor } from '../logic/world.js';
 import { stairsOf } from '../logic/stairs.js';
 import { calm, sleepWisps } from './aftermathFx.js';
 import { escapeScript } from './escapeScript.js';
@@ -170,11 +172,13 @@ export class MapScene extends Phaser.Scene {
     if (this.mapId === 'square' && this.residents) this.copyNpcs();
   }
 
-  // O que acabou de ser saqueado sai da tela.
+  // O que acabou de ser saqueado sai da tela, ou fica vazio.
   dropLooted() {
     for (const [object, image] of this.lootImages ?? []) {
       if (!looted(object, this.story)) continue;
-      image.destroy();
+      const type = lootedType(object.type);
+      if (!type) image.destroy();
+      else if (type !== object.type) image.setTexture(type);
       this.lootImages.delete(object);
     }
   }
@@ -463,7 +467,7 @@ export class MapScene extends Phaser.Scene {
     cap.fillStyle(PAL.void).fillTriangle(-6, -9, 6, -9, 0, -2);
     cap.fillStyle(PAL.gold).fillTriangle(-4, -9, 4, -9, 0, -4);
     const label = this.add
-      .text(0, -23, 'E', { fontFamily: FONT, fontSize: '24px', color: TEXT.cream })
+      .text(0, -23, wantsTouch() ? '!' : labelOf('interact'), { fontFamily: FONT, fontSize: '24px', color: TEXT.cream })
       .setOrigin(0.5);
     this.tweens.add({ targets: [cap, label], y: '+=3', duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.prompt = this.add.container(0, 0, [cap, label]).setDepth(10000).setVisible(false);

@@ -1,5 +1,5 @@
 // Luta de chefe em tempo real, sem Phaser. step(estado, entrada, segundos) devolve o novo estado e o que aconteceu.
-import { PULSES, skillsFor } from '../data/skills.js';
+import { BARRAGE, HOMING, LANCE_SPEED, PULSES, skillsFor, steer } from '../data/skills.js';
 import { CORE_STAGES } from '../systems/CoreSystem.js';
 import { MOVES } from '../data/bossMoves.js';
 
@@ -61,6 +61,19 @@ function hurtHero(state, damage, events) {
   events.push({ type: 'hurt', ...heroCenter(h), damage });
 }
 
+// Cada lança sai de um ponto em volta do herói. A teleguiada abre em leque e curva; a reta já sai mirada.
+const LANES = [-16, 8, -34, 22];
+function launch(state, s) {
+  const from = heroCenter(state.hero);
+  s.x = from.x;
+  s.y = from.y + LANES[s.lane];
+  const speed = 560 * (LANCE_SPEED[s.skill.affinity] ?? 1);
+  const aim = Math.atan2(state.boss.y - s.y, state.boss.x - s.x) + (s.homing ? (s.lane % 2 ? 0.5 : -0.5) : 0);
+  s.vx = Math.cos(aim) * speed;
+  s.vy = Math.sin(aim) * speed;
+  s.delay = 0;
+}
+
 function cast(state, index, events) {
   const h = state.hero;
   const skill = state.skills[index];
@@ -71,11 +84,11 @@ function cast(state, index, events) {
   const boss = state.boss;
   const damage = h.power * skill.mult;
   events.push({ type: 'cast', skill, ...from, tx: boss.x, ty: boss.y });
-  if (skill.kind === 'shot') {
-    const aim = Math.atan2(boss.y - from.y, boss.x - from.x);
-    for (const spread of [-0.16, 0, 0.16]) {
-      state.shots.push({ x: from.x, y: from.y, vx: Math.cos(aim + spread) * 520, vy: Math.sin(aim + spread) * 520, r: 10, dmg: damage / 2.2, life: 1.6, foe: false, skill, homing: skill.affinity === 'sombras' ? 5 : 0 });
+  if (skill.kind === 'lance') {
+    for (let i = 0; i < BARRAGE.count; i++) {
+      state.shots.push({ x: from.x, y: from.y, vx: 0, vy: 0, r: 10, dmg: damage * BARRAGE.share, life: 1.6, foe: false, skill, lane: i, delay: i * BARRAGE.every, homing: HOMING.has(skill.affinity) });
     }
+    state.shots.filter((s) => s.skill === skill && s.delay === 0).forEach((s) => launch(state, s));
   } else if (skill.kind === 'nova') {
     if (near(from.x, from.y, boss.x, boss.y, 170 + boss.r)) strikeBoss(state, damage, events, skill.id);
     state.shots = state.shots.filter((s) => !(s.foe && near(s.x, s.y, from.x, from.y, 170)));
@@ -106,7 +119,7 @@ function moveHero(state, input, dt, events) {
   const h = state.hero;
   const stuck = state.hazards.some((z) => z.slow && z.tell <= 0 && overlaps(z, h));
   const axis = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-  if (axis && h.dash <= 0) h.face = axis;
+  if (axis && h.dash <= 0 && h.swing <= 0) h.face = axis;
   for (const key of ['dash', 'dashCool', 'swing', 'swingCool', 'invuln', 'ward']) h[key] = Math.max(0, h[key] - dt);
   h.cool = h.cool.map((c) => Math.max(0, c - dt));
   if (input.dash && h.dashCool <= 0) {
@@ -139,11 +152,16 @@ function moveHero(state, input, dt, events) {
   if (input.attack && h.swingCool <= 0) {
     h.swing = 0.16;
     h.swingCool = 0.3;
-    h.swingDir = input.up ? -1 : input.down && h.y < FLOOR ? 1 : 0;
+    // o golpe procura o chefe: vira para o lado dele e, se ele está por cima ou por baixo, a lâmina vai junto
+    const [bx, by] = [state.boss.x - h.x, state.boss.y - heroCenter(h).y];
+    if (bx) h.face = Math.sign(bx);
+    const steep = Math.abs(by) > Math.abs(bx) + state.boss.r;
+    h.swingDir = input.up || (steep && by < 0) ? -1 : (input.down || (steep && by > 0)) && h.y < FLOOR ? 1 : 0;
     events.push({ type: 'swing', ...heroCenter(h), dir: h.swingDir, face: h.face });
     const at = heroCenter(h);
     const reach = { x: at.x + (h.swingDir ? 0 : h.face * 38), y: at.y + h.swingDir * 40 };
-    if (near(reach.x, reach.y, state.boss.x, state.boss.y, 34 + state.boss.r)) {
+    // colado no chefe também vale
+    if (near(reach.x, reach.y, state.boss.x, state.boss.y, 34 + state.boss.r) || near(at.x, at.y, state.boss.x, state.boss.y, 30 + state.boss.r)) {
       // a carapaça engole metade do golpe comum: só a técnica atravessa
       strikeBoss(state, state.boss.traits?.includes('carapaca') ? h.power / 2 : h.power, events, 'slash');
       h.focus = Math.min(h.maxFocus, h.focus + 0.34);
@@ -320,10 +338,13 @@ function moveShots(state, dt, events) {
       }
       continue;
     }
-    if (s.homing) {
-      s.vx += (b.x - s.x) * s.homing * dt;
-      s.vy += (b.y - s.y) * s.homing * dt;
+    if (s.delay > 0) {
+      s.life += dt;
+      s.delay -= dt;
+      if (s.delay <= 0) launch(state, s);
+      continue;
     }
+    if (s.homing) steer(s, b, 14 * dt);
     s.x += s.vx * dt;
     s.y += s.vy * dt;
     if (near(s.x, s.y, b.x, b.y, s.r + b.r - 8)) {

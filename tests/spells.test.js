@@ -59,11 +59,12 @@ describe('desenho das técnicas', () => {
     expect(height(late)).toBeGreaterThan(height(early));
   });
 
-  it('projétil aponta para onde voa e o impacto solta fragmentos', () => {
+  it('a lança aponta para onde voa e o impacto solta fragmentos', () => {
     const skill = SKILLS.find((s) => s.id === 'estilhaco');
     const items = shotShow(skill, { x: 0, y: 0, vx: 0, vy: 100 }, 1);
-    expect(items.filter((i) => i.k === 'bolt').length).toBeGreaterThanOrEqual(3);
-    expect(items.filter((i) => i.k === 'bolt').at(-1).a).toBeCloseTo(Math.PI / 2, 1);
+    expect(items.filter((i) => i.k === 'lance').at(-1).a).toBeCloseTo(Math.PI / 2, 5);
+    expect(items.some((i) => i.k === 'bolt')).toBe(false);
+    expect(spellSprites(skill.affinity).lance).toHaveLength(1);
     expect(burstShow(skill, 10, 10, 0.1).filter((i) => i.k === 'bit').length).toBeGreaterThan(5);
   });
 
@@ -124,5 +125,55 @@ describe('campo e suprema', () => {
     const hits = events.filter((e) => e.type === 'hit');
     expect(hits.length).toBeGreaterThan(1);
     expect(hits.every((e) => e.tick)).toBe(true);
+  });
+});
+
+describe('barragem de lanças', () => {
+  const FIRST = ['garra', 'lamina', 'brasa', 'estilhaco', 'faisca', 'navalha'];
+  const fire = (affinity) => {
+    let s = createArena({ boss: BOSSES.sineiro, stage: 'corrompido', affinity });
+    s.boss.rest = 99;
+    const events = [];
+    let queued = 0;
+    for (let i = 0; i < 150; i++) {
+      const out = step(s, i === 0 ? { skill: 0 } : {}, 1 / 60);
+      s = out.state;
+      s.hero.hp = s.hero.maxHp;
+      if (i === 0) queued = s.shots.filter((x) => !x.foe).length;
+      events.push(...out.events.filter((e) => e.type === 'hit').map((e) => ({ ...e, frame: i })));
+    }
+    return { events, queued };
+  };
+
+  it('a primeira técnica de cada afinidade é uma barragem', () => {
+    expect(SKILLS.filter((s) => s.kind === 'lance').map((s) => s.id)).toEqual(FIRST);
+  });
+
+  it('na arena são quatro lanças, uma depois da outra, cada uma com o seu dano', () => {
+    for (const a of AFFINITIES) {
+      const { events, queued } = fire(a);
+      expect(queued, a).toBe(4);
+      expect(events, a).toHaveLength(4);
+      expect(new Set(events.map((e) => e.frame)).size, a).toBe(4);
+    }
+  });
+
+  it('no mapa acertam quatro vezes, e a que sobra procura outra sombra', () => {
+    const enemy = Object.values(ENEMIES).find((e) => e.name === 'Sombra Densa');
+    let s = createSkirmish({ stage: 'corrompido', affinity: 'chamas' });
+    s = addFoe(s, { id: 'a', enemy, x: 4, y: 1 });
+    s.foes[0].born = 0;
+    s.foes[0].hp = 1;
+    s = addFoe(s, { id: 'b', enemy, x: 4, y: 3 });
+    s.foes[1].born = 0;
+    s.foes[1].hp = 9999;
+    const events = [];
+    for (let i = 0; i < 120; i++) {
+      const out = stepSkirmish(s, { hero: { x: 1, y: 1, face: 'right' }, skill: i === 0 ? 0 : null }, 1 / 60, () => true);
+      s = out.state;
+      s.hero.hp = s.hero.maxHp;
+      events.push(...out.events.filter((e) => e.type === 'hit'));
+    }
+    expect(events.map((e) => e.id)).toEqual(['a', 'b', 'b', 'b']);
   });
 });

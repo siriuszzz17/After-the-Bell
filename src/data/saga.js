@@ -191,6 +191,6 @@ export const SAGA_INTERACTIONS = Object.fromEntries(Object.entries(REGIONS).flat
     if (missing) {
       return { lines: [narra('O círculo no chão acende quando você pisa nele e empurra você de volta.'), narra(`O selo pede o que este lugar lembra. Faltam ${missing} ${missing === 1 ? 'memória' : 'memórias'}: procure os fios vermelhos.`)] };
     }
-    return { lines: [narra('O círculo no chão apaga. O selo deixa você passar.'), ...BOSS_INTRO[id]], effect: 'bellBoss' };
+    return { lines: [narra('Você toca o sino. O círculo no chão acende e puxa você para dentro.'), ...BOSS_INTRO[id]], effect: 'bellBoss' };
   }],
 ]));

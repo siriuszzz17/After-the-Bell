@@ -53,10 +53,17 @@ export function looted(o, story) {
   return !!spot && !!story.survival?.searched?.includes(spot);
 }
 
+// Só o que está solto no chão some com o saque. Móvel fica; o que tinha nas prateleiras é que some.
+const LOOSE = new Set(['rubble', 'crate']);
+const EMPTIED = new Set(['shelf-food', 'med-cabinet', 'cart']);
+export const lootedType = (type) => (LOOSE.has(type) ? null : EMPTIED.has(type) ? `${type}-empty` : type);
+
 // O que já foi: saques, guardiões derrubados (`once`), gente levada à praça e Ecos Perdidos pegos (`goneIf`).
 function taken(map, story) {
-  const gone = (o) => looted(o, story) || (o.goneIf && story.seen.includes(o.goneIf)) || (o.once && o.enemy && story.seen.includes(`${o.id}-down`));
-  return map.objects.some(gone) ? { ...map, objects: map.objects.filter((o) => !gone(o)) } : map;
+  const emptied = (o) => looted(o, story) && lootedType(o.type);
+  const gone = (o) => (looted(o, story) && !lootedType(o.type)) || (o.goneIf && story.seen.includes(o.goneIf)) || (o.once && o.enemy && story.seen.includes(`${o.id}-down`));
+  if (!map.objects.some((o) => gone(o) || emptied(o))) return map;
+  return { ...map, objects: map.objects.filter((o) => !gone(o)).map((o) => (emptied(o) ? { ...o, type: lootedType(o.type) } : o)) };
 }
 
 // O mapa como ele está agora, de acordo com a história.
