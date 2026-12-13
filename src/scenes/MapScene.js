@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { INTRO, LESSON } from '../data/dialogues.js';
 import { heroLook } from '../logic/appearance.js';
-import { partyFollows, placeBehind } from '../logic/followers.js';
+import { companionsOf, partyFollows, placeBehind } from '../logic/followers.js';
 import { regionTile } from '../graphics/regionArt.js';
 import { terrainField, touches } from '../logic/terrain.js';
 import { paintTerrain } from '../graphics/wildsArt.js';
@@ -14,7 +14,7 @@ import { passThrough } from '../logic/StoryState.js';
 import { mapFor } from '../logic/world.js';
 import { stairsOf } from '../logic/stairs.js';
 import { calm, sleepWisps } from './aftermathFx.js';
-import { COMPANIONS, escapeScript } from './escapeScript.js';
+import { escapeScript } from './escapeScript.js';
 import { feet, STEP_MS, TILE } from './grid.js';
 import { chapterScript } from './chapterScript.js';
 import { homeScript } from './homeScript.js';
@@ -90,7 +90,7 @@ export class MapScene extends Phaser.Scene {
     this.followLight = applyMood(this, this.mapId, this.story);
     // Na fuga e depois do reencontro, Zack e Emy seguem o herói (na torre, esperam lá embaixo).
     if (this.partyFollows() && mapId !== 'clocktower') {
-      this.gatherParty(placeBehind(this.map, this.player, COMPANIONS.length));
+      this.gatherParty(placeBehind(this.map, this.player, companionsOf(this.story).length));
     }
     this.startLife();
     this.startResidents();

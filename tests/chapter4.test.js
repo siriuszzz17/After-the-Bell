@@ -299,7 +299,7 @@ describe('Parte 2: o Salão do Sino e os finais', () => {
     expect(objectiveFor(after, 'wilds', core('puro'))).toMatch(/sinos \(0\/4\)/);
     // desperto, ainda há o Vazio e a travessia antes do Salão
     expect(objectiveFor({ ...after, awakened: true }, 'wilds', core('puro'))).toBe('Volte à praça');
-    const crossed = { ...after, awakened: true, seen: [...after.seen, 'beat:caderno-lido', 'beat:clara', ...['vera-dorme', 'voce-nao-serve', 'noite-hospital', 'bolinha', 'fio-davi', 'travessia', 'sala-outra'].map((id) => `beat:${id}`)] };
+    const crossed = { ...after, awakened: true, seen: [...after.seen, 'beat:caderno-lido', 'beat:clara', ...['bolsos', 'vera-dorme', 'voce-nao-serve', 'noite-hospital', 'bolinha', 'fio-davi', 'travessia', 'sala-outra'].map((id) => `beat:${id}`)] };
     expect(objectiveFor(crossed, 'wilds', core('puro'))).toMatch(/Salão do Sino/);
     expect(objectiveFor({ ...after, ending: 'lacos' }, 'wilds', core('puro'))).toBe('');
   });
@@ -320,11 +320,11 @@ describe('Parte 2: o Salão do Sino e os finais', () => {
       expect(INTERACTIONS.momEnding({ ending: kind }).lines.length, kind).toBeGreaterThan(2);
     }
     const awake = (ending) => mapFor('livingroom', { ...after, ending, carriedMom: true, seen: [] });
-    for (const kind of ['selar', 'lacos']) {
+    // "abrir" agora é o final do irmão: ele traz a mãe de volta (story.md)
+    for (const kind of ['selar', 'lacos', 'abrir']) {
       expect(awake(kind).npcs.map((n) => n.id), kind).toContain('mom');
       expect(awake(kind).objects.some((o) => o.type === 'sofa-mom'), kind).toBe(false);
     }
-    expect(awake('abrir').objects.some((o) => o.type === 'sofa-mom')).toBe(true);
     expect(INTERACTIONS.sofaMom({ ...after, ending: 'abrir' }).lines.length).toBeGreaterThan(1);
   });
 

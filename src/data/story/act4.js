@@ -71,7 +71,7 @@ export const ACT4 = [
         vera('{neutro}Então eu volto de noite.'),
         narra('À noite, os sininhos deles chamam o que anda no escuro. Alguém tem que segurar o portão.'),
         alvaro('{serio}O turno é meu. Vai pra enfermaria.'),
-      ), fight('sombra-portao'), show(...RENAN_FALL), run((s) => ({ story: { renanDead: true } }))),
+      ), fight('sombra-portao'), show(...RENAN_FALL), run((s) => ({ story: { renanDead: true, seen: [...s.seen, 'beat:renan'] } }))),
     ],
   },
   {

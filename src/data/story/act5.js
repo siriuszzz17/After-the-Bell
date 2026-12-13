@@ -43,7 +43,8 @@ export const ACT5 = [
     )],
   },
   {
-    id: 'bolsos', map: 'elderhouse', when: (s) => (s.bells?.length ?? 0) >= 3 && !s.awakened,
+    id: 'bolsos', map: 'elderhouse', // continua aberta depois do despertar: quem passou direto ainda ouve a confissão
+    when: (s) => (s.bells?.length ?? 0) >= 3 && !s.ending,
     goal: 'Fale com o velho sobre os óculos do professor',
     steps: [
       say(
@@ -76,8 +77,8 @@ export const CAPTIVE_STEPS = [
   ] },
   ...offer(2, 'primeiro-dia', 'pai'),
   ...offer(4, 'piada', 'lanche', 'vassoura'),
-  ...offer(7, 'ate-praca', 'jonas'),
-  ...offer(8, 'voz-mae', 'medo'),
+  ...offer(5, 'voz-mae', 'ate-praca'),
+  ...offer(8, 'medo', 'jonas'),
   { say: [narra('No sexto dia, trouxeram Dona Cida e Jonas. Nenhum dos dois volta.')] },
   ask('ficou', 'Ao lado de quem você fica?', ['jonas', 'Ficar com o Jonas'], ['cida', 'Ficar com a Dona Cida']),
   when(chose('ficou', 'jonas'), { say: [

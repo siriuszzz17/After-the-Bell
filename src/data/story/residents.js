@@ -65,7 +65,7 @@ export const RESIDENTS = [
     ],
   },
   {
-    id: 'rute', map: 'square', when: (s) => !s.ending && s.bells?.includes('metro'), goal: 'Fale com a Rute, na praça',
+    id: 'rute', map: 'square', when: (s) => !s.ending && s.bells?.includes('metro') && !s.survival?.dead?.includes('rute'), goal: 'Fale com a Rute, na praça',
     steps: [
       say(
         narra('Rute apresentava o programa da manhã na rádio. Ela não fala com ninguém desde a primeira noite.'),

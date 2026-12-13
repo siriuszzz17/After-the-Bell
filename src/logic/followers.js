@@ -39,6 +39,9 @@ export function stepParty(party, leaderBefore) {
 }
 
 // Quando Zack e Emy andam atrás do herói.
+// Quem anda com o herói: quem não deixou o Zack voltar segue só com a Emy.
+export const companionsOf = (story) => (story.choices?.['zack-volta'] === 'nao' ? ['emy'] : ['zack', 'emy']).map((id) => ({ id }));
+
 export function partyFollows(story, mapId) {
   if (BELLS.includes(mapId) || GENERATED[mapId]) return false; // a Pedra só leva o herói; alas e zonas da fenda também são dele
   const escaping = story.seen.includes('regroup') && !story.night && !story.dayTwo;

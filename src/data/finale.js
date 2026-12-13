@@ -72,7 +72,7 @@ export const FINAL_CHOICES = (story) => [
   ...(bondsOf(story) >= BONDS_NEEDED ? [{ label: 'Dividir o preço com Zack e Emy', value: 'lacos' }] : []),
   ...(canVigil(story) ? [{ label: 'Terminar o serviço da Vera', value: 'vigia' }] : []),
 ];
-export const LOCKED_HINT = 'Há uma terceira porta, mas ela só se abre para quem criou laços: mostrar o que se esconde, dar o que falta, cumprir o que se promete.';
+export const LOCKED_HINT = 'Há outra porta, mas ela só se abre para quem criou laços: mostrar o que se esconde, dar o que falta, cumprir o que se promete.';
 
 // ---- os finais ----
 export const ENDING_SEAL = [
@@ -87,7 +87,7 @@ export const ENDING_OPEN = [
   narra('O herói empurra. O sino toca, e toca, e a fenda se escancara como um bocejo do mundo.'),
   nobilis('{sorriso}Obrigado. De verdade.'),
   narra('Nobilis levanta a máscara do chão, encaixa as duas metades no rosto e sorri. O sorriso pintado volta a ser o único.'),
-  narra('Lá fora, as sombras ficam de pé. Os que dormem continuam dormindo.'),
+  narra('Lá fora, as sombras ficam de pé. Só a sua mãe abre os olhos, inteira.'),
 ];
 export const ENDING_THREAD = [
   eu('{serio}Zack. Emy. Eu preciso de vocês.'),
@@ -107,7 +107,7 @@ export const EPILOGUE = {
   vigia: ['A cidade ficou segura.', 'Você limpa a espada ao lado de um sofá vazio.', 'Você cochila. A mão com o sininho começa a cair.'],
   velho: ['Anos depois, um velho sem nome mora onde a fenda ficava.', 'Ele ensina quem aparece.', 'Uma criança pergunta como ele se chama.', 'Ele ri, e não sabe de quê.'],
   cozinha: ['Uma sombra senta à mesa toda manhã.', 'A mãe põe uma xícara na frente dela, porque sim.', 'Ela nunca bebe.'],
-  abrir: ['A fenda não fechou.', 'As sombras ocupam a cidade, uma casa de cada vez.', 'O herói olha para o céu. Atrás da rachadura, a mesma boca.', 'A manhã não voltou.'],
+  abrir: ['A fenda não fechou.', 'A sua mãe voltou, inteira.', 'Pela janela, a praça repete o último hábito.', 'Ela fecha a cortina e pergunta se você quer mais café.'],
   lacos: ['A fenda fechou.', 'O fio vermelho continua nas mãos de quem se ajudou.', 'O herói guardou o núcleo, e uma máscara partida, que ninguém jamais reclamou.', 'O nome verdadeiro dele? O sino ainda guarda.'],
 };
 
@@ -147,11 +147,11 @@ export const END_CREDITS = 'After the Bell';
 // A mãe, na sala, no dia seguinte: depende de como acabou.
 export const MOM_ENDING = {
   selar: [
-    narra('Domingo de manhã. O cheiro de café vem da cozinha.'),
-    mae('{sorriso}Bom dia, filho. {preocupado}Você está com cara de quem não dormiu.'),
-    eu('{sorriso}Eu... acho que dormi o suficiente.'),
-    mae('{sorriso}Tem pão. Senta.'),
-    narra('A fenda sumiu do céu. Uma cicatriz fina, quase invisível, ainda corta as nuvens. Mas hoje o sino bate só para chamar para a aula.'),
+    narra('Domingo de manhã. A sua mãe acordou e encontra um rapaz sentado na sala.'),
+    mae('{preocupado}Desculpa, eu tenho a impressão de que te conheço.'),
+    eu('{triste}Acho que não.'),
+    mae('{sorriso}Aceita um café? Eu faço com sal. A minha mãe fazia assim.'),
+    narra('Você aceita, faz careta e bebe tudo. Ela ri sem saber por quê.'),
   ],
   manha: [
     mae('{sorriso}Senta. Eu vou te contar como você era.'),
@@ -159,7 +159,7 @@ export const MOM_ENDING = {
     mae('{feliz}Desde o café que você fingia gostar.'),
     narra('Alguém bate na porta.'),
   ],
-  vigia: [narra('O sofá está vazio. A manta, dobrada.')],
+  vigia: [narra('O sofá está vazio. A manta, dobrada. Você não se senta.')],
   velho: [narra('A casa está igual. Ninguém ali sabe o seu nome, nem você.')],
   cozinha: [mae('{triste}Eu fiz o café. Está na sua frente.'), narra('A xícara esfria.')],
   lacos: [
@@ -170,9 +170,9 @@ export const MOM_ENDING = {
     narra('A mãe sorri. O café esfria na mesa, porque os dois têm muita coisa para falar.'),
   ],
   abrir: [
-    narra('A mãe continua no sofá. O fio de Ícor sobre a cabeça dela agora sobe sem parar.'),
-    eu('{triste}Eu acordo você. {choro}Eu prometo. Eu só preciso... {triste}de mais tempo.'),
-    narra('Ninguém responde. Lá fora, um sino bate sozinho.'),
+    mae('{sorriso}Bom dia, Biel. Eu fiz o seu café.'),
+    narra('Ela se lembra de tudo. Pela janela, as sombras de quem você conhecia repetem o último hábito.'),
+    mae('{neutro}Fecha a cortina, filho. Quer mais um pouco?'),
   ],
 };
 

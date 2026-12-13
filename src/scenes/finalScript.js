@@ -19,7 +19,7 @@ export const finalScript = {
     this.scripted = true;
     const bonded = bondsOf(this.story) >= BONDS_NEEDED;
     const reflex = () => this.say(REFLEX_OFFER, () => this.bossFight('reflexo', () => this.finalChoice()));
-    const second = () => this.say([...NOBILIS_TRUE, ...(bonded ? ZACK_RETURNS : [])], () =>
+    const second = () => this.say([...NOBILIS_TRUE, ...(bonded && this.story.choices?.['zack-volta'] !== 'nao' ? ZACK_RETURNS : [])], () =>
       this.bossFight('nobilis2', () => this.say(BELL_FALL, reflex), { allies: bonded ? 2 : 1 }));
     this.say(BELL_FIGHT_START, () => this.bossFight('nobilis1', () => this.say(BELL_CRACK, second), { allies: 1 }));
   },

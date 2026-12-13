@@ -1,5 +1,5 @@
 // A história nova: cenas bem formadas, lembranças, chamada final e finais.
-import { partyFollows } from '../src/logic/followers.js';
+import { companionsOf, partyFollows } from '../src/logic/followers.js';
 import { EPILOGUE, FINAL_CHOICES, MOM_ENDING } from '../src/data/finale.js';
 import { fateOf, rollCall } from '../src/logic/endings.js';
 import { describe, expect, it } from 'vitest';
@@ -73,7 +73,7 @@ describe('a chamada e os finais', () => {
   });
   it('perder o medo e a voz leva à cozinha; nunca poupar leva ao velho', () => {
     expect(fateOf(story({ given: ['medo', 'voz-mae'] }), null)).toBe('cozinha');
-    expect(fateOf(story({ kills: { 'sombra-fraca': 90 } }), null)).toBe('velho');
+    expect(fateOf(story({ kills: { 'sombra-fraca': 90 }, seen: ['beat:bolsos'] }), null)).toBe('velho');
     expect(fateOf(story({ spared: 5 }), null)).toBeNull();
   });
   it('todo final tem epílogo e uma fala da mãe', () => {
@@ -103,5 +103,29 @@ describe('lembranças e caderno', () => {
     expect(keepsakeTitle(s)).toBe('Coisas caídas');
     expect(keepsakeTitle(markBeat(s, 'bolsos'))).toBe('Pessoas');
     expect(notebook(markBeat(s, 'jonas-nome'))).toContain('Jonas');
+  });
+});
+
+describe('achados da revisão', () => {
+  it('dá para entregar o medo e a voz da mãe (o final da cozinha existe)', () => {
+    const asks = CAPTIVE_STEPS.filter((s) => s.ask?.id.startsWith('dia-')).map((s) => s.ask.options.map((o) => o.value));
+    const day = (id) => asks.findIndex((o, i) => o.includes(id) && i >= 0);
+    expect(asks.some((o) => o.includes('medo') && !o.includes('voz-mae'))).toBe(true);
+    expect(day('voz-mae')).not.toBe(day('medo'));
+  });
+  it('a confissão do velho continua possível depois do despertar, e sem ela o final não é forçado', () => {
+    const late = story({ awakened: true, bells: ['hospital', 'metro', 'dam', 'drowned'] });
+    expect(pendingBeat(late, null, 'elderhouse').id).toBe('bolsos');
+    expect(fateOf(story({ kills: { 'sombra-fraca': 90 } }), null)).toBeNull();
+  });
+  it('Rute morta não fala nem entra na chamada', () => {
+    const s = story({ bells: ['metro'], survival: { dead: ['rute'] }, seen: ['beat:radio'] });
+    expect(BEATS.find((b) => b.id === 'rute').when(s)).toBe(false);
+    expect(rollCall(s).some((n) => n.who === 'Rute')).toBe(false);
+  });
+  it('quem não deixou o Zack voltar não o tem ao lado', () => {
+    const s = story({ nobilisBack: true, choices: { 'zack-volta': 'nao' } });
+    expect(companionsOf(s).map((c) => c.id)).toEqual(['emy']);
+    expect(companionsOf(story({})).map((c) => c.id)).toEqual(['zack', 'emy']);
   });
 });

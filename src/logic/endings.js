@@ -19,7 +19,7 @@ export function rollCall(story) {
     call('???', 'Nina', story.choices?.velho === 'sim'),
     call('Nobilis', 'Clara', story.choices?.saida === 'nomes'),
   ];
-  return done(story, 'radio') ? [...list, call('Rute', 'a cidade inteira', true)] : list;
+  return done(story, 'radio') && alive('rute') ? [...list, call('Rute', 'a cidade inteira', true)] : list;
 }
 export const missingNames = (story) => rollCall(story).filter((n) => !n.said).length;
 
@@ -30,6 +30,7 @@ export const canVigil = (story) => story.choices?.marta === 'entregar';
 // Alguns finais não se escolhem: acontecem quando se tenta selar.
 export function fateOf(story, core) {
   if (forgot(story, core, 'medo') && forgot(story, core, 'voz-mae')) return 'cozinha';
-  if (!story.spared && fallenCount(story) >= 80) return 'velho';
+  // só pesa em quem soube o que eram as sombras e mesmo assim nunca poupou nenhuma
+  if (done(story, 'bolsos') && !story.spared && fallenCount(story) >= 80) return 'velho';
   return null;
 }

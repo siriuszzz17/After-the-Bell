@@ -1,5 +1,5 @@
 import { REGROUP, TALKS } from '../data/dialogues.js';
-import { stepParty } from '../logic/followers.js';
+import { companionsOf, stepParty } from '../logic/followers.js';
 import { completeEvent } from '../logic/StoryState.js';
 import { pendingEvent } from '../logic/world.js';
 import { enemyById } from '../data/enemies.js';
@@ -12,7 +12,6 @@ import { feet, STEP_MS, TILE } from './grid.js';
 import { playSummon, spriteBody } from './summonFx.js';
 import { audio } from '../audio/index.js';
 
-export const COMPANIONS = ['zack', 'emy'];
 
 // Sem inimigo definido (os Distorcidos da fuga): o grande é uma sombra densa, o resto é errante.
 const artOf = (type, enemy) => (enemy ? foeFor(enemyById(enemy)).art : type === 'distorted-big' ? 'densa' : 'errante');
@@ -26,8 +25,9 @@ function shadowTextures(scene, art) {
 // Depois da fenda: grupo, Distorcidos e despertar. São métodos do MapScene.
 export const escapeScript = {
   gatherParty(spots) {
-    this.party = spots.map((spot, i) => {
-      const id = COMPANIONS[i];
+    const ids = companionsOf(this.story);
+    this.party = spots.slice(0, ids.length).map((spot, i) => {
+      const { id } = ids[i];
       const sprite = this.add.image(...feet(spot.x, spot.y), `${id}-${spot.facing}-0`).setOrigin(0.5, 1);
       this.breathe(sprite, i + 3);
       return { ...spot, id, sprite: sprite.setDepth(sprite.y + 2 - i) };
