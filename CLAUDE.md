@@ -97,7 +97,7 @@ Só então o arco abre o Salão: Nobilis (duas formas), o **Reflexo** e a decis�
 ## Arena: chefes em tempo real (estilo Terraria)
 
 Chefes não usam turnos. `logic/arena.js` (puro, passo fixo, testado em `tests/arena.test.js`) + `data/bosses.js` + `scenes/ArenaScene.js` + `scenes/heroRig.js` (herói): pulo duplo, esquiva com invulnerabilidade, golpe em três direções (para baixo quica),
-plataformas, aviso antes de cada ataque e segunda fase. Perder mostra "Levante." e repete a luta. Controles: A/D ou setas, W/Espaço pula, J/E/clique golpeia, K/Shift esquiva, 1-7 técnicas; no toque há botões extras. O Esc não sai da arena.
+plataformas, aviso antes de cada ataque e segunda fase. Perder mostra "Levante." e repete a luta. Controles: A/D ou setas, W/Espaço pula, J/E/clique golpeia, K/Shift esquiva, 1-7 técnicas; no toque há botões extras. `Esc` (ou o botão Menu) pausa a luta e abre o menu só com Continuar, Som e Voltar ao título (`logic/pauseMenu.js`).
 
 ### Chefes: pixel art esculpida
 

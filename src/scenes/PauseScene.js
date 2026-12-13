@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { arcOf } from '../logic/arcs.js';
 import { CHEATS_ENABLED } from '../logic/cheats.js';
+import { pauseItems } from '../logic/pauseMenu.js';
 import { describeSave } from '../logic/saveGame.js';
 import { audio } from '../audio/index.js';
 import { PAL, panel, TEXT } from './uiKit.js';
@@ -17,8 +18,9 @@ export class PauseScene extends Phaser.Scene {
     super('pause');
   }
 
-  create({ from, tab = null }) {
+  create({ from, tab = null, fight = false }) {
     this.from = from;
+    this.fight = fight; // aberto de dentro da arena: a luta é que fica parada
     this.choice = 0;
     this.armed = false; // "voltar ao título" pede confirmação
     this.closing = false;
@@ -54,15 +56,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   get items() {
-    return [
-      { id: 'resume', label: 'Continuar' },
-      { id: 'inventory', label: 'Inventário' },
-      { id: 'journal', label: 'Diário' },
-      ...(CHEATS_ENABLED ? [{ id: 'cheats', label: 'Cheats (teste)' }] : []),
-      { id: 'save', label: 'Salvar jogo' },
-      { id: 'sound', label: audio.muted ? 'Som: desligado' : 'Som: ligado' },
-      { id: 'title', label: 'Voltar ao título' },
-    ];
+    return pauseItems({ fight: this.fight, cheats: CHEATS_ENABLED, muted: audio.muted });
   }
 
   paint() {
@@ -159,6 +153,7 @@ export class PauseScene extends Phaser.Scene {
       return this.say('O que veio depois do último save se perde. Aperte de novo.', TEXT.gold);
     }
     this.closing = true;
+    if (this.fight) this.scene.stop('arena');
     this.scene.stop('map');
     this.scene.stop();
     this.scene.start('title');
@@ -168,8 +163,11 @@ export class PauseScene extends Phaser.Scene {
     if (this.closing) return;
     this.closing = true;
     audio.play('menuMove');
-    this.scene.setVisible(true, 'ui');
-    this.scene.resume('map');
+    if (this.fight) this.scene.resume('arena');
+    else {
+      this.scene.setVisible(true, 'ui');
+      this.scene.resume('map');
+    }
     this.scene.stop();
   }
 }
