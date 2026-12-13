@@ -571,7 +571,7 @@ export const LESSON_CONTROL = [
 ];
 export const LESSON_CONTROL_DONE = [
   velho('{feliz}Isso. Você já não luta contra o núcleo. {sorriso}Luta com ele.'),
-  velho('{sorriso}Falta só o ritual. O último do Corrompido. {neutro}Quando estiver pronto, fale comigo.'),
+  velho('{sorriso}O Neutro não vem hoje. {serio}Ele pede Ícor que você ainda não tem e um corpo que aguente. {neutro}Um dia você volta por ele.'),
 ];
 export const LESSON_CONTROL_LOST = [
   velho('{preocupado}Calma. A sombra amarrada se desfez. {sorriso}Ninguém se perdeu. Respire entre um poder e outro, e tente de novo.'),

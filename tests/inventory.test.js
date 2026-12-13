@@ -48,19 +48,19 @@ describe('the core inventory', () => {
   it('lists the lessons of the corrupted core and the chosen affinity', () => {
     const view = inventoryView(story({ metElder: true, seen: [LESSONS[0]] }), { ...core('corrompido'), affinity: 'gelo' });
     expect(view.affinity).toBe('Gelo');
-    expect(view.requirements.map((r) => r.done)).toEqual([true, false, false]);
+    expect(view.requirements.map((r) => r.done)).toEqual([true, false, false, false, false]); // três lições, caçada e Ícor
     expect(view.control).toBeGreaterThan(0);
   });
 
   it('shows energy and items needed from the neutral core on', () => {
-    const rich = addItem(core('neutro', 3000), 'cristal-ciano');
+    const rich = addItem(core('neutro', 4000), 'cristal-ciano');
     const view = inventoryView(story({ metElder: true, kills: { 'sombra-fraca': 12, 'sombra-densa': 4 }, seen: ['recado-orlando'] }), rich);
     expect(view.free).toBe(false);
     expect(view.requirements).toEqual([
       { label: 'Caçar Sombras Errantes 10/10', done: true },
       { label: 'Caçar Sombras Densas 4/4', done: true },
       { label: 'O recado do Orlando', done: true },
-      { label: 'Ícor 3000/2000', done: true },
+      { label: 'Ícor 4000/3000', done: true },
       { label: 'Cristal Ciano', done: true },
     ]);
     expect(view.items).toEqual([{ id: 'cristal-ciano', name: 'Cristal Ciano', count: 1 }]);

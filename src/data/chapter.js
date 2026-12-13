@@ -29,7 +29,7 @@ export const REUNION = [
   eu('{triste}Desculpem. Eu não senti o tempo passar. {preocupado}Alguém olhou a minha mãe?'),
   emy('{sorriso}Todo dia. {triste}Ela respira igual. {sorriso}Eu troquei a manta de manhã.'),
   emy('{preocupado}Mas está diferente. {medo}O ar em volta de você pesa. {serio}Pesa e é calmo, como antes de uma tempestade.'),
-  eu('{sorriso}Eu achei o velho. {serio}O núcleo subiu duas classes. Não é mais quebrado: é neutro, cinza. {sorriso}E eu sei segurá-lo.'),
+  eu('{sorriso}Eu achei o velho. {serio}O núcleo não é mais quebrado: é corrompido, preto inteiro. {sorriso}E eu sei segurá-lo.'),
   zack('{susto}Então eu não sou o único esquisito. {sorriso}Olha só.'),
   narra('Zack estende a palma da mão. Uma faísca laranja pula, treme e se apaga, com cheiro de fósforo.'),
   zack('{serio}Aconteceu quando um Distorcido {medo}me encurralou, na casa do meu irmão. {triste}Eu só queria que ele sumisse. {preocupado}Ele sumiu.'),

@@ -4,9 +4,9 @@ import { absorbEnergy } from '../systems/CoreSystem.js';
 
 // Multiplicador por mapa: a cidade é rasa; as regiões dos sinos e as zonas da fenda, fundas.
 export const TIER = {
-  wilds: 1.5, north: 1.5, forest: 2,
-  hospital: 3, metro: 3, dam: 3.5, drowned: 3.5,
-  glass: 3, ruins: 4, ash: 4.5, cathedral: 5,
+  wilds: 1.25, north: 1.25, forest: 1.5,
+  hospital: 2, metro: 2, dam: 2.25, drowned: 2.25,
+  glass: 2, ruins: 2.5, ash: 2.75, cathedral: 3,
 };
 
 // As alas de uma região (`hospital-2`) valem o mesmo que a entrada.
@@ -17,10 +17,10 @@ export const grant = (core, amount) => absorbEnergy(core, amount);
 
 // O que cada chefe e guardião paga ao cair.
 export const BOSS_ICOR = {
-  enfermeira: 1500, condutor: 1600, afogada: 1800, sineiro: 2000, zack: 1200,
-  'guardiao-hospital': 700, 'guardiao-metro': 700, 'guardiao-dam': 800, 'guardiao-drowned': 800,
-  'guardiao-glass': 900, 'guardiao-ruins': 1100, 'guardiao-ash': 1300, 'guardiao-cathedral': 2500,
+  enfermeira: 500, condutor: 550, afogada: 600, sineiro: 700, zack: 400,
+  'guardiao-hospital': 250, 'guardiao-metro': 250, 'guardiao-dam': 300, 'guardiao-drowned': 300,
+  'guardiao-glass': 350, 'guardiao-ruins': 400, 'guardiao-ash': 500, 'guardiao-cathedral': 900,
 };
 
 // Cada Eco Perdido espalhado pelo mundo.
-export const LOST_ECHO_ICOR = 150;
+export const LOST_ECHO_ICOR = 60;

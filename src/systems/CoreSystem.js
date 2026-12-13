@@ -26,12 +26,12 @@ export const EFFICIENCY = { quebrado: 1, corrompido: 0.8, neutro: 0.6, energizad
 
 // O que o velho exige para refinar o núcleo de cada classe. Os itens vêm da história
 // e de missões difíceis.
-// Os dois primeiros refinos são de graça (`free`): o velho cobra lições e missões, não farm.
-// A partir do Neutro, é preciso energia: das sombras (mais nos lugares fundos), das missões, dos chefes e dos Ecos Perdidos.
+// Só o primeiro refino é de graça (`free`): o velho cobra os Ecos, não farm.
+// Do Corrompido em diante é preciso energia: das sombras (mais nos lugares fundos), das missões, dos chefes e dos Ecos Perdidos.
 export const REFINEMENTS = {
   quebrado: { energy: 0, free: true, items: {} },
-  corrompido: { energy: 0, free: true, items: {} },
-  neutro: { energy: 2000, items: { 'cristal-ciano': 1 } },
+  corrompido: { energy: 1200, items: {} },
+  neutro: { energy: 3000, items: { 'cristal-ciano': 1 } },
   energizado: { energy: 6000, items: { 'essencia-branca': 1 } },
   puro: { energy: 15000, items: { 'coracao-supremo': 1 } },
 };

@@ -78,7 +78,7 @@ Todo o texto do jogo é em português do Brasil.
 
 ## Mundo grande (branch `mundo-grande`, aguarda teste)
 
-- **Ícor sem farm** (`logic/icor.js`): `TIER` por mapa (cidade 1 a Catedral 5) multiplica o que cada sombra rende; missões, chefes (`BOSS_ICOR`) e Ecos Perdidos pagam Ícor inteiro (`grant`). Refino: Neutro 2000, Energizado 6000, Puro 15000.
+- **Ícor sem farm** (`logic/icor.js`): `TIER` por mapa (cidade 1 a Catedral 5) multiplica o que cada sombra rende; missões, chefes (`BOSS_ICOR`) e Ecos Perdidos pagam Ícor inteiro (`grant`). Refino pela classe atual: Corrompido 1200, Neutro 3000, Energizado 6000, Puro 15000.
 - **Masmorras** (`logic/dungeon.js` gera por semente, sempre conexo; `data/dungeons.js` monta): cada sino tem três alas (`hospital`, `hospital-2`, `hospital-3`): três fios vermelhos (memórias), o guardião da Ala 2 tranca a descida, o selo da Ala 3 só abre com as três memórias e o chefe fala antes. Passagens: objeto `passage` ligado por `linkPassages` em `data/maps.js`; porta com `need(story)`/`hint` também vale.
 - **Ordem dos sinos** (`bellGate` em `logic/saga.js`): o 2º pede o mapa do Seu Tomás (`tomas-map`, Bairro Norte); represa e bairro pedem Energizado (a Essência Branca chega com o 2º sino); o 4º pede o badalo (`guardiao-ruins-down`).
 - **Zonas da fenda** pela rachadura a sudoeste dos Campos (`RIFT_GATE`): Bosque de Vidro (`plazaDefended`), Ruínas Suspensas (`nobilisBack`), Mar de Cinzas (2 sinos), Catedral dos Ecos (`awakened`, Coração Supremo). Arte em `graphics/riftArt.js` e temas em `regionArt.js`.
@@ -297,7 +297,7 @@ O objetivo atual (`objectiveFor`) depende do estado, do mapa e do núcleo.
 - **As sombras do tutorial (a da escola e o guardião) não dão energia** (`energy: 0` em `data/aftermath.js`): só despertam o núcleo e caem.
 
 - O núcleo nasce **Quebrado** (primeiro monstro da escola) e só sobe de classe pelo **refino**, feito com o velho.
-- **Os dois primeiros refinos são grátis** (`REFINEMENTS[...].free`: sem energia nem item). A farm só existe do Neutro em diante.
+- **Só o primeiro refino é grátis** (`REFINEMENTS[...].free`). Fechadas as três lições, o velho manda o herói para casa ainda Corrompido (`sendHome`); o Neutro vem depois da farm (1200 de Ícor e a caçada `cacada-primeira`). Refinos: 1200, 3000, 6000, 15000; chefes, missões, Ecos Perdidos e `TIER` pagam pouco de propósito (`tests/ritmo.test.js`).
 - **Afinidade:** escolhida uma vez, na lição 1 do Corrompido (`AffinityScene`): `sombras`, `luz`, `chamas`, `gelo`, `relampago`, `vento`.
   Cada uma dá um **poder** na batalha (`data/powers.js`, ação "Poder"; gasta foco, Defender devolve). `CONTROL` por classe
   (`controlOf`) dosa o dano e a duração dos efeitos; `maxFocusOf` sobe com a classe.

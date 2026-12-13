@@ -9,7 +9,7 @@ export const LESSONS = ['licao-afinidade', 'licao-espada', 'licao-controle'];
 export const LESSON_NAMES = { 'licao-afinidade': 'Lição: escolher a afinidade', 'licao-espada': 'Lição: forjar a espada', 'licao-controle': 'Lição: controlar' };
 
 // Missões que cada refino pede (pela classe atual do núcleo).
-const REQUIRED = { quebrado: ECHOES, corrompido: LESSONS, ...SIDE_QUESTS_FOR };
+const REQUIRED = { quebrado: ECHOES, ...SIDE_QUESTS_FOR, corrompido: [...LESSONS, ...SIDE_QUESTS_FOR.corrompido] };
 
 // Quantas sombras de cada tipo já caíram.
 export const killsOf = (story, enemy) => story.kills?.[enemy] ?? 0;
@@ -39,7 +39,7 @@ export function questsMissing(story, core) {
 }
 
 // A próxima lição do velho, ou null se o núcleo não está em treino.
-export const nextLesson = (story, core) => (core.stage === 'corrompido' ? (questsMissing(story, core)[0] ?? null) : null);
+export const nextLesson = (story, core) => (core.stage === 'corrompido' ? (LESSONS.find((id) => !questDone(story, id)) ?? null) : null);
 
 // Tudo o que o próximo refino pede, cumprido ou não, para a mesa do refino. null no Supremo.
 export function refinementPlan(story, core) {

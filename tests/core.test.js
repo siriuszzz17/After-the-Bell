@@ -50,12 +50,12 @@ describe('harder and harder', () => {
     expect(yieldOf(createCore(), 1)).toBeGreaterThanOrEqual(1);
   });
 
-  it('makes the first two refinements free, and asks for much more energy from then on', () => {
+  it('makes the first refinement free, and asks for much more energy from then on', () => {
     expect(isFreeRefinement(createCore())).toBe(true);
-    expect(isFreeRefinement({ ...createCore(), stage: 'corrompido' })).toBe(true);
+    expect(isFreeRefinement({ ...createCore(), stage: 'corrompido' })).toBe(false);
     expect(isFreeRefinement({ ...createCore(), stage: 'neutro' })).toBe(false);
     const needs = CORE_STAGES.slice(2, -1).map((s) => REFINEMENTS[s].energy);
-    expect(needs[0]).toBe(2000);
+    expect(needs[0]).toBe(3000);
     for (let i = 1; i < needs.length; i++) expect(needs[i]).toBeGreaterThan(needs[i - 1] * 1.5);
     expect(REFINEMENTS.supremo).toBeUndefined();
   });
@@ -64,7 +64,7 @@ describe('harder and harder', () => {
     for (const stage of CORE_STAGES.slice(2, -1)) expect(Object.keys(REFINEMENTS[stage].items).length).toBe(1);
   });
 
-  it('never asks for items in the free refinements', () => {
+  it('never asks for items before the Neutral core', () => {
     expect(REFINEMENTS.quebrado.items).toEqual({});
     expect(REFINEMENTS.corrompido.items).toEqual({});
   });
@@ -74,20 +74,20 @@ describe('refining', () => {
   it('says what is still missing', () => {
     expect(missingForRefinement(awakenCore(40))).toEqual({ energy: 0, items: [] });
     const third = { ...awakenCore(700), stage: 'neutro' };
-    expect(missingForRefinement(third)).toEqual({ energy: 1300, items: ['cristal-ciano'] });
+    expect(missingForRefinement(third)).toEqual({ energy: 2300, items: ['cristal-ciano'] });
     expect(missingForRefinement({ ...createCore(), stage: 'supremo' })).toBeNull();
   });
 
-  it('refines the free classes with no energy at all', () => {
+  it('refines only the broken core with no energy at all', () => {
     expect(canRefine(awakenCore(0))).toBe(true);
-    expect(canRefine({ ...awakenCore(0), stage: 'corrompido' })).toBe(true);
+    expect(canRefine({ ...awakenCore(0), stage: 'corrompido' })).toBe(false);
   });
 
   it('only refines later classes with enough energy and every item', () => {
-    const third = { ...awakenCore(1999), stage: 'neutro' };
+    const third = { ...awakenCore(2999), stage: 'neutro' };
     expect(canRefine(third)).toBe(false);
-    const rich = addItem({ ...third, rawEnergy: 2000 }, 'cristal-ciano');
-    expect(canRefine({ ...third, rawEnergy: 2000 })).toBe(false);
+    const rich = addItem({ ...third, rawEnergy: 3000 }, 'cristal-ciano');
+    expect(canRefine({ ...third, rawEnergy: 3000 })).toBe(false);
     expect(canRefine(rich)).toBe(true);
   });
 
@@ -96,7 +96,7 @@ describe('refining', () => {
     const refined = refineCore(core);
     expect(refined).toMatchObject({ stage: 'corrompido', rawEnergy: 55 });
     expect(core.stage).toBe('quebrado');
-    const third = addItem({ ...awakenCore(2010), stage: 'neutro' }, 'cristal-ciano');
+    const third = addItem({ ...awakenCore(3010), stage: 'neutro' }, 'cristal-ciano');
     expect(refineCore(third)).toMatchObject({ stage: 'energizado', rawEnergy: 10, items: {} });
   });
 

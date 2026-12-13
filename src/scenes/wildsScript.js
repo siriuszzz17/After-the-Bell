@@ -175,6 +175,8 @@ export const wildsScript = {
         return this.say(LESSON_CHOICE, () => this.chooseAffinity());
       case 'lesson-licao-controle':
         return this.say(LESSON_CONTROL, () => this.training());
+      case 'sendHome':
+        return this.sendHome();
       case 'goHome':
         return this.say(elderGoHome);
       case 'waitQuest':
@@ -269,7 +271,7 @@ export const wildsScript = {
     this.fight(enemyById('sombra-treino'), (over) => {
       if (over === 'won') {
         this.setStory(completeEvent(this.story, 'licao-controle'));
-        return this.say(LESSON_CONTROL_DONE, () => this.resume());
+        return this.say(LESSON_CONTROL_DONE, () => this.sendHome());
       }
       this.say(LESSON_CONTROL_LOST, () => this.resume());
     });
@@ -297,11 +299,14 @@ export const wildsScript = {
     audio.play('refine');
     this.sprite.setTexture(this.heroTexture());
     const change = isPure(core) && !isPure(before) ? PURE_CHANGE : [];
-    // Fechar o Corrompido manda o herói de volta para casa: começa o capítulo seguinte.
-    const homeward = core.stage === 'neutro';
-    const lines = [...CORE_UP(STAGE_NAMES[core.stage]), ...change, ...(ELDER_LESSONS[core.stage] ?? []), ...(homeward ? ELDER_SEND_HOME : [])];
-    this.say(lines, () => {
-      if (homeward) this.setStory({ ...this.story, homeward: true });
+    this.say([...CORE_UP(STAGE_NAMES[core.stage]), ...change, ...(ELDER_LESSONS[core.stage] ?? [])], () => this.resume());
+  },
+
+  // Fechadas as lições, o velho manda o herói para casa: começa o capítulo seguinte.
+  sendHome() {
+    this.scripted = true;
+    this.say(ELDER_SEND_HOME, () => {
+      this.setStory({ ...this.story, homeward: true });
       this.resume();
     });
   },

@@ -5,6 +5,7 @@
 // kind 'hunt': derrubar `count` sombras de `enemy`, somando todas as caçadas desde que a farm abriu.
 // kind 'seen': cumprida quando o acontecimento `id` já foi visto.
 export const SIDE_QUESTS = {
+  'cacada-primeira': { name: 'Provar que aguenta a mata', kind: 'hunt', enemy: 'sombra-fraca', count: 8 },
   'cacada-errantes': { name: 'Caçar Sombras Errantes', kind: 'hunt', enemy: 'sombra-fraca', count: 10 },
   'cacada-densas': { name: 'Caçar Sombras Densas', kind: 'hunt', enemy: 'sombra-densa', count: 4 },
   'recado-orlando': { name: 'O recado do Orlando', kind: 'seen' },
@@ -17,6 +18,7 @@ export const SIDE_QUESTS = {
 
 // O que cada classe de núcleo precisa ter cumprido para pedir o refino seguinte.
 export const SIDE_QUESTS_FOR = {
+  corrompido: ['cacada-primeira'],
   neutro: ['cacada-errantes', 'cacada-densas', 'recado-orlando'],
   energizado: ['cacada-densas-2', 'recado-bia', 'cacada-ancestral'],
   puro: ['cacada-errantes-2', 'recado-helena'],

@@ -177,6 +177,7 @@ function refineGoal(story, core, mapId) {
   const lesson = nextLesson(story, core);
   if (lesson) return LESSON_GOALS[lesson];
   if (plan.free) return 'Volte ao velho para refinar o núcleo';
+  if (core.stage === 'corrompido' && !story.farmOpen) return 'Volte ao velho'; // ele vai mandar o herói para casa
   const pending = questsMissing(story, core);
   if (pending.length) return `Missão: ${questLabel(story, pending[0])}`;
   if (missing.energy > 0) return `Derrote sombras (Ícor ${core.rawEnergy}/${plan.energy})`;
