@@ -26,5 +26,9 @@ export function tryStep(map, player, direction, story) {
   if (missing) {
     return { player: { ...player, facing: direction }, moved: false, door: null, lines: DOOR_HINTS[missing] };
   }
+  // `need(story)`: porta que depende de mais que uma marca (memórias, selo, núcleo); `hint` é a dica.
+  if (door?.need && !door.need(story)) {
+    return { player: { ...player, facing: direction }, moved: false, door: null, lines: door.hint };
+  }
   return { player: next, moved, door, lines: null };
 }
