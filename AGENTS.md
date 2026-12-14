@@ -6,6 +6,14 @@ O contraste é o ponto: o cotidiano precisa parecer calmo e reconhecível para a
 
 Todo o texto do jogo é em português do Brasil.
 
+## Visão geral do código
+
+RPG em Phaser 3 + Vite, JavaScript puro, com arte e som gerados por código. Camadas: `src/data/` (mapas e textos), `src/logic/` e `src/systems/`
+(regras sem Phaser), `src/graphics/` (pixel art), `src/scenes/` (Phaser) e `src/audio/`; testes em `tests/`.
+
+Arquitetura, formatos de dados, fluxos, armadilhas conhecidas e "onde mexer para adicionar X": [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
+Partes deste arquivo estão desatualizadas em relação ao `CLAUDE.md`.
+
 ## Mundo e termos
 
 - **Fenda:** a rachadura no céu. Atrás dela havia um selo, não um teto. Ela fala por memórias e deixa **Ecos** (pedras) nos Campos.

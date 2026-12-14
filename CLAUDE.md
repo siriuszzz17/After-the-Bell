@@ -6,6 +6,19 @@ O contraste é o ponto: o cotidiano precisa parecer calmo e reconhecível para a
 
 Todo o texto do jogo é em português do Brasil.
 
+## Mapa do codebase
+
+Antes de editar qualquer arquivo ou propor mudanças de código, leia `docs/CODEBASE_MAP.md`. Ele descreve a arquitetura, a função de cada arquivo, as dependências e os caminhos de navegação. Se o mapa não existir, avise antes de começar e sugira rodar `/cartographer`.
+
+Se uma mudança alterar a estrutura do projeto (novos módulos, arquivos movidos ou dependências novas), atualize a seção correspondente em `docs/CODEBASE_MAP.md`.
+
+## Visão geral do código
+
+RPG em Phaser 3 + Vite, JavaScript puro, com arte e som gerados por código. Camadas: `src/data/` (mapas e textos), `src/logic/` e `src/systems/`
+(regras sem Phaser), `src/graphics/` (pixel art), `src/scenes/` (Phaser) e `src/audio/`; testes em `tests/`.
+
+Arquitetura, formatos de dados, fluxos, armadilhas conhecidas e "onde mexer para adicionar X": [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md).
+
 ## Mundo e termos
 
 - **Fenda:** a rachadura no céu. Atrás dela havia um selo, não um teto. Ela fala por memórias e deixa **Ecos** (pedras) nos Campos.
